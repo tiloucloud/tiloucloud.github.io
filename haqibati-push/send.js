@@ -44,8 +44,10 @@ function plan(hq, members, now) {
   const adultsBut = (id) => new Set(Object.keys(names).filter((m) => !isKid(m) && m !== id));
   for (const [id, x] of Object.entries(items)) {
     if (!x || !x.c) continue;
+    const reps = Object.entries(x.rp || {});
     if (now - x.c > KEEP) {
       for (const f of x.f || []) if (f && f.id) dels.push('/hqf/' + f.id);
+      for (const [, r] of reps) for (const f of (r && r.f) || []) if (f && f.id) dels.push('/hqf/' + f.id);
       dels.push('/hq/items/' + id);
       continue;
     }
@@ -57,6 +59,18 @@ function plan(hq, members, now) {
         send(new Set(to), { title: head + ' · ' + (x.s || ''), body: title(x) + '\n' + (x.src === 't' ? 'من الأستاذ، أرسله ' : 'من ') + nm(x.by), tag: 'hq-' + id, url: SITE + '#o=' + id });
       }
     }
+    for (const [rid, r] of reps) {
+      if (!r || !r.c || r.nt) continue;
+      marks.push(['/hq/items/' + id + '/rp/' + rid + '/nt', 1]);
+      if (now - r.c >= LATE) continue;
+      const what = r.t ? String(r.t).slice(0, 120) : (r.f || []).some((f) => f.k === 'aud') ? '🎤 تسجيل صوتي' : '✏️ كتابة باليد';
+      if (isKid(r.by)) send(adultsBut(r.by), { title: '💬 ' + nm(r.by) + (girl(r.by) ? ' تسأل عن: ' : ' يسأل عن: ') + title(x), body: what, tag: 'hq-rp-' + rid, url: SITE + '#o=' + id });
+      else {
+        const to = new Set(x.to && Object.keys(x.to).length ? Object.keys(x.to) : kids);
+        for (const a of adultsBut(r.by)) to.add(a);
+        send(to, { title: '💬 شرح من ' + nm(r.by) + ': ' + title(x), body: what, tag: 'hq-rp-' + rid, url: SITE + '#o=' + id });
+      }
+    }
     for (const [k, t] of Object.entries(x.dn || {})) {
       if (x.dnn && x.dnn[k]) continue;
       marks.push(['/hq/items/' + id + '/dnn/' + k, 1]);
@@ -65,10 +79,11 @@ function plan(hq, members, now) {
   }
   for (const [id, g] of Object.entries(msgs)) {
     if (!g || !g.c) continue;
-    if (now - g.c > KEEP) { dels.push('/hq/msgs/' + id); continue; }
+    if (now - g.c > KEEP) { for (const f of g.f || []) if (f && f.id) dels.push('/hqf/' + f.id); dels.push('/hq/msgs/' + id); continue; }
     if (!g.nt) {
       marks.push(['/hq/msgs/' + id + '/nt', 1]);
-      if (now - g.c < LATE) send(new Set(g.to && Object.keys(g.to).length ? Object.keys(g.to) : kids), { title: '💌 رسالة من ' + nm(g.by), body: String(g.t || ''), tag: 'hq-m-' + id, url: SITE });
+      const gb = g.t ? String(g.t) : (g.f || []).some((f) => f.k === 'aud') ? '🎤 تسجيل صوتي' : '✏️ كتابة باليد';
+      if (now - g.c < LATE) send(isKid(g.by) ? adultsBut(g.by) : new Set(g.to && Object.keys(g.to).length ? Object.keys(g.to) : kids), { title: '💌 رسالة من ' + nm(g.by), body: gb, tag: 'hq-m-' + id, url: SITE });
     }
     for (const [k, t] of Object.entries(g.r || {})) {
       if (g.rn && g.rn[k]) continue;

@@ -183,3 +183,23 @@ body{background:var(--bg) var(--pat,none);background-attachment:fixed}
 .wflash b{font-size:54px;font-family:var(--display)}.wflash span{font-size:22px}
 @keyframes fl{to{background:rgba(234,88,12,.93)}}
 @media (prefers-reduced-motion:reduce){.wflash,[data-tz=red] .tbar,[data-tz=red] .tin b{animation:none}}
+/* ---------- explain & ask ---------- */
+.talk{border:2px solid var(--brand-s)}
+.bub{background:#F6F3EC;border-radius:16px 16px 16px 4px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;max-width:92%}
+.bub.me{background:var(--brand-s);align-self:flex-start;border-radius:16px 16px 4px 16px}
+.bub:not(.me){align-self:flex-end}
+.bub.nw{box-shadow:0 0 0 2px var(--acc)}.bub em{color:var(--acc);font-style:normal;font-weight:700}
+.bub small{color:var(--muted)}.bub p{white-space:pre-wrap}
+.att.rpa{padding:0;border:0;background:none}.att.rpa .pic{max-height:420px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.rpb{font-size:18px;flex:none}
+.cprev{position:relative;display:flex;align-items:center;gap:8px}.cprev img{max-width:100%;max-height:240px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.cprev .ib{position:absolute;top:6px;left:6px}.cprev.a .ib{position:static}
+.recon{background:#B42318;animation:pulse 1.2s infinite}.recon b{font-variant-numeric:tabular-nums;direction:ltr}
+.inkov{position:fixed;inset:0;z-index:45;background:#EFEBE1;display:flex;flex-direction:column}
+.inkbar{display:flex;align-items:center;gap:6px;padding:8px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.inkbar .sp{flex:1}
+.pen{width:38px;height:38px;border-radius:19px;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}.pen.on{box-shadow:0 0 0 3px var(--ink)}
+.tool{min-width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:18px;text-align:center;padding:0 8px}.tool.on{background:var(--brand-s);border-color:var(--brand)}
+.inkbar .btn{min-height:44px}
+.inkwrap{flex:1;overflow:auto;padding:8px;display:flex;justify-content:center;align-items:flex-start}
+#inkc{background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15);touch-action:none;cursor:crosshair}
