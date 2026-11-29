@@ -1,6 +1,6 @@
 /* Offline support. App files are network-first, so a new release shows up on the next launch;
    the cache is only used offline. Bump VERSION on every release. */
-const VERSION = 'waraqa-pdf-v1.0.0';
+const VERSION = 'waraqa-pdf-v1.0.1';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/config.js', 'js/i18n.js', 'js/db.js', 'js/zip.js', 'js/engine.js', 'js/app.js',

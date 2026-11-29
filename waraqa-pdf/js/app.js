@@ -10,7 +10,7 @@
   const E = window.Engine;
   const S = window.Settings;
   const app = document.getElementById('app');
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.0.1';
 
   /* ------------------------------------------------------------------ */
   /* Helpers                                                              */
@@ -82,6 +82,8 @@
     return iso((bytes / 1024 / 1024).toFixed(1) + ' MB');
   }
   const baseName = (name) => String(name || 'document').replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'document';
+  /** Name shown on screen: without ".pdf" (the red PDF badge already says it; the extension flips around in Arabic). */
+  const shown = (name) => String(name || '').replace(/\.pdf$/i, '');
   const pdfName = (base) => baseName(base) + '.pdf';
   const withSuffix = (name, key, extra) => pdfName(`${baseName(name)} (${t('suffix.' + key)}${extra ? ' ' + extra : ''})`);
   function todayText() {
@@ -246,7 +248,7 @@
     let pick = 'device';
     if (recent.length) {
       const r = await sheet(t('openPdf'), [{ icon: 'folder', label: t('addFiles'), v: 'device' },
-        ...recent.map((x) => ({ icon: 'doc', label: x.name, v: x.id }))]);
+        ...recent.map((x) => ({ icon: 'doc', label: shown(x.name), v: x.id }))]);
       if (!r) return null;
       pick = r.v;
     }
@@ -311,7 +313,7 @@
     const share = canShareFiles(files);
     let body;
     if (one && isPdf) {
-      body = `<div class="export-file"><div class="pdf-badge">PDF</div><div><strong>${esc(files[0].name)}</strong>
+      body = `<div class="export-file"><div class="pdf-badge">PDF</div><div><strong>${esc(shown(files[0].name))}</strong>
           <span>${esc(t('pages', outputs[0].pages))} · ${formatSize(files[0].size)}</span></div></div>
         ${opts.note ? `<p class="note" dir="auto" style="padding:0 2px 12px">${esc(opts.note)}</p>` : ''}
         <div class="saved-note">${icon('check')}${esc(t('savedToFiles'))}</div>
@@ -452,7 +454,7 @@
           <div class="file-row">
             <button class="doc-card" data-file="${esc(f.id)}">
               ${f.thumb ? `<img class="doc-thumb" alt="" src="${blobUrl(f.thumb)}">` : '<div class="doc-thumb pdf-ph">PDF</div>'}
-              <div class="doc-meta"><strong>${esc(f.name)}</strong><span>${esc(t('pages', f.pages))} · ${formatSize(f.size)} · ${esc(formatDate(f.updated))}</span></div>
+              <div class="doc-meta"><strong>${esc(shown(f.name))}</strong><span>${esc(t('pages', f.pages))} · ${formatSize(f.size)} · ${esc(formatDate(f.updated))}</span></div>
             </button>
             <button class="icon-btn row-del" data-del="${esc(f.id)}" aria-label="${esc(t('deleteFile'))}" title="${esc(t('deleteFile'))}">${icon('trash')}</button>
           </div>`).join('')}</div>`
@@ -682,7 +684,7 @@
       </header>`;
   }
   function fileHead(inp, extra) {
-    return `<div class="card"><div class="file-head"><div class="pdf-badge">PDF</div><div><strong>${esc(inp.name)}</strong>
+    return `<div class="card"><div class="file-head"><div class="pdf-badge">PDF</div><div><strong>${esc(shown(inp.name))}</strong>
       <span>${esc(t('pages', inp.pages))} · ${formatSize(inp.bytes.length)}${extra ? ' · ' + esc(extra) : ''}</span></div></div></div>`;
   }
   const previewBtn = () => `<button class="icon-btn" data-act="preview" aria-label="${esc(t('preview'))}" title="${esc(t('preview'))}">${icon('eye')}</button>`;
@@ -728,7 +730,7 @@
             <div class="merge-item" data-key="${it.key}">
               <span class="num">${i + 1}</span>
               ${it.thumb ? `<img alt="" src="${esc(it.thumb)}">` : '<span class="ph"></span>'}
-              <div class="meta"><strong>${esc(it.name)}</strong><span>${it.kind === 'pdf' ? 'PDF · ' + esc(t('pages', it.pages)) : esc(t('image'))} · ${formatSize(it.size)}</span></div>
+              <div class="meta"><strong>${esc(shown(it.name))}</strong><span>${it.kind === 'pdf' ? 'PDF · ' + esc(t('pages', it.pages)) : esc(t('image'))} · ${formatSize(it.size)}</span></div>
               <button class="icon-btn" data-rm="${it.key}" aria-label="${esc(t('delete'))}">${icon('close')}</button>
               <span class="icon-btn drag-handle" aria-hidden="true">${icon('handle')}</span>
             </div>`).join('')}</div>
@@ -1495,7 +1497,7 @@
     app.innerHTML = `<section class="screen viewer" data-screen="viewer">
       <header class="topbar">
         <button class="icon-btn" data-act="back" aria-label="${esc(t('back'))}">${icon('back', 'flip-rtl')}</button>
-        <h1 style="font-size:17px">${esc(name)}</h1>
+        <h1 style="font-size:17px">${esc(shown(name))}</h1>
         ${rec ? `<button class="icon-btn" data-act="tools" aria-label="${esc(t('useTool'))}" title="${esc(t('useTool'))}">${icon('grid')}</button>
         <button class="icon-btn" data-act="menu" aria-label="${esc(t('more'))}">${icon('more')}</button>` : ''}
       </header>
@@ -1591,12 +1593,12 @@
           const v = await promptDialog(t('fileName'), baseName(rec.name));
           if (!v) return;
           rec.name = pdfName(v); await window.Store.put(rec);
-          $('.topbar h1').textContent = rec.name;
+          $('.topbar h1').textContent = shown(rec.name);
         } });
         rows.push({ icon: 'trash', label: t('deleteFile'), danger: true, onClick: async () => {
           if (await confirmDialog(t('confirmDeleteFile'), t('delete'), true)) { await window.Store.remove(rec.id); toast(t('deleted')); back(); }
         } });
-        return sheet(rec.name, rows);
+        return sheet(shown(rec.name), rows);
       }
     };
   }

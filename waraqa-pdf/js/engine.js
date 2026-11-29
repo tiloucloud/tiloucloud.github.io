@@ -97,7 +97,10 @@
     const canvas = opts.canvas || document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(vp.width));
     canvas.height = Math.max(1, Math.round(vp.height));
+    // PDF.js draws glyph by glyph: an inherited right-to-left direction (Arabic UI) would shift every glyph.
+    canvas.setAttribute('dir', 'ltr');
     const ctx = canvas.getContext('2d');
+    ctx.direction = 'ltr';
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: ctx, viewport: vp, background: 'white' }).promise;
