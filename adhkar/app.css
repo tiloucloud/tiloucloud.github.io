@@ -249,3 +249,53 @@ textarea{font:inherit;color:inherit;width:100%;padding:12px 14px;border:1px soli
 .tcard .trow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .tcard .trow:last-of-type{border-bottom:0}
 .cel .ctm{font-weight:700}
+/* ---- family race v2 ---- */
+.race{position:relative;overflow:hidden;color:#fff;border:0;padding:18px 14px 14px;background:radial-gradient(90% 60% at 50% 0%,rgba(232,198,111,.28),transparent 70%),linear-gradient(170deg,#1d3b6e,#0f2142 70%)}
+.race .ctitle{color:#fff}
+.race .rh{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.race .rsub{font-size:14px;color:#e8c66f}
+.race .rme{margin:10px 0 2px;text-align:center;font-size:15px;background:rgba(255,255,255,.08);border:1px solid rgba(232,198,111,.35);border-radius:14px;padding:8px 10px}
+.race .rme b{color:#e8c66f}
+.rav{--ac:#3d8bfd;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:var(--ac);box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.rav.big{width:58px;height:58px;font-size:26px}
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin-top:20px}
+.pc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.pc .pnm{font-size:15px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .pst{display:flex;align-items:baseline;gap:4px}
+.pc .pst small{font-size:12px;opacity:.8}
+.pc .pb{width:100%;border-radius:14px 14px 6px 6px;display:grid;place-items:center;font-family:var(--display);font-size:26px;font-weight:800;margin-top:6px;color:#1b1300}
+.pc.p1 .pb{height:84px;background:linear-gradient(#f7df9a,#d4a73a)}
+.pc.p2 .pb{height:62px;background:linear-gradient(#eef1f5,#b5bfcc)}
+.pc.p3 .pb{height:48px;background:linear-gradient(#f1c7a1,#b87333)}
+.pc.p1 .rav{box-shadow:0 0 0 3px #e8c66f,0 0 18px rgba(232,198,111,.7)}
+.pc.p2 .rav{box-shadow:0 0 0 3px #cfd6df}
+.pc.p3 .rav{box-shadow:0 0 0 3px #cd8a4b}
+.pc.p1 .rav.big{width:66px;height:66px;font-size:30px}
+.pc .crown{position:absolute;top:-22px;font-size:24px;animation:crn 2.4s ease-in-out infinite}
+@keyframes crn{50%{transform:translateY(-3px) rotate(-6deg)}}
+.pc.me .pnm{color:#e8c66f}
+.pc .ctl{flex-basis:auto;padding:0;justify-content:center;flex-wrap:wrap}
+.rtd{display:flex;gap:4px;justify-content:center}
+.rtd i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.65)}
+.rtd i.on{background:#3cc47c;color:#fff;font-weight:800}
+.rfl{font-size:18px;font-weight:800;color:#ffb347}
+.rfl.off{color:rgba(255,255,255,.5)}
+.race .rl{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.race .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.06)}
+.race .row:last-of-type{border-bottom:1px solid rgba(255,255,255,.1)}
+.race .row.me{border-color:#e8c66f;background:rgba(232,198,111,.14)}
+.race .rk,.race .row:first-of-type .rk{width:26px;height:26px;background:rgba(255,255,255,.12);color:#fff;font-size:15px}
+.race .who{gap:4px}
+.race .who b{color:#fff}
+.race .who small,.race .pnm small{color:rgba(255,255,255,.7);font-weight:400}
+.race small.you{background:#e8c66f;color:#2a1d00!important;border-radius:8px;padding:0 6px;font-size:11.5px;font-weight:700!important}
+.race .rtd{justify-content:flex-start}
+.race .wk{display:block;height:5px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;max-width:180px}
+.race .wk i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#e8c66f,#ffb347)}
+.race .rs{align-items:center;color:#fff}
+.race .rs small{color:rgba(255,255,255,.75);font-size:12px}
+.race .sub{color:rgba(255,255,255,.72);font-size:13.5px;margin-top:12px;text-align:center}
+.race .ctl button{color:#fff}
+.race .hid{opacity:.5}
+.race .red,.race .ed{color:var(--ink);background:var(--surface);border-radius:14px}
+.race .red{margin-top:10px;padding:2px}

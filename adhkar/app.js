@@ -243,11 +243,29 @@ function vEdit(m){
     '<p class="sub">أيام '+esc(m.name)+' (آخر 14 يوماً): اضغط الحرف ليُسجَّل أو يُلغى. ص صباح · م مساء · ن نوم، ثم الصلوات: فج ظه عص مغ عش.</p>'+rows+'</div>'}
 function vRace(){
   var adm=canManage(),list=(adm?S.members:vis()).slice().sort(function(a,b){return streak(b.id)-streak(a.id)||weekCount(b.id)-weekCount(a.id)});
-  return '<section class="card race"><h2 class="ctitle">سباق المداومة</h2>'+list.map(function(m,i){var v=dget(m.id,0),st=streak(m.id);
-    return '<div class="row'+(m.x?' hid':'')+'"><span class="rk num">'+(i+1)+'</span><div class="who"><b>'+esc(m.name)+(m.id===me?' <small>(أنت)</small>':'')+(m.x?' <small>(مخفي)</small>':'')+'</b><span class="td">'+
-      ['ص','م','ن'].map(function(l,j){return '<i class="'+((v>>j)&1?'on':'')+'">'+l+'</i>'}).join('')+'</span></div>'+
-      '<span class="rs num">'+(st?'⭐'+st:'—')+'<small>هذا الأسبوع '+weekCount(m.id)+'</small></span>'+(adm?'<div class="ctl"><button data-act="redit" data-v="'+m.id+'">'+(editId===m.id?'✕ أغلق':'✏️ تعديل')+'</button>'+((m.k||m.h)&&m.id!==OWN?'<button data-act="rpin" data-v="'+m.id+'">🔑 صفّر الرمز</button>':'')+'</div>':'')+'</div>'+(adm&&editId===m.id?vEdit(m):'')}).join('')+
-    '<p class="sub">الترتيب بأيام المداومة على أذكار الصباح والمساء. ص: الصباح، م: المساء، ن: النوم.</p></section>'}
+  if(!list.length)return '';
+  var wd=Math.round((today()-weekStart())/864e5)+1,wmax=Math.max(3,wd*3),PAL=['#e07a5f','#3d8bfd','#2a9d8f','#b5179e','#f4a261','#6a4c93','#43aa8b','#ef476f','#118ab2','#8d6e63'];
+  function col(m){var h=0;for(var q=0;q<m.name.length;q++)h=(h*31+m.name.charCodeAt(q))>>>0;return PAL[h%PAL.length]}
+  function av(m,cls){return '<span class="rav '+(cls||'')+'" style="--ac:'+col(m)+'">'+esc(Array.from(m.name.trim())[0]||'؟')+'</span>'}
+  function today3(m){var v=dget(m.id,0);return '<span class="rtd">'+['ص','م','ن'].map(function(l,j){return '<i class="'+((v>>j)&1?'on':'')+'" title="'+['الصباح','المساء','النوم'][j]+'">'+((v>>j)&1?'✓':l)+'</i>'}).join('')+'</span>'}
+  function stl(st){return st?'<b class="rfl">🔥 <span class="num">'+st+'</span></b><small>'+daysWord(st)+'</small>':'<b class="rfl off">—</b><small>ابدأ اليوم</small>'}
+  function ctl(m){return adm?'<div class="ctl"><button data-act="redit" data-v="'+m.id+'">'+(editId===m.id?'✕ أغلق':'✏️ تعديل')+'</button>'+((m.k||m.h)&&m.id!==OWN?'<button data-act="rpin" data-v="'+m.id+'">🔑 صفّر الرمز</button>':'')+'</div>':''}
+  function tag(m){return (m.id===me?' <small class="you">أنت</small>':'')+(m.x?' <small>(مخفي)</small>':'')}
+  var top=list.length>=3?list.slice(0,3):[],rest=list.slice(top.length),h='';
+  var myI=-1;list.forEach(function(m,i){if(m.id===me)myI=i});
+  if(myI>0){var gap=streak(list[myI-1].id)-streak(me);h+='<p class="rme">'+(myI<3?'أنت في المركز <b class="num">'+(myI+1)+'</b> 🌟':'أنت في المركز <b class="num">'+(myI+1)+'</b>')+(gap>0?'<br>داوِم '+(gap===1?'يوماً واحداً':gap===2?'يومين':'<span class="num">'+gap+'</span> '+daysWord(gap))+' لتلحق بـ'+esc(list[myI-1].name)+' 💪':'<br>أنت و'+esc(list[myI-1].name)+' متساويان، فأتمّ أذكارك اليوم وتقدّم 💪')+'</p>'}
+  else if(myI===0&&list.length>1)h+='<p class="rme">👑 أنت في الصدارة، ثبّتك الله على المداومة</p>';
+  if(top.length){var ord=[1,0,2];
+    h+='<div class="pod">'+ord.map(function(k){var m=top[k],st=streak(m.id);
+      return '<div class="pc p'+(k+1)+(m.id===me?' me':'')+(m.x?' hid':'')+'">'+(k===0?'<span class="crown" aria-hidden="true">👑</span>':'')+av(m,'big')+
+        '<b class="pnm">'+esc(m.name)+tag(m)+'</b><span class="pst">'+stl(st)+'</span>'+today3(m)+
+        '<div class="pb"><span class="num">'+(k+1)+'</span></div>'+ctl(m)+'</div>'}).join('')+'</div>';
+    top.forEach(function(m){if(adm&&editId===m.id)h+='<div class="red">'+vEdit(m)+'</div>'})}
+  h+='<div class="rl">'+rest.map(function(m,ix){var i=ix+top.length,st=streak(m.id),wc=weekCount(m.id),pct=Math.min(100,Math.round(wc/wmax*100));
+    return '<div class="row'+(m.id===me?' me':'')+(m.x?' hid':'')+'"><span class="rk num">'+(i+1)+'</span>'+av(m)+'<div class="who"><b>'+esc(m.name)+tag(m)+'</b>'+today3(m)+
+      '<span class="wk"><i style="width:'+pct+'%"></i></span></div><span class="rs">'+stl(st)+'</span>'+ctl(m)+'</div>'+(adm&&editId===m.id?vEdit(m):'')}).join('')+'</div>';
+  return '<section class="card race"><div class="rh"><h2 class="ctitle">🏆 سباق المداومة</h2><span class="rsub">هذا الأسبوع: <b class="num">'+list.reduce(function(s,m){return s+weekCount(m.id)},0)+'</b> ذِكراً للعائلة</span></div>'+h+
+    '<p class="sub">🔥 أيام متتالية أتمّ فيها الفرد أذكار الصباح والمساء · ✓ ما أتمّه اليوم (ص الصباح، م المساء، ن النوم) · الشريط: أذكار هذا الأسبوع</p></section>'}
 function canManage(){return !linked&&(!OWN||(me===OWN&&(me===home||unlocked===me)))}
 function rqList(){return Object.keys(RQ||{}).map(function(k){var x=RQ[k]||{};x.id=k;return x}).sort(function(a,b){return (a.at||0)-(b.at||0)})}
 function vReqs(){var L=rqList();if(!L.length)return '<p class="sub">لا طلبات جديدة.</p>';
