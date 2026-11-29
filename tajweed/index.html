@@ -186,7 +186,7 @@ p{margin:6px 0 10px}
 <script>
 (function(){
 'use strict';
-var V='0.21',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
+var V='0.22',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
 /* recorded audio clips available in a/ */
 var AV='intro p0 p1 p2 p3 p4 p5 p6 qok qno tip'.split(' ');
 (function(){var i;for(i=0;i<28;i++)AV.push('l'+i);for(i=0;i<19;i++)AV.push('e'+i);for(i=0;i<12;i++)AV.push('r'+i)})();
@@ -398,7 +398,7 @@ function vSettings(){
  '<div class="srow"><span>تشغيل الشرح تلقائياً</span><button class="sz" data-a="auto" style="padding:0 14px">'+(S.auto===false?'متوقّف':'مُشغّل')+'</button></div>'+'<div class="srow"><span>الصوت</span><button class="sz" data-a="snd" style="padding:0 14px">'+(snd?'مُشغّل':'متوقّف')+'</button></div>'+
  '<div class="srow"><span>اسمك</span><input class="field" id="sn" style="max-width:180px;margin:0;min-height:44px" maxlength="24" value="'+esc(S.name||'')+'"></div>'+
  (F.code?'<div class="srow"><span>تحدّي العائلة</span><button class="sz" data-a="fleave" style="padding:0 14px">مغادرة</button></div>':'')+
- '<p class="ver">الإصدار '+V+' · Galaxy Adventure Studio</p><button class="btn" data-a="sclose">تم</button></div>';
+ '<p class="ver"><a href="privacy.html" style="color:inherit">سياسة الخصوصية</a></p><p class="ver">الإصدار '+V+' · Galaxy Adventure Studio</p><button class="btn" data-a="sclose">تم</button></div>';
  document.body.appendChild(d);
 }
 function render(){stop();document.body.classList.toggle('w',st.v==='welcome');
@@ -440,7 +440,7 @@ document.addEventListener('click',function(e){
  if(a==='fz'){fz=Math.max(24,Math.min(48,fz+(+v)));S.fz=fz;save();document.documentElement.style.setProperty('--q',fz+'px');return}
  if(a==='auto'){S.auto=S.auto===false;save();b.textContent=S.auto===false?'متوقّف':'مُشغّل';return}
  if(a==='snd'){snd=!snd;S.snd=snd;save();if(!snd)stop();b.textContent=snd?'مُشغّل':'متوقّف';return}
- if(a==='fleave'){F={};ls('tj_f',F);document.querySelector('.sheet').remove();go('fam');return}
+ if(a==='fleave'){if(F.code&&F.me){fetch(DB+'/k/'+F.code+'/tj/p/'+F.me+'.json',{method:'DELETE'}).catch(function(){});fetch(DB+'/k/'+F.code+'/tj/m/'+F.me+'.json',{method:'DELETE'}).catch(function(){})}F={};ls('tj_f',F);document.querySelector('.sheet').remove();go('fam');return}
  if(a==='sclose'){var sn=document.getElementById('sn');if(sn&&sn.value.trim()&&sn.value.trim()!==S.name){S.name=sn.value.trim();save()}document.querySelector('.sheet').remove();if(st.v!=='lesson'&&st.v!=='quiz')render();return}
 });
 document.addEventListener('click',function(e){if(e.target.classList&&e.target.classList.contains('sheet'))e.target.remove()});
