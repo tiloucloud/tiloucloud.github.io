@@ -386,7 +386,7 @@ function vFam(){
  }else{
   var top=LB[0],meR=LB.findIndex(function(x){return x.id===F.me});
   var cheer=meR===0&&top&&top.pts>0?'أنت في الصدارة، ما شاء الله! واصل.':meR>0?'بينك وبين '+esc(LB[meR-1].name)+' '+(LB[meR-1].pts-LB[meR].pts)+' نقطة، تستطيع اللحاق!':'ابدأ الدرس لتجمع أول نقاطك.';
-  h+='<div class="card center"><b style="font:700 18px var(--display);color:var(--emerald-2)">'+cheer+'</b></div><div class="sec"><h3>ترتيب العائلة</h3></div><div class="lb">'+LB.map(function(x,i){return '<div class="lbr'+(x.id===F.me?' me':'')+'"><span class="rk">'+(i<3&&x.pts>0?['🥇','🥈','🥉'][i]:(i+1))+'</span><span class="nm">'+esc(x.name)+'</span><span class="muted" style="font-size:13px">'+(x.b.length?x.b.length+' أوسمة':'')+'</span><span class="pt">'+x.pts+'</span></div>'}).join('')+'</div>'+
+  h+='<div class="card center"><b style="font:700 18px var(--display);color:var(--emerald-2)">'+cheer+'</b></div><div class="sec"><h3>ترتيب العائلة</h3></div><div class="lb">'+LB.map(function(x,i){return '<div class="lbr'+(x.id===F.me?' me':'')+'"><span class="rk">'+(i<3&&x.pts>0?['🥇','🥈','🥉'][i]:(i+1))+'</span><span class="nm">'+esc(x.name)+'</span><span class="muted" style="font-size:13px">'+(x.b.length===1?'وسام':x.b.length===2?'وسامان':x.b.length?x.b.length+' أوسمة':'')+'</span><span class="pt">'+x.pts+'</span></div>'}).join('')+'</div>'+
   '<div class="row2" style="margin-top:12px"><a class="btn" style="text-decoration:none" href="https://wa.me/?text='+encodeURIComponent('السلام عليكم 🌿\nانضمّوا إلى تحدّي تجويد العائلة، نتعلّم أحكام التجويد برواية ورش ونتنافس معاً 🤍\n'+link())+'" target="_blank" rel="noopener">دعوة الأهل على واتساب</a><button class="btn sec2" data-a="fcopy">نسخ الرابط</button></div>';
  }
  if(famMsg)h+='<p class="tip">'+famMsg+'</p>';
