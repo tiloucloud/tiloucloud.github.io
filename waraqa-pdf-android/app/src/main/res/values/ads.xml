@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ADS SWITCH (see ADS-CHECKLIST.md before changing anything here).
+
+  ads_enabled = false : no ad is ever requested and no consent form is shown (current state).
+  ads_enabled = true  : on launches after the first one (max once per 4 hours), the app first asks
+                        EU/UK users for GDPR consent (Google UMP), then shows one App Open ad if allowed.
+
+  To go live with real ads: set ads_enabled to true AND replace the two TEST IDs below with the real ones
+  of the "Waraqa PDF" app in AdMob (Apps → Add app → com.tiloucloud.waraqapdf, then an "App open" ad unit):
+    App ID           ca-app-pub-5414755897400086~XXXXXXXXXX
+    App Open unit    ca-app-pub-5414755897400086/XXXXXXXXXX
+-->
+<resources>
+    <bool name="ads_enabled">false</bool>
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_app_open_unit" translatable="false">ca-app-pub-3940256099942544/9257395921</string>
+</resources>

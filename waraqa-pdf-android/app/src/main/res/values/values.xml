@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#F4F6F5</color>
+    <color name="navColor">#F4F6F5</color>
+    <color name="backgroundColor">#0F766E</color>
+    <string name="appName">ورقة PDF</string>
+    <string name="launchUrl">https://tiloucloud.github.io/waraqa-pdf/</string>
+    <string name="providerAuthority">com.tiloucloud.waraqapdf.fileprovider</string>
+    <string name="assetStatements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://tiloucloud.github.io\"}}]</string>
+    <style name="AdSplash" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch_bg</item>
+        <item name="android:statusBarColor">@color/backgroundColor</item>
+        <item name="android:navigationBarColor">@color/backgroundColor</item>
+    </style>
+</resources>
