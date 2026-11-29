@@ -59,7 +59,7 @@ function pull(){if(!code||!DB)return;
   RQ=(linked?R[3]:r.rq)||{};
   var d=r.done||{},o={};for(var a in d){o[a]={};for(var b in d[a])o[a][b]=+d[a][b]||0}
   for(var k in PEND){var q=PEND[k];o[q.m]=o[q.m]||{};o[q.m][q.d]=(o[q.m][q.d]||0)|q.v}
-  DONE=o;cache();if(view==='sess'&&me&&!welcome&&code&&gate()==='open')return;render()}).catch(function(){})}
+  DONE=o;tmMerge(r.tm);cache();if(view==='sess'&&me&&!welcome&&code&&gate()==='open')return;render()}).catch(function(){})}
 function pushAll(){if(linked)return;var m={};S.members.forEach(function(x,i){m[x.id]={name:x.name,i:i,k:x.k||'',h:x.h||'',x:x.x||''}});api('','PATCH',{info:{name:S.info.name,start:S.info.start,own:S.info.own||OWN||''},members:m}).catch(function(){})}
 function putMember(x){if(linked){fetch(DB+'/k/'+code+'/members/'+x.id+'.json',{method:'PATCH',body:JSON.stringify({k:x.k||'',h:x.h||''})}).catch(function(){});return}api('/members/'+x.id,'PUT',{name:x.name,i:S.members.indexOf(x),k:x.k||'',h:x.h||'',x:x.x||''}).catch(function(){})}
 function delMember(id){if(linked)return;api('/members/'+id,'DELETE').catch(function(){})}
@@ -218,8 +218,17 @@ function vHome(){
     '<div class="tiles">'+tile('m',0,m)+tile('e',1,m)+tile('s',2,m)+'</div>'+
     '<p class="hl">أذكار بعد الصلاة</p><div class="pr-row">'+pr+'</div>'+
     '<div class="strk"><span class="stars">'+stars+'</span><span>'+(st?'داومتَ على أذكار الصباح والمساء '+st+' '+daysWord(st)+(nx?'، بقي '+(nx-st)+' للنجمة التالية':''):'أتمّ أذكار الصباح والمساء اليوم لتبدأ سلسلة المداومة')+'</span></div></section>'+
-    vBadges()+vGoal()+vRace()+vNotif()+vFamily();
+    vBadges()+vTime()+vGoal()+vRace()+vNotif()+vFamily();
 }
+function vTime(){var h=tmHist(),td=h[dayIso(0)]||{},tot=0,days=0,per={},cnt={};
+  for(var o=0;o<7;o++){var d=h[dayIso(o)];if(!d)continue;var s=0;for(var k in d){s+=d[k];var g=k.charAt(0);per[g]=(per[g]||0)+d[k];cnt[g]=(cnt[g]||0)+1}if(s){tot+=s;days++}}
+  if(!days)return '';var today=0;for(var k2 in td)today+=td[k2];
+  var nm={m:'أذكار الصباح',e:'أذكار المساء',s:'أذكار النوم',p:'أذكار الصلاة (للصلاة الواحدة)'},rows='';
+  ['m','e','s','p'].forEach(function(g){if(cnt[g])rows+='<div class="trow"><span>'+nm[g]+'</span><b>≈ '+tmWords(per[g]/cnt[g]*1000)+'</b></div>'});
+  return '<section class="card tcard stack"><h2 class="ctitle">⏱ وقتك مع الأذكار</h2>'+
+    '<p>اليوم: <span class="tbig num">'+(today?aFmt(today):'0:00')+'</span></p>'+
+    '<p class="sub">متوسط الأيام السبعة الأخيرة: '+tmWords(tot/days*1000)+' في اليوم</p>'+rows+
+    '<p class="sub">دقائق معدودة تُحصّن بها يومك، فاجعل لها وقتاً ثابتاً كل يوم 🤍</p></section>'}
 function vGoal(){var g=famGoal(),pct=g[1]?Math.min(100,Math.round(g[0]/g[1]*100)):0,ok=g[1]&&g[0]>=g[1];
   return '<section class="card goal"><h2 class="ctitle">هدف العائلة هذا الأسبوع</h2><div class="gbar"><i style="width:'+pct+'%"></i></div>'+
     '<p class="gt"><b class="num">'+g[0]+'</b> من <span class="num">'+g[1]+'</span> ذِكراً (صباح ومساء ونوم لكل فرد) · <b>'+pct+'%</b></p>'+
@@ -275,24 +284,46 @@ function vFamily(){
 function itemsFor(k,p){return AD[k].filter(function(it){return !it.only||(it.only==='fm'?(p===0||p===3):it.only==='f'?p===0:true)}).map(function(it){
   var n=it.n;if(it.n3==='fm'&&(p===0||p===3))n=3;return {t:it.t,q:it.q,qn:it.qn,f:it.f,n:n,info:it.info}})}
 var THS=[['auto','تلقائي','#eef0f4','#141d2b'],['white','أبيض','#ffffff','#000000'],['cream','كريمي','#f6efd9','#2b2113'],['yellow','أصفر فاتح','#fff59d','#000000'],['dark','داكن','#121a27','#e6ebf2'],['black','أسود','#000000','#ffffff'],['ybk','أصفر على أسود','#000000','#ffe14d'],['blue','أزرق','#0b2a4a','#ffffff']];
+/* round counter: the ring fills with every repetition */
+var RC=2*Math.PI*29;
+function ringHtml(c,n){var ok=c>=n,left=n-c;
+  return '<span class="cb cr'+(ok?' ok':'')+'" role="img" aria-label="'+(ok?'تمّ':'بقي '+left+' من '+n)+'"><svg viewBox="0 0 70 70" aria-hidden="true"><circle class="rt" cx="35" cy="35" r="29"/><circle class="rp" cx="35" cy="35" r="29" stroke-dasharray="'+RC.toFixed(1)+'" stroke-dashoffset="'+(RC*(1-Math.min(c,n)/n)).toFixed(1)+'"/></svg>'+(ok?'<b>✓</b>':'<b class="num">'+left+'</b>')+'</span>'}
+function ringSet(card,c,n){var cb=card&&card.querySelector('.cb'),p=cb&&cb.querySelector('.rp'),b=cb&&cb.querySelector('b');if(!cb)return;
+  if(p)p.setAttribute('stroke-dashoffset',(RC*(1-Math.min(c,n)/n)).toFixed(1));if(b)b.textContent=n-c;cb.setAttribute('aria-label','بقي '+(n-c)+' من '+n);
+  cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump')}
+/* time spent: each tap adds the time since the previous action, capped so a pause or an open screen is not counted */
+var LA=Date.now();
+function tmKey(){return progKey()+'_t'}
+function tmCap(it){return Math.max(20,aPer(it)*(it.n>1?3:2.5))*1000}
+function addTime(i,it){var now=Date.now(),d=Math.min(Math.max(0,now-LA),tmCap(it)),t=jget(tmKey(),{});t[i]=(t[i]||0)+d;ls(tmKey(),JSON.stringify(t));LA=now;return t}
+function tmSum(t){var s=0;for(var k in t)s+=t[k]||0;return s}
+function tmWords(ms){var s=Math.max(1,Math.round(ms/1000)),m=Math.floor(s/60),r=s%60;return m?((m===1?'دقيقة':m===2?'دقيقتان':m+(m<=10?' دقائق':' دقيقة'))+(r?' و'+r+' ثانية':'')):s+' ثانية'}
+/* the server keeps each member's times, so they come back after the cache is cleared or on a new phone */
+function tmMerge(srv){if(!me||!srv||!srv[me])return;var s=srv[me],h=tmHist(),ch=false;
+  for(var d in s){if(!/^\d{4}-\d\d-\d\d$/.test(d)||!s[d])continue;for(var k in s[d]){var v=+s[d][k]||0;if(v>0&&(!h[d]||!h[d][k])){h[d]=h[d]||{};h[d][k]=v;ch=true}}}
+  if(ch)ls('ad_tmh_'+me,JSON.stringify(h))}
+function tmHist(){return jget('ad_tmh_'+me,{})}
+function tmSave(ms){if(!me)return;var h=tmHist(),d=dayIso(0),k=sess+(sess==='p'?pIdx:''),sec=Math.round(ms/1000);h[d]=h[d]||{};h[d][k]=sec;api('/tm/'+me+'/'+d+'/'+k,'PUT',sec).catch(function(){});
+  var keep={};for(var o=0;o<60;o++){var x=dayIso(o);if(h[x])keep[x]=h[x]}ls('ad_tmh_'+me,JSON.stringify(keep))}
 function progKey(){return 'ad_pg_'+me+'_'+dayIso(0)+'_'+sess+(sess==='p'?pIdx:'')}
 function vSession(){
   var its=itemsFor(sess,pIdx),pg=jget(progKey(),{}),done=0;
   its.forEach(function(it,i){if((pg[i]||0)>=it.n)done++});
   var s=SES[sess],title=s.t+(sess==='p'?' · '+PRN[pIdx]:'');
-  var cards=its.map(function(it,i){var c=Math.min(pg[i]||0,it.n),left=it.n-c,ok=left<=0;
+  var tmv=jget(tmKey(),{}),tsum=tmSum(tmv);
+  var cards=its.map(function(it,i){var c=Math.min(pg[i]||0,it.n),left=it.n-c,ok=left<=0,ti=tmv[i]?'<span class="dtm">⏱ <span class="num">'+aFmt(tmv[i]/1000)+'</span></span>':'<span class="dtm"></span>';
     return '<div class="pgi"><article class="dk'+(ok?' ok':'')+'" id="dk'+i+'" data-act="tap" data-v="'+i+'">'+'<span class="fr" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><b class="ct"></b><b class="cb2"></b></span>'+
       (it.qn?'<p class="qn">'+esc(it.qn)+'</p>':'')+'<p class="dt">'+esc(it.t)+'</p>'+(it.q?'<p class="dq">﴿'+esc(it.q)+'﴾</p>':'')+
       (it.f?'<p class="df">'+esc(it.f)+'</p>':'')+
-      autoUi(it,i,ok)+'<div class="dc"><span class="dn">'+(ok?'✓ تمّ':(it.n>1?'بقي <b class="num">'+left+'</b> من '+it.n:'مرة واحدة'))+'</span><span class="cb'+(ok?' ok':'')+'">'+(ok?'✓':'<b class="num">'+left+'</b>')+'</span></div></article></div>'}).join('');
+      autoUi(it,i,ok)+'<div class="dc"><span class="dn">'+(ok?'✓ تمّ':(it.n>1?'بقي <b class="num">'+left+'</b> من '+it.n:'مرة واحدة'))+ti+'</span>'+ringHtml(c,it.n)+'</div></article></div>'}).join('');
   var bar=thOpen?'<div class="thbar">'+THS.map(function(x){return '<button class="sw'+(TH===x[0]?' on':'')+'" data-act="th" data-v="'+x[0]+'" style="background:'+x[2]+';color:'+x[3]+'"><b>أ</b><small>'+x[1]+'</small></button>'}).join('')+'<button class="sw fz" data-act="big"><b>أ+</b><small>حجم الخط</small></button></div>':'';
-  return '<div class="sv" data-th="'+TH+'"><header class="sh"><button class="ib" data-act="home" aria-label="رجوع">→</button><div><h1>'+title+'</h1><div class="sp"><i style="width:'+(its.length?done/its.length*100:0)+'%"></i></div></div><span class="num sc">'+done+'/'+its.length+'</span><button class="ib" data-act="thm" aria-label="الخلفية والخط">🎨</button></header>'+bar+
+  return '<div class="sv" data-th="'+TH+'"><header class="sh"><button class="ib" data-act="home" aria-label="رجوع">→</button><div><h1>'+title+'</h1><div class="sp"><i style="width:'+(its.length?done/its.length*100:0)+'%"></i></div></div><span class="num sc">'+done+'/'+its.length+'<small class="stm" id="stm">⏱ '+aFmt(tsum/1000)+'</small></span><button class="ib" data-act="thm" aria-label="الخلفية والخط">🎨</button></header>'+bar+
     '<p class="hint">اضغط على الذِّكر بعد كل مرة تقوله · اسحب يميناً أو يساراً للتنقل</p><div class="pgr" id="pgr">'+cards+'</div>'+
     '<footer class="pf"><button class="pn" data-act="pg" data-v="-1">→ السابق</button><span class="num" id="pgl">'+(pi+1)+' / '+its.length+'</span><button class="pn" data-act="pg" data-v="1">التالي ←</button><button class="lnk rs0" data-act="reset">إعادة البدء</button></footer></div>';
 }
 function afterSess(){var p=document.getElementById('pgr');if(!p)return;var n=p.children.length;if(pi>=n)pi=n-1;if(pi<0)pi=0;
   if(p.children[pi])p.children[pi].scrollIntoView({behavior:'instant',inline:'start',block:'nearest'});
-  var tm;p.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(function(){if(!p.isConnected||document.getElementById('pgr')!==p)return;var w=p.clientWidth||1,k=Math.round(Math.abs(p.scrollLeft)/w);if(k>=n)k=n-1;pi=k;var l=document.getElementById('pgl');if(l)l.textContent=(k+1)+' / '+n},90)},{passive:true})}
+  var tm;p.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(function(){if(!p.isConnected||document.getElementById('pgr')!==p)return;var w=p.clientWidth||1,k=Math.round(Math.abs(p.scrollLeft)/w);if(k>=n)k=n-1;if(k!==pi)LA=Date.now();pi=k;var l=document.getElementById('pgl');if(l)l.textContent=(k+1)+' / '+n},90)},{passive:true})}
 function goPg(k,smooth){var p=document.getElementById('pgr');if(!p)return;if(k<0||k>=p.children.length)return;pi=k;p.children[k].scrollIntoView({behavior:smooth?'smooth':'instant',inline:'start',block:'nearest'});var l=document.getElementById('pgl');if(l)l.textContent=(k+1)+' / '+p.children.length}
 
 /* ---- timed reading for long counts (screen kept awake) ---- */
@@ -312,28 +343,30 @@ function aStop(rerender){if(AUTO){clearTimeout(AUTO.tm);AUTO=null}aUnlock();if(r
 function aTick(){if(!AUTO)return;var i=AUTO.i,its=itemsFor(sess,pIdx),it=its[i],card=document.getElementById('dk'+i);
   if(!it||!card||view!=='sess'||document.hidden){aStop(false);return}
   var pg=jget(progKey(),{}),c=pg[i]||0;if(c>=it.n){aStop();return}
-  if(c+1>=it.n){aStop(false);tapItem(i);return}
-  pg[i]=c+1;ls(progKey(),JSON.stringify(pg));try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+  if(c+1>=it.n){addTime(i,it);aStop(false);tapItem(i);return}
+  pg[i]=c+1;ls(progKey(),JSON.stringify(pg));tmShow(i,addTime(i,it));try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
   var left=it.n-(c+1),dn=card.querySelector('.dn'),cb=card.querySelector('.cb b'),tm=document.getElementById('atm');
-  if(dn)dn.innerHTML='بقي <b class="num">'+left+'</b> من '+it.n;if(cb)cb.textContent=left;if(tm)tm.textContent=aFmt(left*aPer(it));
+  if(dn){var dtm=dn.querySelector('.dtm');dn.innerHTML='بقي <b class="num">'+left+'</b> من '+it.n;if(dtm)dn.appendChild(dtm)}ringSet(card,c+1,it.n);if(tm)tm.textContent=aFmt(left*aPer(it));
   AUTO.tm=setTimeout(aTick,aPer(it)*1000)}
-function aStart(i){var its=itemsFor(sess,pIdx),it=its[i];if(!it)return;aStop(false);AUTO={i:i,tm:null};aLock();render();AUTO.tm=setTimeout(aTick,aPer(it)*1000)}
-document.addEventListener('visibilitychange',function(){if(document.hidden&&AUTO)aStop(false);});
+function aStart(i){var its=itemsFor(sess,pIdx),it=its[i];if(!it)return;aStop(false);LA=Date.now();AUTO={i:i,tm:null};aLock();render();AUTO.tm=setTimeout(aTick,aPer(it)*1000)}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&AUTO)aStop(false);if(!document.hidden)LA=Date.now()});
+function tmShow(i,tmv){var card=document.getElementById('dk'+i),e=card&&card.querySelector('.dtm'),s=document.getElementById('stm');
+  if(e&&tmv[i])e.innerHTML='⏱ <span class="num">'+aFmt(tmv[i]/1000)+'</span>';if(s)s.textContent='⏱ '+aFmt(tmSum(tmv)/1000)}
 function tapItem(i){var its=itemsFor(sess,pIdx),pg=jget(progKey(),{}),it=its[i];if(!it)return;
-  var c=pg[i]||0;if(c>=it.n)return;pg[i]=c+1;ls(progKey(),JSON.stringify(pg));
+  var c=pg[i]||0;if(c>=it.n)return;pg[i]=c+1;ls(progKey(),JSON.stringify(pg));var tmv=AUTO&&AUTO.i===i?jget(tmKey(),{}):addTime(i,it);tmShow(i,tmv);
   try{navigator.vibrate&&navigator.vibrate(c+1>=it.n?[20,40,30]:12)}catch(e){}
   var all=its.every(function(x,j){return (pg[j]||0)>=x.n}),card=document.getElementById('dk'+i);
   if(c+1<it.n&&card&&!AUTO){var left=it.n-(c+1),dn=card.querySelector('.dn'),cb=card.querySelector('.cb b'),go=card.querySelector('.ab.go');
-    if(dn)dn.innerHTML='بقي <b class="num">'+left+'</b> من '+it.n;if(cb)cb.textContent=left;if(go)go.textContent='⏱ اقرأ بعدّاد المدة · ≈ '+aFmt(left*aPer(it));return}
+    if(dn){var dtm=dn.querySelector('.dtm');dn.innerHTML='بقي <b class="num">'+left+'</b> من '+it.n;if(dtm)dn.appendChild(dtm)}ringSet(card,c+1,it.n);if(go)go.textContent='⏱ اقرأ بعدّاد المدة · ≈ '+aFmt(left*aPer(it));return}
   render();
   if(c+1>=it.n){var nx=null;for(var j=i+1;j<its.length;j++)if((pg[j]||0)<its[j].n){nx=j;break}
     if(nx!==null&&!all)setTimeout(function(){goPg(nx,true)},300)}
   if(all)finishSession()}
-function finishSession(){aStop(false);var bit=sess==='m'?0:sess==='e'?1:sess==='s'?2:3+pIdx,b0=bdState(me),before=b0.st;markDone(bit);var b1=bdState(me),after=b1.st,st=streak(me),nb=[];
+function finishSession(){aStop(false);var tms=tmSum(jget(tmKey(),{}));tmSave(tms);var bit=sess==='m'?0:sess==='e'?1:sess==='s'?2:3+pIdx,b0=bdState(me),before=b0.st;markDone(bit);var b1=bdState(me),after=b1.st,st=streak(me),nb=[];
   if(b1.ms>b0.ms)nb.push(MSL[b1.ms-1][1]+' '+MSL[b1.ms-1][2]);if(b1.pd>b0.pd)nb.push(PDL[b1.pd-1][1]+' '+PDL[b1.pd-1][2]);
-  celeb={t:'تقبّل الله منك',s:SES[sess].t+(sess==='p'?' · '+PRN[pIdx]:''),star:after>before?STL[after-1]:0,st:st,nb:nb};view='home';render();window.scrollTo(0,0)}
+  celeb={t:'تقبّل الله منك',tm:tms,s:SES[sess].t+(sess==='p'?' · '+PRN[pIdx]:''),star:after>before?STL[after-1]:0,st:st,nb:nb};view='home';render();window.scrollTo(0,0)}
 function vCeleb(){if(!celeb)return '';var c=celeb;
-  return '<div class="cel" role="dialog"><div class="cel-in"><div class="ci">'+(c.star?'⭐':'🤍')+'</div><h2>'+esc(c.t)+'</h2><p>أتممتَ '+esc(c.s)+'</p>'+
+  return '<div class="cel" role="dialog"><div class="cel-in"><div class="ci">'+(c.star?'⭐':'🤍')+'</div><h2>'+esc(c.t)+'</h2><p>أتممتَ '+esc(c.s)+'</p>'+(c.tm?'<p class="cs ctm">⏱ المدة: '+tmWords(c.tm)+'</p>':'')+
     (c.star?'<p class="cs">نجمة المداومة: '+c.star+' '+daysWord(c.star)+' متتالية</p>':'')+(c.nb&&c.nb.length?c.nb.map(function(x){return '<p class="cs">علامة جديدة: '+esc(x)+'</p>'}).join(''):'')+
     '<p class="cq">«أحبُّ الأعمال إلى الله أدومُها وإن قلّ» (متفق عليه)</p><button class="gbtn" data-act="cel">الحمد لله</button></div></div>'}
 function fitWel(){var e=root.querySelector('.wel-in');if(!e)return;e.style.zoom='';var room=window.innerHeight-32,h=e.offsetHeight;if(h>room&&h>0)e.style.zoom=String(Math.max(.6,room/h))}
@@ -374,7 +407,7 @@ document.addEventListener('click',function(e){
   if(a==='pinchg'){if(me===home||unlocked===me||mine.indexOf(me)>=0){pinChange=true;pinBuf='';pinFirst='';pinErr='';render();window.scrollTo(0,0)}return}
   if(a==='pinx'){pinChange=false;pinBuf='';pinFirst='';pinErr='';render();return}
   if(a==='me'){pinBuf='';pinFirst='';pinErr='';pinChange=false;unlocked=null;me=v||null;view='home';if(me)ls('ad_me',me);else ls('ad_me',null);syncSubMember();render();window.scrollTo(0,0);return}
-  if(a==='sess'){aStop(false);sess=v;pIdx=+(t.dataset.p||0);view='sess';thOpen=false;pi=0;(function(){var its=itemsFor(sess,pIdx),pg=jget(progKey(),{});for(var q=0;q<its.length;q++)if((pg[q]||0)<its[q].n){pi=q;break}})();render();window.scrollTo(0,0);return}
+  if(a==='sess'){aStop(false);LA=Date.now();sess=v;pIdx=+(t.dataset.p||0);view='sess';thOpen=false;pi=0;(function(){var its=itemsFor(sess,pIdx),pg=jget(progKey(),{});for(var q=0;q<its.length;q++)if((pg[q]||0)<its[q].n){pi=q;break}})();render();window.scrollTo(0,0);return}
   if(a==='home'){aStop(false);view='home';render();window.scrollTo(0,0);return}
   if(a==='tap'){tapItem(+v);return}
   if(a==='astart'){aStart(+v);return}
@@ -383,7 +416,7 @@ document.addEventListener('click',function(e){
   if(a==='pg'){goPg(pi+(+v),true);return}
   if(a==='thm'){thOpen=!thOpen;render();return}
   if(a==='th'){TH=v;ls('ad_th',v);render();return}
-  if(a==='reset'){ls(progKey(),null);pi=0;render();window.scrollTo(0,0);return}
+  if(a==='reset'){ls(progKey(),null);ls(tmKey(),null);LA=Date.now();pi=0;render();window.scrollTo(0,0);return}
   if(a==='cel'){celeb=null;render();return}
   if(a==='big'){FL=(FL+1)%4;ls('ad_fs',String(FL));applyFs();render();return}
   if(a==='invite'){var url=location.origin+location.pathname.replace(/index\.html$/,'')+'#a='+code+(linked?'&l=1':''),txt='أحبتي، انضموا إلى «أذكار العائلة» لنتنافس في المداومة على الأذكار:\n'+url;
