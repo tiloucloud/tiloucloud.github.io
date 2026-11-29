@@ -67,7 +67,18 @@ window.APP_CONFIG = {
      { name: { ar, fr, en }, desc: { ar, fr, en }, icon: 'https://…/icon.png', url: 'https://play.google.com/store/apps/details?id=…' } */
   moreApps: {
     developer: 'Galaxy Studio',
-    apps: []
+    apps: [
+      {
+        name: { ar: 'ورقة PDF', fr: 'Waraqa PDF', en: 'Waraqa PDF' },
+        desc: {
+          ar: 'دمج، ضغط وتوقيع ملفات PDF على جهازك',
+          fr: 'Fusionner, compresser et signer vos PDF',
+          en: 'Merge, compress and sign PDFs on your device'
+        },
+        icon: 'https://tiloucloud.github.io/waraqa-pdf/icons/icon-192.png',
+        url: 'https://play.google.com/store/apps/details?id=com.tiloucloud.waraqapdf'
+      }
+    ]
   },
 
   // Shown in Settings > About. Replace with your own pages before publishing.
