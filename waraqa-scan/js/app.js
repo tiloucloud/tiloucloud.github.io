@@ -278,6 +278,8 @@
           <div><h1>${esc(appName())}</h1><small>${esc(CFG.tagline[window.I18n.lang] || CFG.tagline.en)}</small></div></div>
         ${state.installPrompt ? `<button class="icon-btn" data-act="install" aria-label="${esc(t('install'))}" title="${esc(t('install'))}">${icon('install')}</button>` : ''}
         ${docs.length ? `<button class="icon-btn" data-act="select" aria-label="${esc(t('select'))}" title="${esc(t('select'))}">${icon('checks')}</button>` : ''}
+        ${moreApps().length ? `<button class="icon-btn" data-act="apps" aria-label="${esc(t('moreApps'))}" title="${esc(t('moreApps'))}">${icon('grid')}</button>` : ''}
+        <button class="icon-btn" data-act="suggest" aria-label="${esc(t('suggest'))}" title="${esc(t('suggest'))}">${icon('idea')}</button>
         <button class="icon-btn" data-act="settings" aria-label="${esc(t('settings'))}" title="${esc(t('settings'))}">${icon('settings')}</button>
       </header>`}
       ${persistent ? '' : `<div class="banner">${esc(t('storageWarning'))}</div>`}
@@ -297,8 +299,6 @@
             <div class="privacy-pill">${icon('lock')}${esc(t('privacyNote'))}</div></div>`}
         ${window.Ads ? window.Ads.placeholder('home') : ''}
       </main>
-      ${sel ? '' : `<div class="content suggest-wrap"><button class="suggest-card" data-act="suggest">${icon('idea')}
-        <span><strong>${esc(t('suggestCardTitle'))}</strong><small>${esc(t('suggestCardBody'))}</small></span>${icon('right', 'flip-rtl')}</button></div>`}
       <footer class="actionbar"><div class="inner">
         ${sel ? `<button class="btn danger" data-act="del-selected" ${sel.ids.size ? '' : 'disabled'}>${icon('trash')}${esc(t('deleteN', sel.ids.size))}</button>`
           : `<button class="btn" data-act="import">${icon('image')}${esc(t('import'))}</button>
@@ -324,6 +324,7 @@
       if (!a) return;
       if (a.dataset.act === 'select') { state.select = { kind: 'docs', ids: new Set() }; return renderHome(); }
       if (a.dataset.act === 'suggest') return go({ name: 'feedback' });
+      if (a.dataset.act === 'apps') return appsSheet();
       if (a.dataset.act === 'sel-close') { state.select = null; return renderHome(); }
       if (a.dataset.act === 'sel-all' && sel) {
         sel.ids = sel.ids.size === docs.length ? new Set() : new Set(docs.map((x) => x.id)); return renderHome();
@@ -1056,17 +1057,32 @@
   }
 
   /** "More apps" card: the developer's other apps (config.moreApps). Hidden when the list is empty. */
-  function moreAppsCard() {
-    const m = CFG.moreApps || {};
-    const apps = (m.apps || []).filter((x) => x && x.url && /^https:\/\//.test(x.url));
-    if (!apps.length) return '';
-    return `<div class="card"><h3>${esc(t('moreApps'))}${m.developer ? ` · ${esc(m.developer)}` : ''}</h3>
-      <div class="more-apps">${apps.map((x) => `
+  function moreApps() {
+    return ((CFG.moreApps || {}).apps || []).filter((x) => x && x.url && /^https:\/\//.test(x.url));
+  }
+
+  function moreAppsList(apps) {
+    return `<div class="more-apps">${apps.map((x) => `
         <a class="more-app" href="${esc(x.url)}" target="_blank" rel="noopener">
           ${x.icon ? `<img alt="" src="${esc(x.icon)}" loading="lazy">` : `<span class="more-app-ph">${icon('grid')}</span>`}
           <span class="more-app-text"><strong>${esc(local(x.name))}</strong><small>${esc(local(x.desc))}</small></span>
           <span class="btn small">${esc(t('getApp'))}</span>
-        </a>`).join('')}</div></div>`;
+        </a>`).join('')}</div>`;
+  }
+
+  function moreAppsCard() {
+    const apps = moreApps();
+    if (!apps.length) return '';
+    const dev = (CFG.moreApps || {}).developer;
+    return `<div class="card"><h3>${esc(t('moreApps'))}${dev ? ` · ${esc(dev)}` : ''}</h3>${moreAppsList(apps)}</div>`;
+  }
+
+  /** Bottom sheet with the developer's other apps (top-bar button on the home screen). */
+  function appsSheet() {
+    const dev = (CFG.moreApps || {}).developer;
+    const bd = overlay(`<div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>
+      <h3>${esc(t('moreApps'))}${dev ? ` · ${esc(dev)}` : ''}</h3>${moreAppsList(moreApps())}</div>`);
+    bd.addEventListener('click', (e) => { if (e.target === bd) bd.remove(); });
   }
 
   /** "Suggest a feature" screen: sends the text to config.feedback.endpoint (arrives by e-mail). */
