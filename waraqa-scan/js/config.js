@@ -55,7 +55,22 @@ window.APP_CONFIG = {
     androidPackage: 'com.tiloucloud.waraqa'
   },
 
+  /* "Suggest a feature" form inside the app. Messages are POSTed as JSON to this endpoint and arrive by
+     e-mail. Works with FormSubmit (https://formsubmit.co/ajax/you@example.com: the first message sends you
+     an activation e-mail to confirm) or any service that accepts a JSON POST. Empty = the form opens
+     the user's e-mail app addressed to supportEmail instead. */
+  feedback: {
+    endpoint: 'https://formsubmit.co/ajax/galaxystudiosupport@gmail.com'
+  },
+
+  /* Your other apps, shown in Settings → "More apps". Leave the list empty to hide the section.
+     { name: { ar, fr, en }, desc: { ar, fr, en }, icon: 'https://…/icon.png', url: 'https://play.google.com/store/apps/details?id=…' } */
+  moreApps: {
+    developer: 'Galaxy Studio',
+    apps: []
+  },
+
   // Shown in Settings > About. Replace with your own pages before publishing.
   privacyPolicyUrl: 'https://tiloucloud.github.io/waraqa-scan/privacy.html',
-  supportEmail: 'paytllt2020@gmail.com'
+  supportEmail: 'galaxystudiosupport@gmail.com'
 };

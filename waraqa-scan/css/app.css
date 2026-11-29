@@ -241,3 +241,21 @@ svg.i { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none;
 .select-bar h1 { flex: 1; font-size: 18px; }
 .actionbar .btn.danger { background: var(--danger); color: #fff; }
 .actionbar .btn.danger:disabled { opacity: .45; }
+
+/* Suggest a feature + more apps */
+.suggest-wrap { padding-top: 0; flex: none; }
+.suggest-card { width: 100%; display: flex; align-items: center; gap: 12px; text-align: start; padding: 14px 16px; border-radius: 16px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface)); border: 1px dashed color-mix(in srgb, var(--primary) 45%, transparent); color: var(--text); }
+.suggest-card.flat { background: none; border: 0; padding: 4px 0; }
+.suggest-card > .i:first-child { width: 28px; height: 28px; color: var(--primary); flex: none; }
+.suggest-card span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.suggest-card small { color: var(--muted); font-size: 13px; }
+.feedback p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; }
+.feedback textarea, .feedback input { width: 100%; box-sizing: border-box; font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; resize: vertical; }
+.feedback textarea:focus, .feedback input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+.more-apps { display: flex; flex-direction: column; gap: 10px; }
+.more-app { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
+.more-app img, .more-app-ph { width: 48px; height: 48px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--bg); }
+.more-app-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.more-app-text small { color: var(--muted); font-size: 13px; }

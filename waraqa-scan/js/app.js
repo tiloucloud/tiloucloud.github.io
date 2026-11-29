@@ -30,6 +30,9 @@
     expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    idea: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+    send: '<path d="M4 12 20 4l-6 16-3-7z"/><path d="m11 13 9-9"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
     checks: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>',
     trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
@@ -233,6 +236,7 @@
     }
     if (route.name === 'settings') return renderSettings();
     if (route.name === 'camera') return renderCamera();
+    if (route.name === 'feedback') return renderFeedback();
     state.editor = null;
     return renderHome();
   }
@@ -293,6 +297,8 @@
             <div class="privacy-pill">${icon('lock')}${esc(t('privacyNote'))}</div></div>`}
         ${window.Ads ? window.Ads.placeholder('home') : ''}
       </main>
+      ${sel ? '' : `<div class="content suggest-wrap"><button class="suggest-card" data-act="suggest">${icon('idea')}
+        <span><strong>${esc(t('suggestCardTitle'))}</strong><small>${esc(t('suggestCardBody'))}</small></span>${icon('right', 'flip-rtl')}</button></div>`}
       <footer class="actionbar"><div class="inner">
         ${sel ? `<button class="btn danger" data-act="del-selected" ${sel.ids.size ? '' : 'disabled'}>${icon('trash')}${esc(t('deleteN', sel.ids.size))}</button>`
           : `<button class="btn" data-act="import">${icon('image')}${esc(t('import'))}</button>
@@ -317,6 +323,7 @@
       const a = e.target.closest('[data-act]');
       if (!a) return;
       if (a.dataset.act === 'select') { state.select = { kind: 'docs', ids: new Set() }; return renderHome(); }
+      if (a.dataset.act === 'suggest') return go({ name: 'feedback' });
       if (a.dataset.act === 'sel-close') { state.select = null; return renderHome(); }
       if (a.dataset.act === 'sel-all' && sel) {
         sel.ids = sel.ids.size === docs.length ? new Set() : new Set(docs.map((x) => x.id)); return renderHome();
@@ -1042,6 +1049,93 @@
   /* Settings                                                             */
   /* ------------------------------------------------------------------ */
 
+  /** Text in the current language from a { ar, fr, en } object (or a plain string). */
+  function local(v) {
+    if (!v || typeof v === 'string') return v || '';
+    return v[window.I18n.lang] || v.en || v.ar || Object.values(v)[0] || '';
+  }
+
+  /** "More apps" card: the developer's other apps (config.moreApps). Hidden when the list is empty. */
+  function moreAppsCard() {
+    const m = CFG.moreApps || {};
+    const apps = (m.apps || []).filter((x) => x && x.url && /^https:\/\//.test(x.url));
+    if (!apps.length) return '';
+    return `<div class="card"><h3>${esc(t('moreApps'))}${m.developer ? ` · ${esc(m.developer)}` : ''}</h3>
+      <div class="more-apps">${apps.map((x) => `
+        <a class="more-app" href="${esc(x.url)}" target="_blank" rel="noopener">
+          ${x.icon ? `<img alt="" src="${esc(x.icon)}" loading="lazy">` : `<span class="more-app-ph">${icon('grid')}</span>`}
+          <span class="more-app-text"><strong>${esc(local(x.name))}</strong><small>${esc(local(x.desc))}</small></span>
+          <span class="btn small">${esc(t('getApp'))}</span>
+        </a>`).join('')}</div></div>`;
+  }
+
+  /** "Suggest a feature" screen: sends the text to config.feedback.endpoint (arrives by e-mail). */
+  function renderFeedback() {
+    const S = window.Settings;
+    const draft = S.get('feedbackDraft', '');
+    const contact = S.get('feedbackContact', '');
+    app.innerHTML = `<section class="screen" data-screen="feedback">
+      <header class="topbar">
+        <button class="icon-btn" data-act="back" aria-label="${esc(t('back'))}">${icon('back', 'flip-rtl')}</button>
+        <h1>${esc(t('suggest'))}</h1>
+      </header>
+      <main class="content">
+        <div class="card feedback">
+          <p>${esc(t('suggestIntro'))}</p>
+          <textarea id="fb-msg" rows="7" maxlength="3000" dir="auto" placeholder="${esc(t('suggestPlaceholder'))}">${esc(draft)}</textarea>
+          <input id="fb-contact" type="text" maxlength="120" dir="auto" autocomplete="email" placeholder="${esc(t('suggestContact'))}" value="${esc(contact)}">
+        </div>
+      </main>
+      <footer class="actionbar"><div class="inner">
+        <button class="btn primary" data-act="send">${icon('send', 'flip-rtl')}${esc(t('send'))}</button>
+      </div></footer>
+    </section>`;
+    const msg = $('#fb-msg'), who = $('#fb-contact');
+    msg.oninput = () => S.set('feedbackDraft', msg.value);
+    who.oninput = () => S.set('feedbackContact', who.value);
+    const mailto = () => CFG.supportEmail ? `mailto:${CFG.supportEmail}?subject=${encodeURIComponent(appName() + ' — ' + t('suggest'))}&body=${encodeURIComponent(msg.value + (who.value ? '\n\n' + who.value : ''))}` : '';
+    app.onclick = async (e) => {
+      const a = e.target.closest('[data-act]');
+      if (!a) return;
+      if (a.dataset.act === 'back') return back();
+      if (a.dataset.act !== 'send') return;
+      const text = msg.value.trim();
+      if (!text) { toast(t('suggestEmpty')); msg.focus(); return; }
+      const endpoint = (CFG.feedback && CFG.feedback.endpoint) || '';
+      if (!endpoint) { if (mailto()) location.href = mailto(); return; }
+      a.disabled = true;
+      loading(true);
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            _subject: `${appName()} — Feature request / اقتراح ميزة`,
+            _template: 'table',
+            _captcha: 'false',
+            app: appName(),
+            message: text,
+            contact: who.value.trim() || '-',
+            language: window.I18n.lang,
+            device: navigator.userAgent.slice(0, 160)
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        loading(false);
+        S.set('feedbackDraft', '');
+        toast(t('suggestSent'));
+        back();
+      } catch (err) {
+        console.warn(err);
+        loading(false);
+        a.disabled = false;
+        if (mailto()) {
+          sheet(t('suggestFail'), [{ icon: 'send', label: t('suggestEmail'), onClick: () => { location.href = mailto(); } }]);
+        } else toast(t('suggestFail'));
+      }
+    };
+  }
+
   function renderSettings() {
     const S = window.Settings;
     const curFilter = S.get('defaultFilter', CFG.defaultFilter);
@@ -1060,6 +1154,9 @@
           ${seg('defaultFilter', IM.FILTERS.map((f) => ({ v: f, l: t('filters.' + f) })), curFilter)}</div>
         <div class="card"><h3>${esc(t('pageSize'))}</h3>
           ${seg('pageSize', ['a4', 'letter', 'fit'].map((s) => ({ v: s, l: t('sizes.' + s) })), curSize)}</div>
+        <div class="card"><button class="suggest-card flat" data-act="suggest">${icon('idea')}
+          <span><strong>${esc(t('suggest'))}</strong><small>${esc(t('suggestCardBody'))}</small></span>${icon('right', 'flip-rtl')}</button></div>
+        ${moreAppsCard()}
         <div class="card"><h3>${esc(t('about'))}</h3>
           <div class="about"><strong>${esc(appName())}</strong><br>${esc(t('privacyNote'))}
           ${CFG.privacyPolicyUrl ? `<br><a href="${esc(CFG.privacyPolicyUrl)}" target="_blank" rel="noopener">${esc(t('privacyPolicy'))}</a>` : ''}
@@ -1069,6 +1166,7 @@
     </section>`;
     app.onclick = (e) => {
       if (e.target.closest('[data-act="back"]')) return back();
+      if (e.target.closest('[data-act="suggest"]')) return go({ name: 'feedback' });
       const b = e.target.closest('.seg button');
       if (!b) return;
       const key = b.parentElement.dataset.key;
