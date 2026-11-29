@@ -14,6 +14,8 @@ const DRY = process.env.DRY_RUN === '1';
 const LATE = 6 * 3600e3;          // don't notify about things older than 6 hours (e.g. after an outage)
 const KEEP = 40 * 86400e3;        // lessons are kept 40 days
 
+const fileIds = (fs) => { const o = []; for (const f of fs || []) { if (f && f.id) o.push(f.id); if (f && f.a) o.push(f.a); if (f && f.bg) o.push(f.bg); } return o; };
+const kindText = (fs) => (fs || []).some((f) => f.k === 'brd') ? '🎬 شرح بالكتابة والصوت' : (fs || []).some((f) => f.k === 'aud') ? '🎤 تسجيل صوتي' : '✏️ كتابة باليد';
 const auth = () => (SECRET ? '?auth=' + encodeURIComponent(SECRET) : '');
 const KLB = (mt) => (/^image\//.test(mt) ? 'صورة' : mt === 'application/pdf' ? 'PDF' : /^audio\//.test(mt) ? 'تسجيل صوتي' : /^video\//.test(mt) ? 'فيديو' : 'ملف');
 function title(x) {
@@ -46,8 +48,8 @@ function plan(hq, members, now) {
     if (!x || !x.c) continue;
     const reps = Object.entries(x.rp || {});
     if (now - x.c > KEEP) {
-      for (const f of x.f || []) if (f && f.id) dels.push('/hqf/' + f.id);
-      for (const [, r] of reps) for (const f of (r && r.f) || []) if (f && f.id) dels.push('/hqf/' + f.id);
+      for (const i of fileIds(x.f)) dels.push('/hqf/' + i);
+      for (const [, r] of reps) for (const i of fileIds(r && r.f)) dels.push('/hqf/' + i);
       dels.push('/hq/items/' + id);
       continue;
     }
@@ -63,7 +65,7 @@ function plan(hq, members, now) {
       if (!r || !r.c || r.nt) continue;
       marks.push(['/hq/items/' + id + '/rp/' + rid + '/nt', 1]);
       if (now - r.c >= LATE) continue;
-      const what = r.t ? String(r.t).slice(0, 120) : (r.f || []).some((f) => f.k === 'aud') ? '🎤 تسجيل صوتي' : '✏️ كتابة باليد';
+      const what = r.t ? String(r.t).slice(0, 120) : kindText(r.f);
       if (isKid(r.by)) send(adultsBut(r.by), { title: '💬 ' + nm(r.by) + (girl(r.by) ? ' تسأل عن: ' : ' يسأل عن: ') + title(x), body: what, tag: 'hq-rp-' + rid, url: SITE + '#o=' + id });
       else {
         const to = new Set(x.to && Object.keys(x.to).length ? Object.keys(x.to) : kids);
@@ -79,10 +81,10 @@ function plan(hq, members, now) {
   }
   for (const [id, g] of Object.entries(msgs)) {
     if (!g || !g.c) continue;
-    if (now - g.c > KEEP) { for (const f of g.f || []) if (f && f.id) dels.push('/hqf/' + f.id); dels.push('/hq/msgs/' + id); continue; }
+    if (now - g.c > KEEP) { for (const i of fileIds(g.f)) dels.push('/hqf/' + i); dels.push('/hq/msgs/' + id); continue; }
     if (!g.nt) {
       marks.push(['/hq/msgs/' + id + '/nt', 1]);
-      const gb = g.t ? String(g.t) : (g.f || []).some((f) => f.k === 'aud') ? '🎤 تسجيل صوتي' : '✏️ كتابة باليد';
+      const gb = g.t ? String(g.t) : kindText(g.f);
       if (now - g.c < LATE) send(isKid(g.by) ? adultsBut(g.by) : new Set(g.to && Object.keys(g.to).length ? Object.keys(g.to) : kids), { title: '💌 رسالة من ' + nm(g.by), body: gb, tag: 'hq-m-' + id, url: SITE });
     }
     for (const [k, t] of Object.entries(g.r || {})) {

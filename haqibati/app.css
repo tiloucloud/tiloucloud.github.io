@@ -204,3 +204,18 @@ body{background:var(--bg) var(--pat,none);background-attachment:fixed}
 .inkbar .btn{min-height:44px}
 .inkwrap{flex:1;overflow:auto;padding:8px;display:flex;justify-content:center;align-items:flex-start}
 #inkc{background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15);touch-action:none;cursor:crosshair}
+/* ---------- synced board ---------- */
+.brd{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px}
+.bcv{position:relative}.bcv canvas{display:block;border-radius:10px;background:#fff}
+.bbig2{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:38px;background:rgba(15,95,87,.88);color:#fff;font-size:30px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.brd.playing .bbig2{display:none}
+.bctl{display:flex;align-items:center;gap:8px}.bctl input{flex:1;min-height:0;padding:0;border:0;accent-color:var(--brand)}
+.btime{font-variant-numeric:tabular-nums;direction:ltr;color:var(--muted);font-size:13px;white-space:nowrap}
+.cprev.b{display:block}.cprev.b .ib{position:absolute;top:8px;left:8px;z-index:2}
+.brdb{background:var(--acc)}
+.two.one{grid-template-columns:1fr}
+.rbox{display:flex;gap:6px;align-items:center}
+.rec1{background:#B42318;min-height:44px}
+.inktip{background:#fff;margin:0;padding:0 10px 8px;font-size:14px;color:var(--muted)}
+.inkbar{flex-wrap:wrap}
+.bub:has(.brd){max-width:100%;width:100%}
