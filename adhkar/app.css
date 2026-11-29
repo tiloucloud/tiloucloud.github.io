@@ -299,3 +299,14 @@ textarea{font:inherit;color:inherit;width:100%;padding:12px 14px;border:1px soli
 .race .hid{opacity:.5}
 .race .red,.race .ed{color:var(--ink);background:var(--surface);border-radius:14px}
 .race .red{margin-top:10px;padding:2px}
+.fxd{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.fxd button,.fxb button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.fxd button.on,.fxb button.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
+.fxb{display:flex;flex-wrap:wrap;gap:6px}
+.fxb button[disabled]{opacity:.55;cursor:default;background:var(--ok-s);border-color:var(--ok);color:var(--ok)}
+.fxl{font-size:14px;color:var(--muted);margin-bottom:-4px}
+.fxw{font-size:14.5px;background:var(--ok-s);color:var(--ok);border-radius:12px;padding:8px 10px}
+.rq .fxs{display:inline-flex;margin-inline-start:6px;flex-wrap:wrap;gap:4px;margin-top:4px}
+.rq .fxs i{font-style:normal;background:#e8c66f;color:#2a1d00;border-radius:8px;padding:1px 7px;font-size:13px;font-weight:700}
+.hfix{display:block;margin:4px auto 0;font-size:14.5px;color:rgba(255,255,255,.85)}
+.seg.seg4{grid-template-columns:repeat(2,1fr)}
