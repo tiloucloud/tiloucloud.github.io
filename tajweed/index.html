@@ -76,6 +76,10 @@ p{margin:6px 0 10px}
 .center{text-align:center}
 .bar{position:fixed;inset:auto 0 0 0;z-index:10;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 0 var(--gold-l)}
 .bar>div{max-width:720px;margin:0 auto;display:flex;gap:10px}
+.bar .listen{flex:0 0 auto;min-height:52px;border-radius:14px;border-color:var(--gold-l);background:#ffffff18;color:#fff;padding:0 14px}
+.bar .listen.on{background:var(--gold-l);color:#2a1d00}
+.rec.hint{animation:hint 1s ease-in-out 4}
+@keyframes hint{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--gold-l) 55%,transparent);transform:scale(1.06)}}
 .bar .btn.ghost{background:#ffffff14;color:#fff;border:1px solid #ffffff40;box-shadow:none;width:auto;flex:0 0 auto}
 /* welcome */
 .welcome{min-height:100svh;margin:0 calc(-1*max(4vw,14px));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px max(6vw,18px) calc(28px + env(safe-area-inset-bottom));gap:4px}
@@ -182,7 +186,7 @@ p{margin:6px 0 10px}
 <script>
 (function(){
 'use strict';
-var V='0.17',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
+var V='0.18',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
 /* recorded audio clips available in a/ */
 var AV='intro p0 p1 p2 p3 p4 p5 p6 qok qno'.split(' ');
 (function(){var i;for(i=0;i<28;i++)AV.push('l'+i);for(i=0;i<19;i++)AV.push('e'+i);for(i=0;i<12;i++)AV.push('r'+i)})();
@@ -269,12 +273,12 @@ function checkBadges(){var e=earned(),nw=[];BADGES.forEach(function(b){if(e[b.id
 var TTS='speechSynthesis' in window,player=null,voice=null,cur='',curKey='';
 function pickV(){try{var v=speechSynthesis.getVoices().filter(function(v){return /^ar/i.test(v.lang)});voice=v[0]||null}catch(e){}}
 if(TTS){pickV();try{speechSynthesis.onvoiceschanged=pickV}catch(e){}}
-function stop(){if(player){try{player.pause()}catch(e){}player=null}document.querySelectorAll('.rec.on').forEach(function(x){x.classList.remove('on')});if(TTS)try{speechSynthesis.cancel()}catch(e){}var b=document.querySelectorAll('.listen.on');for(var i=0;i<b.length;i++){b[i].classList.remove('on');b[i].innerHTML=SPK(1)+'استمع للشرح'}}
+function stop(){if(player){try{player.pause()}catch(e){}player=null}document.querySelectorAll('.rec.on').forEach(function(x){x.classList.remove('on')});if(TTS)try{speechSynthesis.cancel()}catch(e){}var b=document.querySelectorAll('.listen.on');for(var i=0;i<b.length;i++){b[i].classList.remove('on');b[i].innerHTML=SPK(1)+'استمع'}}
 function onBtn(btn){if(btn){btn.classList.add('on');btn.innerHTML=SPK(1)+'إيقاف'}}
-function offBtn(btn){if(btn){btn.classList.remove('on');btn.innerHTML=SPK(1)+'استمع للشرح'}}
+function offBtn(btn){if(btn){btn.classList.remove('on');btn.innerHTML=SPK(1)+'استمع'}}
 function playSeq(keys,btn,fallback){stop();if(!snd)return;var ks=keys.filter(function(k){return AV.indexOf(k)>=0});if(ks.length<keys.length){if(fallback)tts(fallback,btn);return}var i=0;onBtn(btn);(function next(){if(i>=ks.length){player=null;offBtn(btn);return}var a=new Audio('a/'+ks[i++]+'.mp3');player=a;a.onended=function(){if(player===a)next()};a.onerror=function(){if(player===a){player=null;offBtn(btn)}};a.play().catch(function(){offBtn(btn)})})()}
 function tts(t,btn){if(!TTS||!t)return;try{var u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/[«»←]/g,' '));u.lang=voice?voice.lang:'ar-SA';if(voice)u.voice=voice;u.rate=.82;onBtn(btn);u.onend=u.onerror=function(){offBtn(btn)};speechSynthesis.speak(u)}catch(e){}}
-var listenBtn=function(){return '<button class="listen" data-a="listen">'+SPK(1)+'استمع للشرح</button>'};
+var listenBtn=function(){return '<button class="listen" data-a="listen">'+SPK(1)+'استمع</button>'};
 
 /* render helpers */
 var app=document.getElementById('app'),bar=document.getElementById('bar'),barin=document.getElementById('barin'),navEl=document.getElementById('nav');
@@ -322,18 +326,18 @@ function vLesson(){
  var p=PAGES[st.p],k=p.k,h='';
  var step='<p class="step">الدرس الأول · '+(st.p+1)+' من '+PAGES.length+'</p>';
  if(k==='intro'){
-  h='<div class="band zel"><h2>ما النون الساكنة والتنوين؟</h2><div class="mushaf"><p class="ayah">عَلِيمٌ = عَلِيمُ<span class="hl c-iz">نْ</span></p><div class="src">التنوين يُنطق نوناً ساكنة</div></div></div>'+step+'<p class="center">'+listenBtn()+'</p>'+
+  h='<div class="band zel"><h2>ما النون الساكنة والتنوين؟</h2><div class="mushaf"><p class="ayah">عَلِيمٌ = عَلِيمُ<span class="hl c-iz">نْ</span></p><div class="src">التنوين يُنطق نوناً ساكنة</div></div></div>'+step+''+
   '<p><b>النون الساكنة:</b> نونٌ عليها سكون، مثل «مِنْ».</p><p><b>والتنوين:</b> نونٌ ساكنة تُنطق في نهاية الكلمة ولا تُكتب، وعلامته حركتان: ـً ـٍ ـٌ.</p>'+
   '<div class="note"><b>القاعدة الذهبية:</b> الحرف الذي يأتي <b>بعد</b> النون هو الذي يحدّد كيف ننطقها. لذلك نتعلّم حروف كل واحد من هذه الأحكام.</div>';
   cur='النون الساكنة نون عليها سكون. والتنوين نون ساكنة تنطق في آخر الاسم ولا تكتب. والقاعدة الذهبية: الحرف الذي يأتي بعد النون هو الذي يحدد كيف ننطقها.';
  }else if(k==='sum'){
-  h='<div class="band zel"><h2>الخلاصة</h2><p>انظر إلى الحرف بعد النون الساكنة أو التنوين</p></div>'+step+'<p class="center">'+listenBtn()+'</p>'+
+  h='<div class="band zel"><h2>الخلاصة</h2><p>انظر إلى الحرف بعد النون الساكنة أو التنوين</p></div>'+step+''+
   ORDER.map(function(x){return '<div class="sumrow c-'+x+'"><b>'+R[x].n+'</b><div class="letters">'+R[x].L.map(function(l){return lt(l,1)}).join('')+'</div></div>'}).join('')+
   '<p class="tip" style="margin-top:12px">والآن جرّب نفسك في تمرين من '+QUIZ.length+' سؤالاً</p>';
   cur='الخلاصة: انظر إلى الحرف بعد النون الساكنة أو التنوين.';
  }else{
   var r=R[k],L=LESSON[k],m=L.memo;
-  h='<div class="rhead c-'+k+'"><h2>'+r.n+'</h2><p>'+r.s+'</p></div>'+step+'<p class="center">'+listenBtn()+'</p><p>'+L.why+'</p>'+
+  h='<div class="rhead c-'+k+'"><h2>'+r.n+'</h2><p>'+r.s+'</p></div>'+step+'<p>'+L.why+'</p>'+
   '<div class="sec"><h3>حروفه</h3></div><div class="letters c-'+k+'">'+r.L.map(function(l){return lt(l)}).join('')+'</div><p class="tip">المس الحرف لتسمع اسمه</p>'+
   (m?'<div class="memo c-'+k+'">'+(m.s?'<div class="s">'+m.s+'</div>':'')+(m.w?'<div class="w">'+m.w+'</div>':'')+(m.sp?'<small>تُقرأ: '+m.sp+'</small>':'')+'<small>'+m.t+'</small></div>':'')+
   '<div class="sec"><h3>أمثلة</h3></div><p class="tip">المس المثال لترى السبب وتسمعه</p>'+
@@ -341,9 +345,9 @@ function vLesson(){
   (L.note?'<div class="note">'+L.note+'</div>':'');
   cur=r.n+'. '+r.s+'. '+L.why;
  }
- curKey='p'+st.p;
+ curKey='p'+st.p;st.recHeard=false;
  app.innerHTML=h;
- setBar('<button class="btn ghost" data-a="prev">'+(st.p?'السابق':'الفهرس')+'</button><button class="btn" data-a="next">'+(k==='sum'?'ابدأ التمرين':'التالي')+'</button>');
+ setBar('<button class="btn ghost" data-a="prev">'+(st.p?'السابق':'الفهرس')+'</button>'+listenBtn()+'<button class="btn" data-a="next">'+(k==='sum'?'ابدأ التمرين':'التالي')+'</button>');
 }
 function vQuiz(){
  var it=st.qs[st.qi],t=it[0],k=it[1],w=it[2],p=st.pick;
@@ -391,7 +395,7 @@ function vFam(){
 function vSettings(){
  var d=document.createElement('div');d.className='sheet';d.innerHTML='<div><h3>الإعدادات</h3>'+
  '<div class="srow"><span>حجم خط الآيات</span><span class="row2"><button class="sz" data-a="fz" data-v="-4">أ−</button><button class="sz" data-a="fz" data-v="4">أ+</button></span></div>'+
- '<div class="srow"><span>الصوت</span><button class="sz" data-a="snd" style="padding:0 14px">'+(snd?'مُشغّل':'متوقّف')+'</button></div>'+
+ '<div class="srow"><span>تشغيل الشرح تلقائياً</span><button class="sz" data-a="auto" style="padding:0 14px">'+(S.auto===false?'متوقّف':'مُشغّل')+'</button></div>'+'<div class="srow"><span>الصوت</span><button class="sz" data-a="snd" style="padding:0 14px">'+(snd?'مُشغّل':'متوقّف')+'</button></div>'+
  '<div class="srow"><span>اسمك</span><input class="field" id="sn" style="max-width:180px;margin:0;min-height:44px" maxlength="24" value="'+esc(S.name||'')+'"></div>'+
  (F.code?'<div class="srow"><span>تحدّي العائلة</span><button class="sz" data-a="fleave" style="padding:0 14px">مغادرة</button></div>':'')+
  '<p class="ver">الإصدار '+V+' · Galaxy Adventure Studio</p><button class="btn" data-a="sclose">تم</button></div>';
@@ -401,7 +405,8 @@ function render(){stop();document.body.classList.toggle('w',st.v==='welcome');
  var navOn={home:'home',index:'idx',lesson:'idx',quiz:'idx',result:'idx',fam:'fam'}[st.v];setNav(navOn);
  ({welcome:vWelcome,home:vHome,index:vIndex,lesson:vLesson,quiz:vQuiz,result:vResult,fam:vFam})[st.v]();centerLetters();window.scrollTo(0,0)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){centerLetters()});
-function go(v){st.v=v;if(v==='fam'){render();loadFam().then(function(){if(st.v==='fam'){checkBadges();vFam()}})}else render()}
+function autoPlay(){if(S.auto===false||!snd)return;var b=document.querySelector('.bar .listen')||document.querySelector('.listen');if(st.v==='lesson'||(st.v==='home'&&!S.introHeard)){if(st.v==='home'){S.introHeard=1;save()}playSeq([curKey],b,cur)}}
+function go(v){st.v=v;if(v==='lesson'||v==='home'){render();autoPlay();return}if(v==='fam'){render();loadFam().then(function(){if(st.v==='fam'){checkBadges();vFam()}})}else render()}
 function startQuiz(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}st.qs=a;st.qi=0;st.pick=null;st.score=0;st.wrong=[];go('quiz')}
 
 /* family link in URL */
@@ -416,10 +421,11 @@ document.addEventListener('click',function(e){
  if(a==='enter'){var nm=document.getElementById('nm');if(nm&&nm.value.trim()){S.name=nm.value.trim();save()}touchDay();save();go(F.code&&!F.me?'fam':'home');return}
  if(a.indexOf('nav-')===0){var t=a.slice(4);if(t==='set'){vSettings();return}go({home:'home',idx:'index',fam:'fam'}[t]);return}
  if(a==='listen'){if(b.classList.contains('on')){stop();return}playSeq([curKey],b,cur);return}
- if(a==='rec'){var was=b.classList.contains('on');stop();document.querySelectorAll('.rec.on').forEach(function(x){x.classList.remove('on')});if(was)return;var au=new Audio(RECIT+v+'.mp3');player=au;b.classList.add('on');au.onended=au.onerror=function(){b.classList.remove('on')};au.play().catch(function(){b.classList.remove('on');toast('تعذّر تشغيل التلاوة، تحقّق من الإنترنت')});return}
+ if(a==='rec'){var was=b.classList.contains('on');stop();document.querySelectorAll('.rec.on').forEach(function(x){x.classList.remove('on')});if(was)return;st.recHeard=true;var au=new Audio(RECIT+v+'.mp3');player=au;b.classList.add('on');au.onended=au.onerror=function(){b.classList.remove('on')};au.play().catch(function(){b.classList.remove('on');toast('تعذّر تشغيل التلاوة، تحقّق من الإنترنت')});return}
  if(a==='ex'){b.classList.toggle('open');if(b.classList.contains('open'))playSeq([v],null,b.dataset.say);return}
  if(a==='start'){var f=0;while(f<PAGES.length-1&&S.pg[f])f++;st.p=f;go('lesson');return}
  if(a==='goto'){st.p=+v;go('lesson');return}
+ if(a==='next'&&R[PAGES[st.p].k]&&!st.recHeard&&!(st.tipDone||{})[st.p]){st.tipDone=st.tipDone||{};st.tipDone[st.p]=1;var r1=document.querySelector('.rec');if(r1)r1.scrollIntoView({behavior:'smooth',block:'center'});document.querySelectorAll('.rec').forEach(function(x){x.classList.remove('hint');void x.offsetWidth;x.classList.add('hint')});toast('قبل أن تنتقل: اضغط «تلاوة الآية» تحت الأمثلة لتسمع النطق الصحيح');playSeq(['tip'],null,'قبل أن تنتقل، اضغط على زر تلاوة الآية تحت كل مثال، لتسمع النطق الصحيح من القارئ.');return}
  if(a==='next'){if(!S.pg[st.p]){S.pg[st.p]=1;touchDay();save();toast('+10 نقاط، '+CHEERS[Math.random()*CHEERS.length|0]);checkBadges()}if(st.p<PAGES.length-1){st.p++;go('lesson')}else startQuiz(QUIZ);return}
  if(a==='prev'){if(st.p){st.p--;go('lesson')}else go('index');return}
  if(a==='quiz'){startQuiz(QUIZ);return}
@@ -432,6 +438,7 @@ document.addEventListener('click',function(e){
  if(a==='fjoin'){var lv=(document.getElementById('fl').value||'').match(/[#&]k=([A-Za-z0-9_-]{8,64})/);if(!lv){toast('الرابط غير صحيح');return}F={code:lv[1]};ls('tj_f',F);go('fam');return}
  if(a==='fcopy'){try{navigator.clipboard.writeText(link()).then(function(){toast('نُسخ الرابط')})}catch(x){}return}
  if(a==='fz'){fz=Math.max(24,Math.min(48,fz+(+v)));S.fz=fz;save();document.documentElement.style.setProperty('--q',fz+'px');return}
+ if(a==='auto'){S.auto=S.auto===false;save();b.textContent=S.auto===false?'متوقّف':'مُشغّل';return}
  if(a==='snd'){snd=!snd;S.snd=snd;save();if(!snd)stop();b.textContent=snd?'مُشغّل':'متوقّف';return}
  if(a==='fleave'){F={};ls('tj_f',F);document.querySelector('.sheet').remove();go('fam');return}
  if(a==='sclose'){var sn=document.getElementById('sn');if(sn&&sn.value.trim()&&sn.value.trim()!==S.name){S.name=sn.value.trim();save()}document.querySelector('.sheet').remove();if(st.v!=='lesson'&&st.v!=='quiz')render();return}
