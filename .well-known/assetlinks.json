@@ -58,7 +58,8 @@
       "namespace": "android_app",
       "package_name": "com.tiloucloud.waraqapdf",
       "sha256_cert_fingerprints": [
-        "FD:49:DC:92:48:84:FD:FE:D9:E9:D6:5F:D4:AC:F0:3C:5D:DC:89:78:C6:FC:E0:B8:B2:F2:F6:A7:7F:D9:E8:E0"
+        "FD:49:DC:92:48:84:FD:FE:D9:E9:D6:5F:D4:AC:F0:3C:5D:DC:89:78:C6:FC:E0:B8:B2:F2:F6:A7:7F:D9:E8:E0",
+        "F1:CF:04:72:67:75:0D:C4:9E:2F:0F:F6:C9:14:E9:51:E1:9E:57:BA:54:BB:1C:C6:2C:35:FA:20:B2:44:96:E7"
       ]
     }
   }
