@@ -186,7 +186,7 @@ p{margin:6px 0 10px}
 <script>
 (function(){
 'use strict';
-var V='0.20',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
+var V='0.21',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
 /* recorded audio clips available in a/ */
 var AV='intro p0 p1 p2 p3 p4 p5 p6 qok qno tip'.split(' ');
 (function(){var i;for(i=0;i<28;i++)AV.push('l'+i);for(i=0;i<19;i++)AV.push('e'+i);for(i=0;i<12;i++)AV.push('r'+i)})();
@@ -405,7 +405,7 @@ function render(){stop();document.body.classList.toggle('w',st.v==='welcome');
  var navOn={home:'home',index:'idx',lesson:'idx',quiz:'idx',result:'idx',fam:'fam'}[st.v];setNav(navOn);
  ({welcome:vWelcome,home:vHome,index:vIndex,lesson:vLesson,quiz:vQuiz,result:vResult,fam:vFam})[st.v]();centerLetters();window.scrollTo(0,0)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){centerLetters()});
-function autoPlay(){if(S.auto===false||!snd)return;var b=document.querySelector('.bar .listen')||document.querySelector('.listen');if(st.v==='lesson'||(st.v==='home'&&!S.introHeard)){if(st.v==='home'){S.introHeard=1;save()}playSeq([curKey],b,cur)}}
+function autoPlay(){if(S.auto===false||!snd)return;var b=document.querySelector('.bar .listen')||document.querySelector('.listen');if(st.v==='lesson'||(st.v==='home'&&!window.__introPlayed)){if(st.v==='home')window.__introPlayed=1;playSeq([curKey],b,cur)}}
 function go(v){st.v=v;if(v==='lesson'||v==='home'){render();autoPlay();return}if(v==='fam'){render();loadFam().then(function(){if(st.v==='fam'){checkBadges();vFam()}})}else render()}
 function startQuiz(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}st.qs=a;st.qi=0;st.pick=null;st.score=0;st.wrong=[];go('quiz')}
 
