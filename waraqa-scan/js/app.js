@@ -250,7 +250,20 @@
       </header>`;
   }
 
+  /** Link to the Android app's GDPR privacy options (only inside the installed Android app). */
+  function consentLink() {
+    const ads = CFG.ads || {};
+    let inApp = false;
+    try {
+      if (document.referrer.startsWith('android-app://')) localStorage.setItem('waraqa.inAndroidApp', '1');
+      inApp = localStorage.getItem('waraqa.inAndroidApp') === '1';
+    } catch (e) { /* storage unavailable */ }
+    if (!ads.androidConsentLink || !ads.androidPackage || !inApp) return '';
+    return `intent://privacy#Intent;scheme=waraqa;package=${ads.androidPackage};end`;
+  }
+
   async function renderHome() {
+    consentLink();
     const docs = await window.Store.all();
     const persistent = window.Store.isPersistent();
     const sel = state.select && state.select.kind === 'docs' ? state.select : null;
@@ -1050,7 +1063,8 @@
         <div class="card"><h3>${esc(t('about'))}</h3>
           <div class="about"><strong>${esc(appName())}</strong><br>${esc(t('privacyNote'))}
           ${CFG.privacyPolicyUrl ? `<br><a href="${esc(CFG.privacyPolicyUrl)}" target="_blank" rel="noopener">${esc(t('privacyPolicy'))}</a>` : ''}
-          ${CFG.supportEmail ? `<br><a href="mailto:${esc(CFG.supportEmail)}">${esc(t('contact'))}</a>` : ''}</div></div>
+          ${CFG.supportEmail ? `<br><a href="mailto:${esc(CFG.supportEmail)}">${esc(t('contact'))}</a>` : ''}
+          ${consentLink() ? `<br><a href="${esc(consentLink())}">${esc(t('privacyAds'))}</a>` : ''}</div></div>
       </main>
     </section>`;
     app.onclick = (e) => {

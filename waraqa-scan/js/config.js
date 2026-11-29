@@ -48,7 +48,11 @@ window.APP_CONFIG = {
     slots: {
       home: '',          // AdSense ad-unit ID for the banner under the document list
       afterExport: ''    // AdSense ad-unit ID for the banner in the "PDF created" sheet
-    }
+    },
+    // Android app (Trusted Web Activity) with AdMob: show a "Privacy & ads" link in Settings that opens
+    // Google's consent options inside the app. Turn on together with ads_enabled in the Android project.
+    androidConsentLink: false,
+    androidPackage: 'com.tiloucloud.waraqa'
   },
 
   // Shown in Settings > About. Replace with your own pages before publishing.
