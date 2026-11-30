@@ -208,6 +208,21 @@ function vWelcome(){
 function chips(){return S.members.map(function(m){return '<button class="chip" data-act="me" data-v="'+m.id+'">'+esc(m.name)+'</button>'}).join('')}
 function tile(k,bit,m){var d=(dget(m.id,0)>>bit)&1,s=SES[k];
   return '<button class="tile'+(d?' done':'')+'" data-act="sess" data-v="'+k+'"><span class="ti">'+(d?'✓':s.i)+'</span><b>'+s.t+'</b><small>'+(d?'تقبّل الله':s.w)+'</small></button>'}
+/* sunnah fasting reminder: Monday, Thursday and the white days (13-15 of the Hijri month, Umm al-Qura calendar) */
+var HJF=null;try{HJF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric'})}catch(e){}
+function hijri(d){if(!HJF)return null;try{var p=HJF.formatToParts(d),o={};p.forEach(function(x){if(x.type==='day')o.d=+x.value;if(x.type==='month')o.m=+x.value});return o.d&&o.m?o:null}catch(e){return null}}
+var WDN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function fastDay(off){var d=today();d.setDate(d.getDate()+off);var h=hijri(d),w=d.getDay(),r={wd:w,mt:w===1||w===4,wh:false,hd:h?h.d:0};
+  if(h){if(h.m===9||(h.m===10&&h.d===1)||(h.m===12&&h.d>=10&&h.d<=13))return null;r.wh=h.d>=13&&h.d<=15}
+  return r.mt||r.wh?r:null}
+var fstOpen=false;
+function vFast(){var H=new Date().getHours(),D=fastDay(0),T=fastDay(1),x,when;
+  if(H>=16&&T){x=T;when='غداً'}else if(D){x=D;when='اليوم'}else if(H>=12&&T){x=T;when='غداً'}else return '';
+  var key=dayIso(when==='غداً'?-1:0);if(ls('ad_fastx')===key)return '';
+  var what=x.mt&&x.wh?WDN[x.wd]+' ومن الأيام البيض':x.wh?'من الأيام البيض ('+x.hd+')':WDN[x.wd];
+  var tip=when==='غداً'?'لا تنسَ النيّة والسحور':'تقبّل الله صيامك';
+  var hd=x.wh?'«صيامُ ثلاثةِ أيّامٍ من كلّ شهرٍ صيامُ الدهرِ كلِّه» متفق عليه':'«تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأُحبُّ أن يُعرَضَ عملي وأنا صائم» رواه الترمذي';
+  return '<div class="fst'+(fstOpen?' open':'')+'" data-act="fsto" role="note"><span class="fmo" aria-hidden="true">🌙</span><span class="ftx"><b>'+when+' '+what+'</b> · صيام سنّة، '+tip+'<span class="fhd">'+hd+'</span></span><button class="fx" data-act="fstx" data-v="'+key+'" aria-label="إخفاء التذكير">✕</button></div>'}
 function vHome(){
   var m=mem(me);
   if(!m)return '<section class="card stack"><h2 class="ctitle">من أنت؟</h2><p class="sub">'+(S.members.length?'اختر اسمك مرة واحدة، ويتذكرك هاتفك بعدها.':'أضف أفراد العائلة من «إدارة العائلة» في الأسفل.')+'</p><div class="chips">'+chips()+'</div></section>'+vFamily();
@@ -410,7 +425,7 @@ function render(){
   applyFs();
   if(gate()!=='open'){root.innerHTML=vLock();return}
   if(view==='sess'&&me){root.innerHTML=vSession();afterSess();return}
-  root.innerHTML='<div class="wrap">'+hdr()+vHome()+'<p class="ver">الإصدار '+((document.querySelector('script[src*="app.js"]')||{src:''}).src.split('v=')[1]||'')+'</p></div>'+vCeleb();
+  root.innerHTML='<div class="wrap">'+vFast()+hdr()+vHome()+'<p class="ver">الإصدار '+((document.querySelector('script[src*="app.js"]')||{src:''}).src.split('v=')[1]||'')+'</p></div>'+vCeleb();
 }
 
 /* ---------- events ---------- */
@@ -423,6 +438,8 @@ document.addEventListener('click',function(e){
   if(a==='fbagain'){fbSent=false;fbErr='';sheet='fam';render();return}
   if(a==='rqdone'){delete RQ[v];fetch(DB+'/k/'+code+'/ad/rq/'+v+'.json',{method:'DELETE'}).catch(function(){});sheet='fam';render();return}
   if(a==='rqadd'){if(!canManage())return;var rx=RQ[v],nm0=rx&&String(rx.x||'').trim().slice(0,24);if(nm0){var x0={id:rid(),name:nm0,i:S.members.length,k:'',h:''};S.members.push(x0);putMember(x0);cache()}delete RQ[v];fetch(DB+'/k/'+code+'/ad/rq/'+v+'.json',{method:'DELETE'}).catch(function(){});sheet='fam';render();return}
+  if(a==='fstx'){ls('ad_fastx',v);render();return}
+  if(a==='fsto'){fstOpen=!fstOpen;var fs=document.querySelector('.fst');if(fs)fs.classList.toggle('open',fstOpen);return}
   if(a==='rqfix'){if(!canManage())return;var fq=RQ[v];if(fq&&fq.m&&mem(fq.m)&&/^\d{4}-\d\d-\d\d$/.test(String(fq.d))){var fd=String(fq.d),fc=(DONE[fq.m]&&DONE[fq.m][fd])||0,fv=fc|((+fq.b||0)&255);(DONE[fq.m]=DONE[fq.m]||{})[fd]=fv;cache();api('/done/'+fq.m+'/'+fd,'PUT',fv).catch(function(){})}
     delete RQ[v];fetch(DB+'/k/'+code+'/ad/rq/'+v+'.json',{method:'DELETE'}).catch(function(){});sheet='fam';render();return}
   if(a==='fxd'){var k2=document.getElementById('rqText'),kv=k2?k2.value:'';fxDay=+v;fxBits=fxBits&~dget(me,fxDay);rqMsg='';sheet='fam';render();var k3=document.getElementById('rqText');if(k3)k3.value=kv;return}

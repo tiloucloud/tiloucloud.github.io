@@ -310,3 +310,16 @@ textarea{font:inherit;color:inherit;width:100%;padding:12px 14px;border:1px soli
 .rq .fxs i{font-style:normal;background:#e8c66f;color:#2a1d00;border-radius:8px;padding:1px 7px;font-size:13px;font-weight:700}
 .hfix{display:block;margin:4px auto 0;font-size:14.5px;color:rgba(255,255,255,.85)}
 .seg.seg4{grid-template-columns:repeat(2,1fr)}
+/* sunnah fasting reminder strip */
+.fst{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;margin:-4px 0 10px;padding:7px 10px 7px 8px;border-radius:12px;color:#fff;
+  background:linear-gradient(100deg,#2b1055 0%,#5b2a86 45%,#7e3fbf 100%);box-shadow:0 3px 14px rgba(91,42,134,.45),0 0 0 1.5px #f2c94c inset;font-size:14.5px;line-height:1.35;cursor:pointer}
+.fst::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);animation:fsh 3.8s ease-in-out infinite;pointer-events:none}
+@keyframes fsh{0%,55%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+.fst .fmo{flex:none;font-size:18px;filter:drop-shadow(0 0 6px #f9d65c);animation:fmo 2.6s ease-in-out infinite}
+@keyframes fmo{50%{transform:rotate(-14deg) scale(1.12)}}
+.fst .ftx{flex:1;min-width:0}
+.fst .ftx b{font-weight:800;color:#f9d65c}
+.fst .fhd{display:none;font-size:13px;opacity:.85;margin-top:3px}
+.fst.open .fhd{display:block}
+.fst .fx{flex:none;background:none;border:0;color:#fff;font-size:15px;padding:2px 4px;cursor:pointer;position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.fst::after,.fst .fmo{animation:none}}
