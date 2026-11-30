@@ -71,7 +71,8 @@
       "namespace": "android_app",
       "package_name": "com.tiloucloud.tajweed",
       "sha256_cert_fingerprints": [
-        "FD:49:DC:92:48:84:FD:FE:D9:E9:D6:5F:D4:AC:F0:3C:5D:DC:89:78:C6:FC:E0:B8:B2:F2:F6:A7:7F:D9:E8:E0"
+        "FD:49:DC:92:48:84:FD:FE:D9:E9:D6:5F:D4:AC:F0:3C:5D:DC:89:78:C6:FC:E0:B8:B2:F2:F6:A7:7F:D9:E8:E0",
+        "68:6E:91:E1:2C:3E:ED:9E:1B:01:30:48:89:6C:B4:81:12:05:8C:42:CE:7E:19:44:92:10:27:14:F7:C2:A3:BD"
       ]
     }
   }
