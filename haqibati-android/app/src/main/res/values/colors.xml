@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#0F5F57</color>
-    <color name="backgroundColor">#0F5F57</color>
-    <color name="iconBackground">#0F5F57</color>
+    <color name="colorPrimary">#005A2F</color>
+    <color name="backgroundColor">#005A2F</color>
+    <color name="iconBackground">#005A2F</color>
 </resources>

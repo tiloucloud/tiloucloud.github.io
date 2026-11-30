@@ -4,7 +4,7 @@ SRC = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(SRC)
 OUT = os.path.join(REPO, 'haqibati')
 DB = sys.argv[1] if len(sys.argv) > 1 else 'https://khatma-16d1b-default-rtdb.firebaseio.com'
-VER = 8
+VER = 9
 VAPID = 'BK9pSZwhnJPm5ignUy7GkbfL49n9_lZbgnHEq6K5TeOaT5zDzkJp5RF0DbjShH-zWK-lDdx2SqQjcBrLsHDPNQc'
 
 os.makedirs(OUT, exist_ok=True)
@@ -26,7 +26,7 @@ open(OUT + '/app.js', 'w').write(open(SRC + '/app.js').read().replace('__DB__', 
 open(OUT + '/index.html', 'w').write(f'''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حقيبتي</title><meta name="description" content="دروس الأستاذ وواجباته تصل إلى التلميذ عبر عائلته فقط، دون واتساب ودون غرباء.">
-<meta name="theme-color" content="#0F5F57"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#005A2F"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="fav-32.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="حقيبتي">
 <meta property="og:title" content="حقيبتي"><meta property="og:description" content="دروس الأستاذ تصل إلى أولادنا عبر العائلة فقط"><meta property="og:image" content="https://tiloucloud.github.io/haqibati/icon-512.png">
@@ -35,7 +35,7 @@ open(OUT + '/index.html', 'w').write(f'''<!doctype html><html lang="ar" dir="rtl
 ACCEPT = ['image/*', 'application/pdf', 'audio/*', 'video/*']
 open(OUT + '/manifest.webmanifest', 'w').write(json.dumps({
     "name": "حقيبتي", "short_name": "حقيبتي", "lang": "ar", "dir": "rtl", "id": "./",
-    "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0F5F57", "theme_color": "#0F5F57",
+    "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#005A2F", "theme_color": "#005A2F",
     "share_target": {"action": "share", "method": "POST", "enctype": "multipart/form-data",
                      "params": {"title": "title", "text": "text", "url": "url", "files": [{"name": "f", "accept": ACCEPT}]}},
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},

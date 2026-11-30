@@ -10,7 +10,7 @@ function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate
 function rid(p){return (p||'i')+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function rcode(){var a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',b=new Uint8Array(20),s='';crypto.getRandomValues(b);for(var i=0;i<20;i++)s+=a[b[i]%62];return s}
 var CODE_RE=/^[A-Za-z0-9_-]{12,64}$/;
-var PAL=[['#0F5F57','#DDEFE9'],['#2F4F8A','#DEE7F5'],['#B4500F','#FDEBD9'],['#6B3FA0','#EDE4F7'],['#3F6B1F','#E6F0DC'],['#A3344F','#F8E1E7'],['#4A5560','#E7EAEC']];
+var PAL=[['#005A2F','#DCEFE3'],['#2F4F8A','#DEE7F5'],['#B4500F','#FDEBD9'],['#6B3FA0','#EDE4F7'],['#3F6B1F','#E6F0DC'],['#A3344F','#F8E1E7'],['#4A5560','#E7EAEC']];
 var DEF_SUBS=['العربية','الفرنسية','الرياضيات','أخرى'];
 var MAXF=7*1024*1024;
 
@@ -60,7 +60,7 @@ function pull(){if(!code||!DB)return;
     for(id in km){x=km[id];if(x&&x.name)ms.push({id:id,name:String(x.name),i:+x.i||0,k:x.k||'',h:x.h?'1':'',x:x.x?'1':''})}
     for(id in lm){x=lm[id];if(x&&x.name&&!km[id])ms.push({id:id,name:String(x.name),i:1000+(+x.i||0),k:x.k||'',h:x.h?'1':'',x:x.x?'1':'',l:1})}
     ms.sort(function(a,b){return a.i-b.i});
-    var known=loaded&&H.items?Object.keys(H.items):null;M=ms;H=h;if(known&&isKid(me)&&Object.keys(h.items||{}).some(function(i){return known.indexOf(i)<0})){bigSound(1);setTimeout(function(){flash('📚 وصل درس جديد!')},50)}OWN=h.own||R[1]||(famVid()?'mmwf6wd6v':'');FN=h.name||R[2]||FN||'';loaded=true;cache();purgeOld();soft()}).catch(function(){})}
+    var known=loaded&&H.items?Object.keys(H.items):null;M=ms;H=h;if(known&&isKid(me)&&Object.keys(h.items||{}).some(function(i){return known.indexOf(i)<0})){bigSound(1);setTimeout(function(){flash('📚 وصل درس جديد!')},50)}OWN=h.own||R[1]||(famVid()?'mmwf6wd6v':'');FN=h.name||'';loaded=true;cache();purgeOld();soft()}).catch(function(){})}
 function busy(){var a=document.activeElement;return sheet||(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'))}
 function soft(){if(busy()){dirty=true;return}render()}
 document.addEventListener('focusout',function(){setTimeout(function(){if(dirty&&!busy()){dirty=false;render()}},50)});
@@ -188,7 +188,7 @@ function kRow(x,k){var nw=!seen[x.id]&&!isDone(x,k),dn=isDone(x,k);
     (newRp(x)?'<span class="rpb" aria-label="شرح جديد">💬</span>':'')+(dn?'<span class="ok" aria-label="أنهيته">✓</span>':nw?'<span class="dot" aria-label="جديد"></span>':'')+'</button></li>'}
 function kidHome(){var k=me,L=items().filter(function(x){return forKid(x,k)}),F=SUBF?L.filter(function(x){return x.s===SUBF}):L;
   var hw=L.filter(function(x){return x.ty==='h'&&!isDone(x,k)}),nw=F.filter(function(x){return !seen[x.id]&&!isDone(x,k)}),old=F.filter(function(x){return seen[x.id]||isDone(x,k)});
-  var ms=arr(H.msgs).filter(function(x){return fresh(x)&&forKid(x,k)}).sort(function(a,b){return b.c-a.c}).slice(0,3);
+  var ms=arr(H.msgs).filter(function(x){return fresh(x)&&forKid(x,k)}).sort(function(a,b){return b.c-a.c}).slice(0,20);
   var hr=new Date().getHours();
   return '<section class="hello"><small>'+(hr<12?'صباح الخير':hr<18?'مساء الخير':'مساء النور')+'</small><h2>مرحباً يا '+esc(nm(k))+'</h2></section>'+
     (TAB==='home'?vTimer():(TM&&TM.k===me&&TM.ph==='s'?vTimer():''))+(TAB==='home'&&cfgFor(k).tt?'<a class="card ttb" href="'+esc(cfgFor(k).tt)+'" target="_blank" rel="noopener" data-ext="1"><span class="ic" aria-hidden="true">📺</span><span class="rx"><b>دروس الدعم الرسمية</b><small>منصة TelmidTICE للوزارة · '+G('ادخلي','ادخل')+' برمز مسار</small></span><span aria-hidden="true">←</span></a>':'')+(TAB==='home'?vNotif(true):'')+
@@ -199,10 +199,27 @@ function kidHome(){var k=me,L=items().filter(function(x){return forKid(x,k)}),F=
     (nw.length?'<h3 class="gh">الجديد</h3><ul class="ls">'+nw.map(function(x){return kRow(x,k)}).join('')+'</ul>':'')+
     (old.length?'<h3 class="gh">'+(nw.length?'السابق':'دروسي')+'</h3><ul class="ls">'+old.slice(0,60).map(function(x){return kRow(x,k)}).join('')+'</ul>':'')+
     (!F.length?'<p class="empty">لا شيء هنا بعد. ستظهر الدروس عندما ترسلها لك عائلتك.</p>':''))+
-    (TAB==='home'?'<h3 class="gh">رسائل العائلة</h3>'+ms.map(function(x){return vMsg(x,k)}).join('')+'<button class="btn ghost" data-act="comp" data-v="">💬 '+G('اكتبي أو سجّلي','اكتب أو سجّل')+' لأهلك</button>':'')}
+    (TAB==='home'?chWrap('home','رسائل العائلة',ms,ms.map(function(x){return vMsg(x,k)}).join('')+'<button class="btn ghost" data-act="comp" data-v="">💬 '+G('اكتبي أو سجّلي','اكتب أو سجّل')+' لأهلك</button>'):'')}
 function vMsg(x,k){var lv=x.r&&x.r[k];
-  return '<div class="msg"><span class="av">'+esc(nm(x.by).slice(0,1))+'</span><div class="rx"><small><b>'+esc(nm(x.by))+'</b> · '+ago(x.c)+'</small>'+(x.t?'<p>'+esc(x.t)+'</p>':'')+vFiles(x.f,'rpa')+
+  return '<div class="msg"><span class="av">'+esc(nm(x.by).slice(0,1))+'</span><div class="rx"><small><b>'+esc(nm(x.by))+'</b> · '+ago(x.c)+(x.e?' · مُعدّلة':'')+'</small>'+mctl('g|'+x.id,x)+(x.t?'<p>'+esc(x.t)+'</p>':'')+vFiles(x.f,'rpa')+
     (k&&isKid(me)&&x.by!==me?'<button class="pill'+(lv?' on':'')+'" data-act="love" data-v="'+x.id+'">'+(lv?'❤️ أرسلتِ شكراً':'🤍 شكراً')+'</button>':(x.r?'<small>'+Object.keys(x.r).map(function(i){return '❤️ '+esc(nm(i))}).join(' ')+'</small>':''))+'</div></div>'}
+
+/* كل محادثة مطويّة خلف زر 💬 واحد يُظهرها ويُخفيها، مع عدد الرسائل الجديدة */
+var CH=jget('hq_ch',{});
+function chWrap(key,title,L,inner,since){var open=!!CH[key],s0=since!=null?since:(+seen.__m||0),nw=L.filter(function(r){return r.by!==me&&r.c>s0}).length;
+  return '<section class="card chat'+(open?' open':'')+(key==='it'?' talk':'')+'"><button class="chtog" data-act="chtog" data-v="'+key+'" aria-expanded="'+open+'"><span class="chi" aria-hidden="true">💬</span><b>'+title+'</b>'+
+    (L.length?'<span class="cnt">'+L.length+'</span>':'')+(nw?'<span class="nwb">'+nw+' '+(nw===1?'جديدة':'جديدة')+'</span>':'')+'<span class="chv" aria-hidden="true">'+(open?'▴':'▾')+'</span></button>'+
+    (open?'<div class="chb stack">'+inner+'</div>':'')+'</section>'}
+/* تعديل الرسائل وحذفها: صاحب الرسالة يعدّل نصّها ويحذفها، ووليّ الأمر يحذف أي رسالة */
+var DELQ=null,MED=null;
+function mctl(key,o){if(!o||!mem(me))return '';var del=o.by===me||!isKid(me),ed=o.by===me&&!!o.t;if(!del&&!ed)return '';
+  return '<span class="mx">'+(ed?'<button class="ib xs" data-act="medit" data-v="'+esc(key)+'" aria-label="عدّل الرسالة">✏️</button>':'')+
+    (del?'<button class="ib xs'+(DELQ===key?' red':'')+'" data-act="mdel" data-v="'+esc(key)+'" aria-label="احذف الرسالة">'+(DELQ===key?'احذف؟':'🗑️')+'</button>':'')+'</span>'}
+function mref(key){var p=String(key).split('|');
+  if(p[0]==='g')return {o:H.msgs&&H.msgs[p[1]],path:'/hq/msgs/'+p[1],drop:function(){delete H.msgs[p[1]]}};
+  var it=H.items&&H.items[p[1]];return {o:it&&it.rp&&it.rp[p[2]],path:'/hq/items/'+p[1]+'/rp/'+p[2],drop:function(){delete it.rp[p[2]]}}}
+function vMedit(){return '<div class="ov" data-act="ovx"><div class="sht stack" role="dialog" aria-label="تعديل الرسالة"><h2 class="ctitle sm">✏️ عدّل الرسالة</h2>'+
+  '<textarea id="medT" rows="4" maxlength="1000">'+esc(MED.t)+'</textarea><div class="two"><button class="btn ghost" data-act="medx">إلغاء</button><button class="btn" data-act="medsave">احفظ</button></div></div></div>'}
 
 /* ---------- item detail ---------- */
 function vItem(x){var kid=isKid(me),K=kids().filter(function(m){return forKid(x,m.id)});
@@ -242,9 +259,9 @@ function parentHome(){var L=items(),F=SUBF?L.filter(function(x){return x.s===SUB
     '<section class="card stack how"><b>لإرسال درس من واتساب</b><p class="sub">اضغط مطوّلاً على الدرس في قناة الأستاذ ← مشاركة ← حقيبتي. أو اضغط زر ＋ واختر الملف من جهازك.</p></section>'+
     chips()+(F.length?'<ul class="ls">'+F.slice(0,80).map(pRow).join('')+'</ul>':'<p class="empty">لم تُرسل دروس بعد.</p>')}
 function vFam(){var me0=mem(me),K=kids(),A=adults();
-  var ms=arr(H.msgs).filter(function(x){return x.c}).sort(function(a,b){return b.c-a.c}).slice(0,6);
-  return '<section class="card stack"><h2 class="ctitle sm">رسالة إلى '+(K.length===1?esc(K[0].name):'التلاميذ')+'</h2><form class="form" data-form="msg"><input id="msgIn" maxlength="200" autocomplete="off" placeholder="مثلاً: أحسنتِ في واجب الأمس"><button class="btn" type="submit">أرسل</button></form><button class="btn ghost" data-act="comp" data-v="">🎤 ✏️ رسالة بالصوت أو بخط اليد</button>'+
-    (ms.length?ms.map(function(x){return vMsg(x,null)}).join(''):'')+'</section>'+
+  var ms=arr(H.msgs).filter(function(x){return x.c}).sort(function(a,b){return b.c-a.c}).slice(0,20);
+  return chWrap('fam','رسائل إلى '+(K.length===1?esc(K[0].name):'التلاميذ'),ms,'<form class="form" data-form="msg"><input id="msgIn" maxlength="200" autocomplete="off" placeholder="مثلاً: أحسنتِ في واجب الأمس"><button class="btn" type="submit">أرسل</button></form><button class="btn ghost" data-act="comp" data-v="">🎤 ✏️ رسالة بالصوت أو بخط اليد</button>'+
+    (ms.length?ms.map(function(x){return vMsg(x,null)}).join(''):''))+
     vNotif(false)+'<section class="card stack"><h2 class="ctitle sm">التلاميذ</h2>'+(K.length?K.map(function(m){var c=cfgFor(m.id),o=function(L,v,u){return L.map(function(n){return '<option value="'+n+'"'+(n===v?' selected':'')+'>'+(n?n+' '+u:'بلا استراحة')+'</option>'}).join('')};
       return '<div class="kbox"><div class="mrow"><span class="av k">'+esc(m.name.slice(0,1))+'</span><b>'+esc(m.name)+'</b><button class="pill go" data-act="qr" data-v="'+m.id+'">📲 جهّز جهازه</button><button class="pill" data-act="unkid" data-v="'+m.id+'" aria-label="ليس تلميذاً">✕</button></div>'+
       '<div class="seg"><button type="button" class="'+(c.g==='f'?'on':'')+'" data-act="kg" data-k="'+m.id+'" data-v="f">بنت</button><button type="button" class="'+(c.g==='m'?'on':'')+'" data-act="kg" data-k="'+m.id+'" data-v="m">ولد</button></div>'+
@@ -260,7 +277,8 @@ function vFam(){var me0=mem(me),K=kids(),A=adults();
     '<form class="form" data-form="adult"><input id="adIn" maxlength="30" autocomplete="off" placeholder="مثلاً: الجدة"><button class="btn" type="submit">أضف</button></form>'+
     '<button class="btn ghost" data-act="invite">🔗 أرسل رابط حقيبتي لأحد الأهل</button>'+
     (me0&&!me0.k?'<div class="note"><b>احمِ حسابك برمز سري</b><p>حتى لا يستطيع أحد من جهاز التلميذ الدخول باسمك.</p><button class="pill go" data-act="pinchg">🔑 اختر رمزي السري</button></div>':'')+'</section>'+
-    '<section class="card stack"><h2 class="ctitle sm">المواد</h2><div class="chips">'+subs().map(function(s){return tag(s)}).join('')+'</div><form class="form" data-form="subs"><input id="subIn" maxlength="200" autocomplete="off" value="'+esc(subs().join('، '))+'" aria-label="المواد مفصولة بفاصلة"><button class="btn" type="submit">احفظ</button></form><p class="sub">اكتب المواد مفصولة بفاصلة.</p></section>'}
+    '<section class="card stack"><h2 class="ctitle sm">المواد</h2><div class="chips">'+subs().map(function(s){return tag(s)}).join('')+'</div><form class="form" data-form="subs"><input id="subIn" maxlength="200" autocomplete="off" value="'+esc(subs().join('، '))+'" aria-label="المواد مفصولة بفاصلة"><button class="btn" type="submit">احفظ</button></form><p class="sub">اكتب المواد مفصولة بفاصلة.</p></section>'+
+    '<section class="card stack"><h2 class="ctitle sm">اسم العائلة</h2><form class="form" data-form="fname"><input id="fnIn" maxlength="40" autocomplete="off" value="'+esc(FN)+'" placeholder="مثلاً: عائلة هالة"><button class="btn" type="submit">احفظ</button></form><p class="sub">يظهر تحت اسم التطبيق في أعلى الشاشة.</p></section>'}
 function vQR(){var m=mem(qrFor);if(!m)return '';var link=location.origin+'/haqibati/#a='+code+'&u='+m.id;
   return '<section class="card stack qr" id="qrbox"><h2 class="ctitle sm">جهّز جهاز '+esc(m.name)+'</h2>'+
     '<ol class="steps"><li>ثبّت «حقيبتي» على جهازه من Google Play.</li><li>افتح كاميرا جهازه (أو Google Lens) ووجّهها إلى هذا الرمز، ثم اضغط الرابط.</li><li>سيفتح التطبيق باسمه مباشرة، ولا يرى إلا دروسه.</li></ol>'+
@@ -360,7 +378,7 @@ var TT_RE=/^https:\/\/telmidtice\.men\.gov\.ma(\/[^\s"'<>]*)?$/,extAt=0,extAway=
 function G(f,m,k){return cfgFor(k||me).g==='m'?m:f}
 var THEMES=[['paper','ورق دافئ','الكل'],['rose','وردي وزهور','بنت'],['lilac','بنفسجي ونجوم','بنت'],['sky','سماء وطائرات','ولد'],['space','الفضاء','ولد'],['garden','حديقة','الكل']];
 function curTheme(){var t=ls('hq_th');if(t)return t;var m=mem(me);if(m&&isKid(me)){var g=cfgFor(me).g;return g==='m'?'sky':g==='f'?'rose':'paper'}return 'paper'}
-function applyTheme(){var t=curTheme();if(document.documentElement.dataset.th!==t){document.documentElement.dataset.th=t;var mt=document.querySelector('meta[name=theme-color]'),c={paper:'#0F5F57',rose:'#B03A64',lilac:'#6B3FA0',sky:'#1F5C99',space:'#1B2440',garden:'#3F6B1F'}[t];if(mt&&c)mt.content=c}}
+function applyTheme(){var t=curTheme();if(document.documentElement.dataset.th!==t){document.documentElement.dataset.th=t;var mt=document.querySelector('meta[name=theme-color]'),c={paper:'#005A2F',rose:'#B03A64',lilac:'#6B3FA0',sky:'#1F5C99',space:'#1B2440',garden:'#3F6B1F'}[t];if(mt&&c)mt.content=c}}
 function vThemes(){var t=curTheme();return '<div class="thg">'+THEMES.map(function(x){return '<button class="thb'+(t===x[0]?' on':'')+'" data-act="theme" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'"><span class="tp" data-th="'+x[0]+'"></span><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'}).join('')+'</div>'}
 
 /* ---------- focus timer ---------- */
@@ -460,10 +478,10 @@ function sendComp(){readComp();var c=comp;if(!c.t.trim()&&!c.ink&&!c.aud&&!c.brd
   .catch(function(e){c.busy=false;c.err=(e&&e.message&&/[؀-ۿ]/.test(e.message))?e.message:'تعذّر الإرسال، تحقّق من الاتصال';render()})}
 function vFiles(fs,cls){return (fs||[]).map(function(f){if(f.k==='brd')return vBoard(f,false);return '<div class="att '+(cls||'')+'" data-fid="'+esc(f.id)+'" data-mt="'+esc(f.mt)+'"><p class="sub" hidden>'+esc(f.nm)+'</p><div class="aw"><p class="sub">'+(f.k==='aud'?'🎧':'✏️')+' جارٍ التحميل…</p></div></div>'}).join('')}
 function vReplies(x){var L=rps(x),kid=isKid(me),s=+seen[x.id]||0;
-  return '<section class="card stack talk"><h3 class="ctitle sm">💬 الشرح والأسئلة</h3>'+
-    (L.length?L.map(function(r){var mine0=r.by===me,nw=!mine0&&r.c>s;return '<div class="bub'+(mine0?' me':'')+(nw?' nw':'')+'"><small><b>'+esc(nm(r.by))+'</b> · '+ago(r.c)+(nw?' · <em>جديد</em>':'')+'</small>'+(r.t?'<p>'+esc(r.t)+'</p>':'')+vFiles(r.f,'rpa')+'</div>'}).join(''):
+  return chWrap('it','الشرح والأسئلة',L,
+    (L.length?L.map(function(r){var mine0=r.by===me,nw=!mine0&&r.c>s;return '<div class="bub'+(mine0?' me':'')+(nw?' nw':'')+'"><small><b>'+esc(nm(r.by))+'</b> · '+ago(r.c)+(r.e?' · مُعدّلة':'')+(nw?' · <em>جديد</em>':'')+'</small>'+mctl('r|'+x.id+'|'+r.id,r)+(r.t?'<p>'+esc(r.t)+'</p>':'')+vFiles(r.f,'rpa')+'</div>'}).join(''):
       '<p class="sub">'+(kid?G('لم تفهمي','لم تفهم')+' شيئاً؟ '+G('سجّلي','سجّل')+' سؤالك بصوتك، أو '+G('اكتبيه','اكتبه')+' بيدك.':'اشرح نقطة صعبة بصوتك، أو اكتب بيدك على لوح أو على صورة الدرس نفسها.')+'</p>')+
-    '<button class="btn" data-act="comp" data-v="'+x.id+'">🎤 ✏️ '+(kid?G('اسألي أو وضّحي','اسأل أو وضّح'):'اشرح')+'</button></section>'}
+    '<button class="btn" data-act="comp" data-v="'+x.id+'">🎤 ✏️ '+(kid?G('اسألي أو وضّحي','اسأل أو وضّح'):'اشرح')+'</button>',s)}
 
 /* synced board: handwriting + voice recorded together, replayed stroke by stroke with the voice */
 function expand(fs){var o=[];(fs||[]).forEach(function(f){o.push(f);if(f.a)o.push({id:f.a});if(f.bg)o.push({id:f.bg})});return o}
@@ -487,7 +505,7 @@ function boardFinish(){var W=INK.W,n=function(v){return Math.round(v/W*10000)/10
 function inkBar(){var b=document.querySelector('.inkbar .rbox');if(!b)return;
   b.innerHTML=INK.mr&&INK.t0?'<button class="btn recon" data-act="brstop">⏹ أنهِ الشرح <b id="brT">'+mmss(Date.now()-INK.t0)+'</b></button>':
     '<button class="btn rec1" data-act="brstart">🔴 سجّل الشرح بالصوت</button><button class="tool" data-act="inkx">إلغاء</button><button class="btn" data-act="inkok">تم ✓</button>';
-  var tip=document.getElementById('inktip');if(tip)tip.textContent=INK.mr&&INK.t0?'🎙️ تكلّم واكتب معاً، وكل ما تكتبه يُحفظ مع صوتك':'اكتب فقط ثم «تم»، أو اضغط «سجّل الشرح» لتتكلّم وتكتب معاً'}
+  var tip=document.getElementById('inktip');if(tip)tip.textContent=INK.mr&&INK.t0?'🎙️ تكلّم واكتب معاً، وكل ما تكتبه يُحفظ مع صوتك. للنزول: إصبعان، أو ⬇️＋':'اكتب فقط ثم «تم»، أو «سجّل الشرح» لتتكلّم وتكتب معاً. اللوح يطول وحده كلما وصلت إلى أسفله، وللنزول فيه حرّك إصبعين'}
 /* timeline replay */
 function tline(d){var L=[];d.s.forEach(function(s){L.push({t:(s.p[0]&&s.p[0][2])||0,s:s})});(d.ev||[]).forEach(function(e){L.push({t:e.t,k:e.k})});
   return L.sort(function(a,b){return a.t-b.t||(a.s?-1:1)})}
@@ -496,7 +514,7 @@ function paintAt(cv,lay,d,bg,T){var S=cv.width,l=lay.getContext('2d'),x=cv.getCo
   l.setTransform(1,0,0,1,0,0);l.clearRect(0,0,lay.width,lay.height);l.lineCap='round';l.lineJoin='round';
   vis.forEach(function(s){var P=s.p.filter(function(p){return p[2]<=T});if(!P.length)return;l.globalCompositeOperation=s.e?'destination-out':'source-over';l.strokeStyle=s.c;l.lineWidth=Math.max(1,s.w*S);l.beginPath();
     P.forEach(function(p,j){var X=p[0]*S,Y=p[1]*S;if(j===0)l.moveTo(X,Y);else{var q=P[j-1];l.quadraticCurveTo(q[0]*S,q[1]*S,(q[0]*S+X)/2,(q[1]*S+Y)/2)}});if(P.length===1)l.lineTo(P[0][0]*S+.1,P[0][1]*S+.1);else{var L=P[P.length-1];l.lineTo(L[0]*S,L[1]*S)}l.stroke()});
-  l.globalCompositeOperation='source-over';x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);if(bg)x.drawImage(bg,0,0,cv.width,cv.height);x.drawImage(lay,0,0)}
+  l.globalCompositeOperation='source-over';x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);if(bg)x.drawImage(bg,0,0,cv.width,Math.round(cv.width*bg.height/bg.width));x.drawImage(lay,0,0)}
 function vBoard(f,local){return '<div class="brd" '+(local?'data-local="1"':'data-fid="'+esc(f.id)+'" data-a="'+esc(f.a||'')+'" data-bg="'+esc(f.bg||'')+'"')+'><div class="bcv"><canvas></canvas><button class="bbig2" data-act="bplay" aria-label="شغّل الشرح">▶</button></div>'+
   '<div class="bctl"><button class="ib s" data-act="bplay" aria-label="تشغيل أو إيقاف">▶</button><input type="range" min="0" max="1000" value="1000" aria-label="موضع الشرح"><small class="btime">'+mmss(f&&f.d||0)+'</small></div></div>'}
 function mountBoards(){document.querySelectorAll('.brd:not([data-on])').forEach(function(el){el.dataset.on=1;
@@ -521,30 +539,42 @@ function mountBoards(){document.querySelectorAll('.brd:not([data-on])').forEach(
   .catch(function(){el.innerHTML='<p class="err">تعذّر تحميل الشرح. تحقّق من الاتصال.</p>'})})}
 
 /* handwriting board (optionally over a lesson photo or PDF page) */
-var PENS=[['#1F2A2E','أسود'],['#D92D20','أحمر'],['#1F5C99','أزرق'],['#16794A','أخضر'],['#E8A100','أصفر']];
-function openInk(bgBlob){readComp();INK={s:[],all:[],ev:[],col:'#D92D20',w:5,er:false,bg:null,bgBlob:bgBlob||null,cur:null};sheet='ink';
+var PSZ=[2,4,8,14];var PENS=[['#1F2A2E','أسود'],['#D92D20','أحمر'],['#1F5C99','أزرق'],['#16794A','أخضر'],['#E8A100','أصفر']];
+function openInk(bgBlob){readComp();INK={s:[],all:[],ev:[],col:'#D92D20',w:4,pts:{},pan:null,er:false,bg:null,bgBlob:bgBlob||null,cur:null};sheet='ink';
   if(bgBlob){var u=URL.createObjectURL(bgBlob),im=new Image();im.onload=function(){INK.bg=im;render()};im.src=u}else render()}
 function vInk(){return '<div class="inkov" role="dialog" aria-label="لوح الكتابة"><div class="inkbar">'+
   PENS.map(function(p){return '<button class="pen'+(!INK.er&&INK.col===p[0]?' on':'')+'" style="background:'+p[0]+'" data-act="pen" data-v="'+p[0]+'" aria-label="قلم '+p[1]+'"></button>'}).join('')+
-  '<button class="tool'+(INK.w>6?' on':'')+'" data-act="penw" aria-label="سُمك القلم">'+(INK.w>6?'▬':'━')+'</button>'+
+  PSZ.map(function(z){return '<button class="tool psz'+(INK.w===z?' on':'')+'" data-act="penw" data-v="'+z+'" aria-label="قلم بسُمك '+z+'"><i style="width:'+(z+4)+'px;height:'+(z+4)+'px"></i></button>'}).join('')+
   '<button class="tool'+(INK.er?' on':'')+'" data-act="eraser" aria-label="ممحاة">🧽</button>'+
-  '<button class="tool" data-act="inku" aria-label="تراجع">↶</button><button class="tool" data-act="inkclr" aria-label="امسح الكل">🗑️</button>'+
+  '<button class="tool" data-act="inku" aria-label="تراجع">↶</button><button class="tool" data-act="inkclr" aria-label="امسح الكل">🗑️</button><button class="tool" data-act="inkgrow" aria-label="مساحة أكبر للكتابة">⬇️＋</button>'+
   '<span class="sp"></span><span class="rbox"></span></div><p class="inktip" id="inktip"></p><p class="err" id="inkmsg" hidden></p>'+
   '<div class="inkwrap" id="inkw"><canvas id="inkc" aria-label="مساحة الكتابة باليد"></canvas></div></div>'}
 function inkInit(){var w=document.getElementById('inkw'),cv=document.getElementById('inkc');if(!w||!cv||cv.dataset.ok)return;cv.dataset.ok=1;
-  var W=w.clientWidth-16,Hh=INK.bg?Math.round(W*INK.bg.height/INK.bg.width):Math.max(w.clientHeight-16,320),d=Math.min(2,window.devicePixelRatio||1);
-  INK.W=W;INK.H=Hh;INK.d=d;cv.width=W*d;cv.height=Hh*d;cv.style.width=W+'px';cv.style.height=Hh+'px';INK.lay=document.createElement('canvas');INK.lay.width=cv.width;INK.lay.height=cv.height;
+  var W=w.clientWidth-16,d=Math.min(2,window.devicePixelRatio||1);INK.W=W;INK.d=d;INK.bh=INK.bg?Math.round(W*INK.bg.height/INK.bg.width):0;
+  inkSize(INK.H||(INK.bg?INK.bh:Math.max(w.clientHeight-16,320)));
   function pt(e){var r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top,INK.t0?Date.now()-INK.t0:0]}
-  cv.addEventListener('pointerdown',function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);INK.cur={c:INK.col,w:INK.er?22:INK.w,e:INK.er,p:[pt(e)]};INK.s.push(INK.cur);INK.all.push(INK.cur);inkDraw()});
-  cv.addEventListener('pointermove',function(e){if(!INK.cur)return;e.preventDefault();var ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];ev.forEach(function(x){INK.cur.p.push(pt(x))});inkDraw()});
-  ['pointerup','pointercancel'].forEach(function(n){cv.addEventListener(n,function(){INK.cur=null})});
+  function n(){return Object.keys(INK.pts).length}
+  function avg(){var k=Object.keys(INK.pts),y=0;k.forEach(function(i){y+=INK.pts[i]});return y/k.length}
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);INK.pts[e.pointerId]=e.clientY;
+    if(n()>1){if(INK.cur){var i=INK.s.indexOf(INK.cur);if(i>=0)INK.s.splice(i,1);i=INK.all.indexOf(INK.cur);if(i>=0)INK.all.splice(i,1);INK.cur=null;inkDraw()}INK.pan=avg();return}
+    INK.cur={c:INK.col,w:INK.er?Math.max(16,INK.w*3):INK.w,e:INK.er,p:[pt(e)]};INK.s.push(INK.cur);INK.all.push(INK.cur);inkDraw()});
+  cv.addEventListener('pointermove',function(e){if(e.pointerId in INK.pts)INK.pts[e.pointerId]=e.clientY;
+    if(INK.pan!=null){var a=avg();w.scrollTop-=a-INK.pan;INK.pan=a;return}
+    if(!INK.cur)return;e.preventDefault();var ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];ev.forEach(function(x){INK.cur.p.push(pt(x))});
+    var last=INK.cur.p[INK.cur.p.length-1];if(last[1]>INK.H-70)inkGrow();inkDraw()});
+  ['pointerup','pointercancel'].forEach(function(t){cv.addEventListener(t,function(e){delete INK.pts[e.pointerId];if(n()<2)INK.pan=null;INK.cur=null})});
   inkDraw();inkBar()}
+/* يكبّر اللوح نحو الأسفل: الكتابة محفوظة بالنسبة إلى العرض، فلا تتأثر */
+function inkSize(H){var cv=document.getElementById('inkc');if(!cv)return;H=Math.min(Math.round(H),INK.W*10);INK.H=H;var d=INK.d;
+  cv.width=Math.round(INK.W*d);cv.height=Math.round(H*d);cv.style.width=INK.W+'px';cv.style.height=H+'px';
+  INK.lay=document.createElement('canvas');INK.lay.width=cv.width;INK.lay.height=cv.height}
+function inkGrow(){if(!INK||INK.H>=INK.W*10)return;inkSize(INK.H+Math.round(INK.W*0.6));inkDraw()}
 function inkDraw(){var cv=document.getElementById('inkc');if(!cv||!INK.lay)return;var d=INK.d,l=INK.lay.getContext('2d'),x=cv.getContext('2d');
   l.setTransform(1,0,0,1,0,0);l.clearRect(0,0,INK.lay.width,INK.lay.height);l.setTransform(d,0,0,d,0,0);l.lineCap='round';l.lineJoin='round';
   INK.s.forEach(function(s){l.globalCompositeOperation=s.e?'destination-out':'source-over';l.strokeStyle=s.c;l.lineWidth=s.w;l.beginPath();
     s.p.forEach(function(p,i){if(i===0)l.moveTo(p[0],p[1]);else{var q=s.p[i-1];l.quadraticCurveTo(q[0],q[1],(q[0]+p[0])/2,(q[1]+p[1])/2)}});if(s.p.length===1){l.lineTo(s.p[0][0]+.1,s.p[0][1]+.1)}else{var L=s.p[s.p.length-1];l.lineTo(L[0],L[1])}l.stroke()});
   l.globalCompositeOperation='source-over';x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
-  if(INK.bg)x.drawImage(INK.bg,0,0,cv.width,cv.height);x.drawImage(INK.lay,0,0)}
+  if(INK.bg)x.drawImage(INK.bg,0,0,cv.width,Math.round(INK.bh*d));x.drawImage(INK.lay,0,0)}
 function inkDone(){var cv=document.getElementById('inkc');if(!cv)return;
   if(!INK.s.length){sheet='comp';INK=null;render();return}
   cv.toBlob(function(b){if(comp.inkU)URL.revokeObjectURL(comp.inkU);comp.ink=b;comp.inkU=URL.createObjectURL(b);INK=null;sheet='comp';render()},INK.bg?'image/jpeg':'image/png',.85)}
@@ -569,7 +599,7 @@ function render(){
   root.innerHTML=(kid?vTbar():'')+'<div class="wrap'+(kid&&TM&&TM.k===me&&TM.ph==='s'?' wtb':'')+'">'+hdr(sub)+body+'</div>'+(m?nav(kid)+(!kid&&TAB==='home'?'<button class="fab" data-act="new" aria-label="إرسال درس">＋</button>':''):'')+
     (sheet==='new'&&draft?vNew():'')+sheets()+(toast?'<div class="toast" role="status">'+esc(toast)+'</div>':'');
   if(qrFor)drawQR();if(document.querySelector('.att'))fillAtt();mountBoards();if(sheet==='ink')inkInit()}
-function sheets(){return (sheet==='set'?vSet():'')+(sheet==='adm'?vAdm():'')+(sheet==='comp'&&comp?vComp():'')+(sheet==='ink'&&INK?vInk():'')}
+function sheets(){return (sheet==='medit'&&MED?vMedit():'')+(sheet==='set'?vSet():'')+(sheet==='adm'?vAdm():'')+(sheet==='comp'&&comp?vComp():'')+(sheet==='ink'&&INK?vInk():'')}
 
 /* ---------- actions ---------- */
 function addMember(name,local,kidFlag){var id=rid('m'),i=M.length;var o={name:name,i:i};
@@ -597,6 +627,13 @@ document.addEventListener('click',function(e){
   if(a==='retry'){render();return}
   if(a==='zoom'){var w=t.parentNode;w.classList.toggle('zoomed');t.textContent=w.classList.contains('zoomed')?'🔍 تصغير':'🔍 تكبير';return}
   if(a==='done'){var x=H.items&&H.items[v];if(!x)return;x.dn=x.dn||{};if(x.dn[me]){delete x.dn[me];wq('/hq/items/'+v+'/dn/'+me,'DELETE')}else{x.dn[me]=Date.now();wq('/hq/items/'+v+'/dn/'+me,'PUT',x.dn[me]);try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(z){}}cache();render();return}
+  if(a==='chtog'){CH[v]=!CH[v];ls('hq_ch',JSON.stringify(CH));if(CH[v]&&v!=='it'){seen.__m=Date.now();ls('hq_seen',JSON.stringify(seen))}render();return}
+  if(a==='mdel'){if(DELQ!==v){DELQ=v;render();setTimeout(function(){if(DELQ===v){DELQ=null;soft()}},4000);return}
+    DELQ=null;var r0=mref(v);if(!r0.o){render();return}expand(r0.o.f).forEach(function(f){wq('/hqf/'+f.id,'DELETE')});wq(r0.path,'DELETE');r0.drop();cache();flash('حُذفت الرسالة');return}
+  if(a==='medit'){var r1=mref(v);if(!r1.o)return;MED={key:v,t:r1.o.t||''};sheet='medit';render();setTimeout(function(){var e1=document.getElementById('medT');if(e1){e1.focus();e1.setSelectionRange(e1.value.length,e1.value.length)}},50);return}
+  if(a==='medx'){MED=null;sheet=null;render();return}
+  if(a==='medsave'){var r2=MED&&mref(MED.key),tv=(document.getElementById('medT')||{}).value||'';tv=tv.trim().slice(0,1000);if(!r2||!r2.o||!tv)return;
+    r2.o.t=tv;r2.o.e=Date.now();wq(r2.path+'/t','PUT',tv);wq(r2.path+'/e','PUT',r2.o.e);MED=null;sheet=null;cache();flash('عُدّلت الرسالة');return}
   if(a==='love'){var g=H.msgs&&H.msgs[v];if(!g)return;g.r=g.r||{};if(g.r[me]){delete g.r[me];wq('/hq/msgs/'+v+'/r/'+me,'DELETE')}else{g.r[me]=Date.now();wq('/hq/msgs/'+v+'/r/'+me,'PUT',g.r[me])}cache();render();return}
   if(a==='idel'){var y=H.items&&H.items[v];if(!y||!confirm('حذف «'+ttl(y)+'» من حقيبة التلميذ؟'))return;expand(y.f).concat.apply(expand(y.f),rps(y).map(function(r){return expand(r.f)})).forEach(function(f){wq('/hqf/'+f.id,'DELETE')});delete H.items[v];wq('/hq/items/'+v,'DELETE');cache();OPEN=null;render();return}
   if(a==='notif'){sheet=null;enableNotif();return}
@@ -616,7 +653,8 @@ document.addEventListener('click',function(e){
     if(!comp||comp.id!==v)comp={k:'rp',id:v,t:'',ink:null,inkU:'',aud:null,audU:'',err:'',busy:false};
     if(a==='inkpg')src.toBlob(function(b){openInk(b)},'image/jpeg',.9);else fetch(src.src).then(function(r){return r.blob()}).then(openInk);return}
   if(a==='pen'){INK.col=v;INK.er=false;document.querySelectorAll('.inkbar .pen').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});var eb=document.querySelector('[data-act=eraser]');if(eb)eb.classList.remove('on');return}
-  if(a==='penw'){INK.w=INK.w>6?5:10;t.textContent=INK.w>6?'▬':'━';t.classList.toggle('on',INK.w>6);return}
+  if(a==='penw'){INK.w=+v||4;document.querySelectorAll('.inkbar .psz').forEach(function(b){b.classList.toggle('on',+b.dataset.v===INK.w)});return}
+  if(a==='inkgrow'){inkGrow();var w0=document.getElementById('inkw');if(w0)w0.scrollTo({top:w0.scrollHeight,behavior:'smooth'});return}
   if(a==='eraser'){INK.er=!INK.er;t.classList.toggle('on',INK.er);document.querySelectorAll('.inkbar .pen').forEach(function(b){b.classList.toggle('on',!INK.er&&b.dataset.v===INK.col)});return}
   if(a==='inku'){INK.s.pop();if(INK.t0)INK.ev.push({t:Date.now()-INK.t0,k:'u'});inkDraw();return}
   if(a==='inkclr'){INK.s=[];if(INK.t0)INK.ev.push({t:Date.now()-INK.t0,k:'c'});inkDraw();return}
@@ -652,6 +690,7 @@ document.addEventListener('submit',function(e){
     wq('/hq/own','PUT',id);wq('/hq/name','PUT',fn);wq('/hq/subs','PUT',DEF_SUBS);TAB='fam';cache();render();return}
   if(f==='kid'){var kn=g('kidIn').slice(0,30);if(!kn)return;addMember(kn,true,true);render();return}
   if(f==='adult'){var an=g('adIn').slice(0,30);if(!an)return;addMember(an,true,false);render();return}
+  if(f==='fname'){var fv=g('fnIn').slice(0,40);FN=fv;H.name=fv;wq('/hq/name',fv?'PUT':'DELETE',fv||undefined);cache();flash(fv?'حُفظ اسم العائلة':'أُزيل اسم العائلة');return}
   if(f==='msg'){var mt=g('msgIn').slice(0,200);if(!mt)return;var id2=rid('g'),o={by:me,t:mt,c:Date.now()};H.msgs=H.msgs||{};H.msgs[id2]=o;wq('/hq/msgs/'+id2,'PUT',o);cache();render();return}
   if(f==='subs'){var L=g('subIn').split(/[،,]/).map(function(x){return x.trim().slice(0,30)}).filter(Boolean).slice(0,12);if(!L.length)return;H.subs=L;wq('/hq/subs','PUT',L);cache();flash('حُفظت المواد');return}
 });
