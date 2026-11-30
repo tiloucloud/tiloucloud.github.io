@@ -46,7 +46,8 @@
       "namespace": "android_app",
       "package_name": "com.tiloucloud.haqibati",
       "sha256_cert_fingerprints": [
-        "FD:49:DC:92:48:84:FD:FE:D9:E9:D6:5F:D4:AC:F0:3C:5D:DC:89:78:C6:FC:E0:B8:B2:F2:F6:A7:7F:D9:E8:E0"
+        "FD:49:DC:92:48:84:FD:FE:D9:E9:D6:5F:D4:AC:F0:3C:5D:DC:89:78:C6:FC:E0:B8:B2:F2:F6:A7:7F:D9:E8:E0",
+        "1D:C4:F3:9E:60:C6:3C:36:A8:39:CC:F1:FD:C2:E5:92:93:CC:85:EB:77:2A:FE:E5:00:27:42:7C:2A:81:C8:25"
       ]
     }
   },
