@@ -675,6 +675,7 @@ html.big .rpg{font-size:15px}
 .sdone{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;font-size:14px;color:var(--ok)}
 .rwidx{margin:4px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2,rgba(0,0,0,.02))}
 .wel-set{margin:12px 0 4px;text-align:start}.wel-set summary{cursor:pointer;list-style:none;text-align:center;font-size:14px;color:rgba(243,238,221,.85);padding:8px}.wel-set summary::-webkit-details-marker{display:none}.wel-set summary span{color:var(--gold-l);font-weight:700}
+.wel-in{position:relative}.wel-look{position:absolute;top:-4px;inset-inline-end:-4px;z-index:3;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;line-height:1;padding:0;background:rgba(6,34,27,.75);border:1.5px solid rgba(232,198,111,.6);color:#f3eedd;cursor:pointer;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
 .rwwel{padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(232,196,104,.35)}.rwwel b{color:#f3eedd}
 
 /* v64: prayers & badges redesign */
@@ -746,7 +747,7 @@ html.big .fpb{font-size:20px}html.big .fpb small{font-size:16px}
 .fb-t b{font-size:13.5px;color:#ffd970;overflow:hidden;text-overflow:ellipsis}.fb-s{font-size:12px;color:#e8d9b0;overflow:hidden;text-overflow:ellipsis}.fb-ic{display:inline-block;font-size:15px}
 .fb-x{flex:none;width:28px;height:28px;border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#f3eedd;font-size:13px;cursor:pointer}
 html.big .fb-t b{font-size:15.5px}html.big .fb-s{font-size:13.5px}
-.fsv{padding:12px;border-radius:14px;background:#fffbf0;border:1px solid #ecdcae;margin:8px 0}.fsv b{color:#7a5c12}.fsv p{margin:6px 0 0;line-height:1.8}.fsv small{color:var(--muted)}
+.fsv{padding:12px;border-radius:14px;background:#fffbf0;border:1px solid #ecdcae;margin:8px 0}.fsv b{color:#7a5c12}.fsv{color:#2b2410}.fsv p{margin:6px 0 0;line-height:1.8;color:#2b2410}.fsv small{color:#6b5a2e;font-size:13px}
 @media (max-width:370px){.fb-s{display:none}}
 
 /* v67: immersive reader */
@@ -800,6 +801,9 @@ var PT=[['auto','تلقائي','var(--paper)','var(--ink)'],['white','أبيض �
 function applyPt(){if(pt==='auto')document.documentElement.removeAttribute('data-pt');else document.documentElement.setAttribute('data-pt',pt)}
 try{pt=localStorage.getItem('kf_pt')||'auto'}catch(e){}
 applyPt();
+var ui='auto';function applyUi(){if(ui==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',ui)}
+try{ui=localStorage.getItem('kf_ui')||'auto'}catch(e){}
+applyUi();
 try{big=localStorage.getItem('kf_big')==='1';bfs=+localStorage.getItem('kf_bfs')||34}catch(e){}
 document.documentElement.classList.toggle('big',big);
 var reading=0, JD={}, loadErr=0, fs=26, pos=null, want=null, tjOn=true, MD={}, ML={}, bm=null, sec={};
@@ -1386,7 +1390,7 @@ function vWelcome(){
     var dn=dayNo(),hr=new Date().getHours(),dl=MSG.daily.filter(function(t){return !(hr>=12&&/^صباح/.test(t))&&!(dn<=1&&/الأمس|\{fam\}/.test(t))});
     s={b:dl[((n-1)/2)%dl.length].replace(/\n*\{link\}/g,'')};
   }else s=MSG.start[(n/2)%MSG.start.length];
-  return '<div class="wel"><div class="wel-in">'+
+  return '<div class="wel"><div class="wel-in">'+'<button class="wel-look" data-act="open" data-v="look" aria-label="المظهر والخلفية والألوان" title="المظهر والخلفية والألوان">🎨</button>'+
     '<div class="wel-top"><img class="wel-ic" src="icon2-192.png" alt=""><h1>ختمة العائلة</h1><p>'+esc(K.name)+'</p>'+AYAH_HTML+'</div>'+
     '<div class="wel-meta num"><span>'+K.days+' يوماً</span><span>'+pagesN(daily())+' كل يوم</span><span>اليوم '+Math.max(1,dayNo())+'</span></div>'+
     (famVid()?'<div class="wel-vids">'+'<button class="wel-vid wv-new" data-act="vid" data-v="gintro" aria-label="شاهد فيديو التعريف بالتطبيق"><span class="wv-th"><img src="gen-intro.jpg" alt=""><i>▶</i></span><span class="wv-tx"><b>تعرّف على ختمة العائلة</b><small>جديد: الجلسة المركّزة والمجلس · 45 ثانية</small></span></button>'+'<button class="wel-vid wv-new" data-act="vid" data-v="gstart" aria-label="شاهد كيف تبدأ ختمة عائلتك"><span class="wv-th"><img src="gen-start.jpg" alt=""><i>▶</i></span><span class="wv-tx"><b>كيف تبدأ ختمة عائلتك؟ 🔗</b><small>لمن يريد ختمة لعائلته · 37 ثانية</small></span></button>'+
@@ -1514,6 +1518,15 @@ function vSheet(){
   if(!sheet)return '';
   if(sheet==='donec')return mem(me)?vDone():'';
   if(sheet==='fsum')return vFsum();
+  if(sheet==='look'){
+    var UIL=[['auto','تلقائي حسب الجهاز','#ffffff','#122620'],['light','فاتح','#ffffff','#122620'],['dark','داكن','#08120f','#e4ebe7']];
+    return '<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="المظهر والخلفية والألوان"><h3>🎨 المظهر والخلفية والألوان</h3>'+
+      '<div class="ptwrap"><b>لون الواجهة</b><div class="ptrow">'+UIL.map(function(x){return '<button class="ptb'+(ui===x[0]?' on':'')+'" data-act="uith" data-v="'+x[0]+'" aria-pressed="'+(ui===x[0])+'"><span class="ptsw" style="background:'+x[2]+';color:'+x[3]+';font-family:inherit;font-size:14px">Aa</span><span>'+x[1]+'</span></button>'}).join('')+'</div></div>'+
+      '<div class="ptwrap"><b>لون صفحة المصحف</b><div class="ptrow">'+PT.map(function(x){return '<button class="ptb'+(pt===x[0]?' on':'')+'" data-act="pt" data-v="'+x[0]+'" aria-pressed="'+(pt===x[0])+'"><span class="ptsw" style="background:'+x[2]+';color:'+x[3]+'">بِسْمِ</span><span>'+x[1]+'</span></button>'}).join('')+'</div></div>'+
+      '<button class="bigtog'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'"><span class="bt-ic">أ</span><span class="itx"><b>خط كبير لضعاف النظر</b><small>'+(big?'مفعّل: يكبّر نصوص التطبيق كلها':'يكبّر خط المصحف وكل نصوص التطبيق')+'</small></span><span class="sw" aria-hidden="true"></span></button>'+
+      '<button class="btn ghost" data-act="open" data-v="tjs">إعدادات القراءة والتجويد والرواية</button>'+
+      '<button class="btn quiet" data-act="close">إغلاق</button></div></div>';
+  }
   if(sheet==='fsel'){var fh=vFsel();return fh?'<div class="scrim" data-act="close"><div class="sheet fsel" role="dialog" aria-modal="true" aria-label="جلسة ورد مركّزة">'+fh+'<button class="btn quiet" data-act="close">إغلاق</button></div></div>':''}
   var p=sheet.split(':'),k=p[0],a=p[1],h='',m,n;
   if(k==='juz'){
@@ -1835,7 +1848,7 @@ window.addEventListener('resize',function(){if(reading){var p=reading;filledSig=
 document.addEventListener('keydown',function(e){if(!reading||sheet)return;if(e.key==='ArrowLeft')goPage(reading+1);else if(e.key==='ArrowRight')goPage(reading-1)});
 function render(){
   applyRw();
-  if(welcome&&!reading&&code){root.innerHTML=vWelcome();return}
+  if(welcome&&!reading&&code){root.innerHTML=vWelcome()+vSheet();return}
   if(!welcome&&!reading&&needLock()){root.innerHTML=vLock();return}
   var m0=mem(me);if(m0&&m0.p>=LAST&&!sheet&&!reading){var dk=null;try{dk=localStorage.getItem(doneKey())}catch(e){}if(!dk)sheet='donec'}
   if(reading){if(!scroller()){goPage(reading);return}updateBars();refill();document.getElementById('shost').innerHTML=vSheet();return}
@@ -1846,7 +1859,7 @@ function render(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="خط كبير لضعاف النظر" title="خط كبير">أ<small>أ</small></button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p>'+AYAH_HTML+vSunan()+
     (code?vRqNote()+vSolo()+vWird()+vBadges()+vPray()+vKids()+vInstall()+vFeed()+vRace()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 67</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 68</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});
@@ -1909,6 +1922,7 @@ root.addEventListener('click',function(e){
   if(act==='rqadd'){if(!amOwner())return;var rx=RQ[v];if(rx){var nm0=String(rx.x||'').trim().slice(0,24);if(nm0)S.members.push({id:'m'+Date.now().toString(36),name:nm0,p:0});rqDone(v);save()}return}
   if(act==='fbreload'){FB=null;render();return}
   if(act==='pt'){pt=v;try{localStorage.setItem('kf_pt',pt)}catch(_){}applyPt();render();return}
+  if(act==='uith'){ui=v;try{localStorage.setItem('kf_ui',ui)}catch(_){}applyUi();render();return}
   if(act==='big'){big=!big;document.documentElement.classList.toggle('big',big);try{localStorage.setItem('kf_big',big?'1':'0')}catch(_){}filledSig={};refill(true);render();return}
   if(act==='rw'){setRw(v==='h'?'h':'w');return}
   if(act==='tj'){tjOn=!tjOn;try{localStorage.setItem('kf_tj',tjOn?'1':'0')}catch(_){}refill(true);render();return}
