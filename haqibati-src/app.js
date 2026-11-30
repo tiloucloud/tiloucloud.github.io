@@ -37,11 +37,18 @@ function applyFs(){var z=FSZ[FL];document.documentElement.style.zoom=z===1?'':St
 
 function mem(id){for(var i=0;i<M.length;i++)if(M[i].id===id)return M[i];return null}
 function nm(id){var m=mem(id);return m?m.name:'—'}
-function vis(){return M.filter(function(m){return !m.x})}
+/* «حقيبتي» يشارك رمز عائلة الختمة: لا يظهر فيه من أفرادها إلا من أُضيف إليه، أو التلاميذ، أو من أرسل فيه شيئاً */
+function authors(){var A={};arr(H.items).forEach(function(x){if(x.by)A[x.by]=1;arr(x.rp).forEach(function(r){if(r.by)A[r.by]=1})});arr(H.msgs).forEach(function(x){if(x.by)A[x.by]=1});Object.keys(H.subs||{}).forEach(function(k){var x=H.subs[k];if(x&&typeof x==='object'&&x.m)A[x.m]=1});return A}
+function inHq(m,A){var u=H.use&&H.use[m.id];if(m.id===OWN||m.id===me||isKid(m.id))return true;if(u===0)return false;return !!(m.l||u||A[m.id])}
+function vis(){var A=authors();return M.filter(function(m){return !m.x&&inHq(m,A)})}
+function others(){var A=authors();return M.filter(function(m){return !m.x&&!inHq(m,A)})}
 function kids(){return vis().filter(function(m){return H.kids&&H.kids[m.id]})}
 function isKid(id){return !!(H.kids&&H.kids[id])}
 function adults(){return vis().filter(function(m){return !isKid(m.id)})}
-function subs(){var s=H.subs;return Array.isArray(s)&&s.length?s.filter(Boolean):DEF_SUBS}
+/* المواد في hq/sb. (كانت في hq/subs مع اشتراكات الإشعارات، فكان حفظ المواد يمحو الاشتراكات) */
+function subs(){var s=H.sb;if(Array.isArray(s)&&s.length)return s.filter(Boolean);s=H.subs;if(Array.isArray(s))s=s.filter(function(x){return typeof x==='string'});
+  else if(s&&typeof s==='object')s=Object.keys(s).filter(function(k){return /^\d+$/.test(k)&&typeof s[k]==='string'}).sort(function(a,b){return a-b}).map(function(k){return s[k]});else s=null;
+  return s&&s.length?s:DEF_SUBS}
 function subCol(s){var i=subs().indexOf(s);return PAL[(i<0?PAL.length-1:i)%PAL.length]}
 function cache(){ls('hq_M_'+code,JSON.stringify(M));ls('hq_fn_'+code,FN);ls('hq_H_'+code,JSON.stringify(H))}
 function arr(o){return Object.keys(o||{}).map(function(k){var x=o[k]||{};x.id=k;return x})}
@@ -273,7 +280,8 @@ function vFam(){var me0=mem(me),K=kids(),A=adults();
     '<form class="form" data-form="kid"><input id="kidIn" maxlength="30" autocomplete="off" placeholder="اسم التلميذ"><button class="btn" type="submit">أضف</button></form>'+
     (A.length>1?'<p class="sub">أو اختر من أفراد العائلة:</p><div class="chips">'+A.filter(function(m){return m.id!==me}).map(function(m){return '<button class="chip" data-act="mkkid" data-v="'+m.id+'">+ '+esc(m.name)+'</button>'}).join('')+'</div>':'')+'</section>'+
     (qrFor?vQR():'')+
-    '<section class="card stack"><h2 class="ctitle sm">من يرسل الدروس</h2>'+A.map(function(m){return '<p>'+(m.k?'🔒 ':'')+esc(m.name)+(m.id===me?' <small class="sub">(أنت)</small>':'')+'</p>'}).join('')+
+    '<section class="card stack"><h2 class="ctitle sm">من يرسل الدروس</h2>'+A.map(function(m){var rm=m.id!==me&&m.id!==OWN;return '<div class="mrow"><span>'+(m.k?'🔒 ':'')+esc(m.name)+(m.id===me?' <small class="sub">(أنت)</small>':'')+'</span>'+(rm?'<button class="pill" data-act="usedel" data-v="'+m.id+'" aria-label="أزل '+esc(m.name)+' من حقيبتي">✕</button>':'')+'</div>'}).join('')+
+    (others().length?'<details class="more"><summary>أضف من أفراد عائلة الختمة ('+others().length+')</summary><p class="sub">لا يظهرون في «حقيبتي» ولا يدخلونها إلا إذا أضفتهم.</p><div class="chips">'+others().map(function(m){return '<button class="chip" data-act="useadd" data-v="'+m.id+'">+ '+esc(m.name)+'</button>'}).join('')+'</div></details>':'')+
     '<form class="form" data-form="adult"><input id="adIn" maxlength="30" autocomplete="off" placeholder="مثلاً: الجدة"><button class="btn" type="submit">أضف</button></form>'+
     '<button class="btn ghost" data-act="invite">🔗 أرسل رابط حقيبتي لأحد الأهل</button>'+
     (me0&&!me0.k?'<div class="note"><b>احمِ حسابك برمز سري</b><p>حتى لا يستطيع أحد من جهاز التلميذ الدخول باسمك.</p><button class="pill go" data-act="pinchg">🔑 اختر رمزي السري</button></div>':'')+'</section>'+
@@ -670,6 +678,9 @@ document.addEventListener('click',function(e){
   if(a==='dsub'){readDraft();draft.s=v;render();return}
   if(a==='dty'){readDraft();draft.ty=v;render();return}
   if(a==='dto'){readDraft();if(draft.to[v])delete draft.to[v];else draft.to[v]=1;render();return}
+  if(a==='useadd'){H.use=H.use||{};H.use[v]=1;wq('/hq/use/'+v,'PUT',1);cache();flash('أُضيف '+nm(v));return}
+  if(a==='usedel'){var um=mem(v);if(!um)return;if(!confirm('إزالة '+um.name+' من «حقيبتي»؟'))return;if(!um.l){H.use=H.use||{};H.use[v]=0;wq('/hq/use/'+v,'PUT',0)}
+    if(um.l){um.x='1';wq('/hq/mem/'+v+'/x','PUT',true)}cache();render();return}
   if(a==='mkkid'){H.kids=H.kids||{};H.kids[v]=true;wq('/hq/kids/'+v,'PUT',true);cache();render();return}
   if(a==='unkid'){if(!confirm('إزالة '+nm(v)+' من التلاميذ؟'))return;delete H.kids[v];wq('/hq/kids/'+v,'DELETE');cache();render();return}
   if(a==='qr'){qrFor=v||null;render();var q=document.getElementById('qrbox');if(q)q.scrollIntoView({behavior:'smooth'});return}
@@ -687,12 +698,12 @@ document.addEventListener('submit',function(e){
   if(f==='create'){var fn=g('cF').slice(0,40),mn=g('cM').slice(0,30);if(!fn||!mn)return;
     code=rcode();ls('hq_code',code);M=[];H={own:'',name:fn};FN=fn;loaded=true;
     var id=addMember(mn,true,false);H.own=id;OWN=id;me=id;ls('hq_me',id);setHome(id);
-    wq('/hq/own','PUT',id);wq('/hq/name','PUT',fn);wq('/hq/subs','PUT',DEF_SUBS);TAB='fam';cache();render();return}
+    wq('/hq/own','PUT',id);wq('/hq/name','PUT',fn);wq('/hq/sb','PUT',DEF_SUBS);TAB='fam';cache();render();return}
   if(f==='kid'){var kn=g('kidIn').slice(0,30);if(!kn)return;addMember(kn,true,true);render();return}
   if(f==='adult'){var an=g('adIn').slice(0,30);if(!an)return;addMember(an,true,false);render();return}
   if(f==='fname'){var fv=g('fnIn').slice(0,40);FN=fv;H.name=fv;wq('/hq/name',fv?'PUT':'DELETE',fv||undefined);cache();flash(fv?'حُفظ اسم العائلة':'أُزيل اسم العائلة');return}
   if(f==='msg'){var mt=g('msgIn').slice(0,200);if(!mt)return;var id2=rid('g'),o={by:me,t:mt,c:Date.now()};H.msgs=H.msgs||{};H.msgs[id2]=o;wq('/hq/msgs/'+id2,'PUT',o);cache();render();return}
-  if(f==='subs'){var L=g('subIn').split(/[،,]/).map(function(x){return x.trim().slice(0,30)}).filter(Boolean).slice(0,12);if(!L.length)return;H.subs=L;wq('/hq/subs','PUT',L);cache();flash('حُفظت المواد');return}
+  if(f==='subs'){var L=g('subIn').split(/[،,]/).map(function(x){return x.trim().slice(0,30)}).filter(Boolean).slice(0,12);if(!L.length)return;H.sb=L;wq('/hq/sb','PUT',L);cache();flash('حُفظت المواد');return}
 });
 render();pull();
 (SHARE?takeShare():Promise.resolve(false)).then(function(ok){if(!ok)return takeShare()}).then(function(){if(sheet==='new'){if(isKid(me)){sheet=null;draft=null}render()}});

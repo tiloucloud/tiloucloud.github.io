@@ -4,7 +4,7 @@ SRC = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(SRC)
 OUT = os.path.join(REPO, 'haqibati')
 DB = sys.argv[1] if len(sys.argv) > 1 else 'https://khatma-16d1b-default-rtdb.firebaseio.com'
-VER = 9
+VER = 10
 VAPID = 'BK9pSZwhnJPm5ignUy7GkbfL49n9_lZbgnHEq6K5TeOaT5zDzkJp5RF0DbjShH-zWK-lDdx2SqQjcBrLsHDPNQc'
 
 os.makedirs(OUT, exist_ok=True)
@@ -18,6 +18,7 @@ shutil.copy(f'{SRC}/delete.html', OUT)
 shutil.copy(f'{SRC}/welcome.html', OUT)
 shutil.rmtree(OUT + '/promo', ignore_errors=True); shutil.copytree(f'{SRC}/promo', OUT + '/promo')
 shutil.copy(f'{SRC}/alert.ogg', OUT)
+for f in os.listdir(f'{SRC}/fonts'): shutil.copy(f'{SRC}/fonts/{f}', f'{OUT}/fonts/{f}')
 shutil.rmtree(OUT + '/pdf', ignore_errors=True); shutil.copytree(f'{SRC}/vendor/pdf', OUT + '/pdf')
 shutil.copy(f'{SRC}/vendor/qr.js', OUT + '/qr.js')
 fonts = ''.join(x for x in re.findall(r"@font-face\{[^}]*\}", open(AD + '/app.css').read()) if 'warsh' not in x)
