@@ -96,6 +96,22 @@ function plan(hq, members, now) {
   return { out, marks, dels };
 }
 
+// عائلة صاحب التطبيق تُعرَف ببصمة رمزها (نفس الحساب في app.js)، فلا يُكتب الرمز في أي مكان
+const isDev = (c) => { let h = 5381; for (let i = 0; i < c.length; i++) h = ((h * 33) ^ c.charCodeAt(i)) >>> 0; return h === 1887904206; };
+
+// ملاحظات المستخدمين: hq/fbo في كل عائلة ← hq/fb في عائلة صاحب التطبيق
+function feedbackPlan(jobs) {
+  const dev = jobs.find((j) => isDev(j.code));
+  const moves = [];
+  for (const { code, hq } of jobs) {
+    for (const [id, x] of Object.entries(hq.fbo || {})) {
+      if (!x || !x.t) continue;
+      moves.push({ from: code, id, item: { t: String(x.t).slice(0, 1500), by: String(x.by || '').slice(0, 40), fam: String(hq.name || '').slice(0, 40), c: x.c || Date.now(), v: x.v || '' } });
+    }
+  }
+  return { dev, moves };
+}
+
 async function getJson(path) {
   const r = await fetch(DB + path + '.json' + auth());
   if (!r.ok) throw new Error('read ' + r.status);
@@ -117,7 +133,7 @@ async function main() {
     for (const c of codes) {
       try {
         const hq = await getJson('/k/' + c + '/hq');
-        if (!hq || (!hq.items && !hq.msgs)) continue;
+        if (!hq || (!hq.items && !hq.msgs && !hq.fbo && !hq.fb)) continue;
         const members = (await getJson('/k/' + c + '/members')) || {};
         jobs.push({ code: c, hq, members });
       } catch (e) { console.log('read failed for one family:', e.message); }
@@ -139,8 +155,25 @@ async function main() {
     for (const [p, v] of marks) await fetch(DB + '/k/' + code + p + '.json' + auth(), { method: 'PUT', body: JSON.stringify(v) }).catch(() => {});
     for (const p of dels) { await fetch(DB + '/k/' + code + p + '.json' + auth(), { method: 'DELETE' }).catch(() => {}); deleted++; }
   }
+  const { dev, moves } = feedbackPlan(jobs);
+  if (moves.length) {
+    console.log(`feedback: ${moves.length} new, dev family ${dev ? 'found' : 'NOT found'}`);
+    if (dev && !DRY) {
+      for (const m of moves) {
+        const ok = await fetch(DB + '/k/' + dev.code + '/hq/fb/' + m.id + '.json' + auth(), { method: 'PUT', body: JSON.stringify(m.item) }).then((r) => r.ok).catch(() => false);
+        if (ok) await fetch(DB + '/k/' + m.from + '/hq/fbo/' + m.id + '.json' + auth(), { method: 'DELETE' }).catch(() => {});
+      }
+      const owner = dev.hq.own, subs = dev.hq.subs || {};
+      for (const [sid, s] of Object.entries(subs)) {
+        if (!s || !s.e || !s.k || (owner && s.m !== owner)) continue;
+        const one = moves[0].item;
+        const payload = { title: '📮 ' + (moves.length === 1 ? 'ملاحظة جديدة' : moves.length + ' ملاحظات جديدة') + ' في حقيبتي', body: (one.by ? one.by + ': ' : '') + one.t.slice(0, 120), tag: 'hq-fb', url: '/haqibati/#fam' };
+        try { await webpush.sendNotification({ endpoint: s.e, keys: s.k }, JSON.stringify(payload), { TTL: 24 * 3600 }); sent++; } catch (e) { failed++; }
+      }
+    }
+  }
   console.log(`families=${jobs.length} sent=${sent} removed_expired_subs=${gone} failed=${failed} deleted=${deleted}`);
 }
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
-module.exports = { plan };
+module.exports = { plan, feedbackPlan, isDev };

@@ -204,8 +204,8 @@ body{background:var(--bg) var(--pat,none);background-attachment:fixed}
 .pen{width:38px;height:38px;border-radius:19px;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}.pen.on{box-shadow:0 0 0 3px var(--ink)}
 .tool{min-width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:18px;text-align:center;padding:0 8px}.tool.on{background:var(--brand-s);border-color:var(--brand)}
 .inkbar .btn{min-height:44px}
-.psz{min-width:40px;display:inline-grid;place-items:center}.psz i{display:block;border-radius:50%;background:var(--ink)}
-.inkwrap{flex:1;overflow:auto;padding:8px;display:flex;justify-content:center;align-items:flex-start}
+.psz{min-width:48px;padding:2px!important;display:inline-grid;place-items:center}.psz svg{display:block}.psz.on{background:var(--brand-s);outline:2px solid var(--brand)}
+.inkwrap{flex:1;overflow:auto;padding:8px;direction:ltr}.inkwrap canvas{display:block;margin:0 auto}
 #inkc{background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15);touch-action:none;cursor:crosshair}
 /* ---------- synced board ---------- */
 .brd{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px}
@@ -242,3 +242,35 @@ body{background:var(--bg) var(--pat,none);background-attachment:fixed}
 .chat.open .chtog{border-bottom:1px solid var(--line)}
 .chb{padding:14px 16px 16px}
 .mrow>span{flex:1}
+
+/* ---------- خلفيات إضافية ---------- */
+[data-th=sea]{--bg:#E3F5F6;--brand:#0E7480;--brand-s:#CDEDEF;--acc:#F08A4B;--line:#D0E9EB;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='150'%3E%3Cg opacity='.55'%3E%3Cpath d='M0 30c15-10 30-10 45 0s30 10 45 0 30-10 45 0 30 10 45 0' fill='none' stroke='%239FD6DA' stroke-width='3'/%3E%3Cpath d='M0 110c15-10 30-10 45 0s30 10 45 0 30-10 45 0 30 10 45 0' fill='none' stroke='%23B5E1E4' stroke-width='3'/%3E%3Cg fill='%23F7B27E'%3E%3Cpath d='M40 70c8-8 22-8 28 0-6 8-20 8-28 0z'/%3E%3Cpath d='M40 70l-9-6v12z'/%3E%3C/g%3E%3Ccircle cx='62' cy='68' r='1.6' fill='%237A4B2A'/%3E%3Cg fill='%238ACFD4'%3E%3Cpath d='M130 74c6-6 16-6 20 0-4 6-14 6-20 0z'/%3E%3Cpath d='M130 74l-7-5v10z'/%3E%3C/g%3E%3Ccircle cx='120' cy='134' r='3' fill='%23BFE5E7'/%3E%3Ccircle cx='16' cy='140' r='2' fill='%23BFE5E7'/%3E%3C/g%3E%3C/svg%3E")}
+[data-th=sunset]{--bg:#FFF1E6;--brand:#B9501A;--brand-s:#FCE0CC;--acc:#7B4BB0;--line:#F6DCC8;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='160'%3E%3Cg opacity='.55'%3E%3Ccircle cx='40' cy='44' r='18' fill='%23F9C48A'/%3E%3Cg stroke='%23F9C48A' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M40 16v-6M40 78v-6M12 44H6M74 44h-6M20 24l-4-4M64 68l-4-4M60 24l4-4M16 68l4-4'/%3E%3C/g%3E%3Cpath d='M112 108q6-6 12 0q6-6 12 0' fill='none' stroke='%23E9A27A' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M128 130q4-4 8 0q4-4 8 0' fill='none' stroke='%23EDB592' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='140' cy='30' r='3' fill='%23F4B593'/%3E%3Ccircle cx='24' cy='130' r='2.5' fill='%23F4B593'/%3E%3C/g%3E%3C/svg%3E")}
+[data-th=mint]{--bg:#E6F7EF;--brand:#0F7A55;--brand-s:#D0F0E2;--acc:#E8862E;--line:#CFEBDD;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg opacity='.55'%3E%3Cpath d='M30 50c0-18 16-26 26-28 0 16-8 28-26 28z' fill='%239ED9BE'/%3E%3Cpath d='M31 49l22-24' stroke='%237CC6A4' stroke-width='2'/%3E%3Cpath d='M110 120c-16-2-22-16-22-24 14 0 26 8 22 24z' fill='%23B4E3CD'/%3E%3Cpath d='M108 118L92 98' stroke='%238FD1B2' stroke-width='2'/%3E%3Ccircle cx='118' cy='34' r='5' fill='%23BFE8D5'/%3E%3Ccircle cx='26' cy='118' r='4' fill='%23BFE8D5'/%3E%3Ccircle cx='72' cy='82' r='2.5' fill='%239ED9BE'/%3E%3C/g%3E%3C/svg%3E")}
+[data-th=lemon]{--bg:#FFFAE0;--brand:#8A6100;--brand-s:#FFEFB0;--acc:#D9512C;--line:#F3E5A6;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg opacity='.55'%3E%3Ccircle cx='42' cy='44' r='20' fill='%23FBE27A'/%3E%3Ccircle cx='42' cy='44' r='15' fill='%23FFF3B8'/%3E%3Cg stroke='%23FBE27A' stroke-width='2'%3E%3Cpath d='M42 30v28M28 44h28M32 34l20 20M52 34L32 54'/%3E%3C/g%3E%3Cpath d='M118 104c10-14 30-12 34 2-10 12-28 12-34-2z' fill='%23F6D95C'/%3E%3Cpath d='M150 106c4-2 6-6 6-8' stroke='%239CC46A' stroke-width='3' fill='none'/%3E%3Ccircle cx='128' cy='34' r='3' fill='%23F6D95C'/%3E%3Ccircle cx='30' cy='128' r='2.5' fill='%23F6D95C'/%3E%3C/g%3E%3C/svg%3E")}
+[data-th=candy]{--bg:#FFF0F8;--brand:#9C3487;--brand-s:#FADCF0;--acc:#1F95BD;--line:#F2D6E8;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg opacity='.6'%3E%3Ccircle cx='30' cy='30' r='5' fill='%238FD3EA'/%3E%3Ccircle cx='110' cy='40' r='4' fill='%23F7C46C'/%3E%3Ccircle cx='70' cy='90' r='5' fill='%23F49AC9'/%3E%3Ccircle cx='140' cy='120' r='4' fill='%23A9E08F'/%3E%3Ccircle cx='26' cy='130' r='4' fill='%23C7A6F0'/%3E%3Crect x='88' y='112' width='12' height='5' rx='2.5' transform='rotate%2830 94 114%29' fill='%238FD3EA'/%3E%3Crect x='40' y='64' width='12' height='5' rx='2.5' transform='rotate%28-30 46 66%29' fill='%23F7C46C'/%3E%3Crect x='128' y='72' width='12' height='5' rx='2.5' transform='rotate%2860 134 74%29' fill='%23F49AC9'/%3E%3C/g%3E%3C/svg%3E")}
+[data-th=desert]{--bg:#FBF2E2;--brand:#9A5A24;--brand-s:#F4E2C6;--acc:#2B7C6C;--line:#EEDCBE;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='160'%3E%3Cg opacity='.5'%3E%3Cpath d='M0 140q45-30 90 0t90 0v20H0z' fill='%23F1D9AE'/%3E%3Cpath d='M120 70v50' stroke='%23B98A5A' stroke-width='4'/%3E%3Cg fill='%239CC28A'%3E%3Cpath d='M120 70c-14-8-26-4-30 4 12-2 22 0 30-4z'/%3E%3Cpath d='M120 70c14-8 26-4 30 4-12-2-22 0-30-4z'/%3E%3Cpath d='M120 70c-6-12-2-22 6-24-2 10-2 18-6 24z'/%3E%3C/g%3E%3Ccircle cx='40' cy='40' r='12' fill='%23F7D58C'/%3E%3Cpath d='M30 96l3 6 7 1-5 4 1 7-6-3-6 3 1-7-5-4 7-1z' fill='%23F3CF8C'/%3E%3C/g%3E%3C/svg%3E")}
+
+.zgrp{display:inline-flex;align-items:center;gap:2px;background:var(--brand-s);border-radius:12px;padding:2px}.zl{min-width:44px;text-align:center;font-size:13px;font-weight:700;color:var(--brand)}
+.more3{align-self:center;font-weight:700}
+/* ---------- نهاية الحصة ---------- */
+.bmust{font-size:20px;font-weight:700;color:var(--brand);background:var(--brand-s);border-radius:14px;padding:10px 14px}
+.alist{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:8px}
+.alist button{width:100%;display:flex;align-items:center;gap:10px;text-align:start;font:inherit;font-size:18px;font-weight:600;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--ink)}
+.alist button.on{border-color:var(--ok,#16794A);background:#E7F5EC;text-decoration:line-through;color:var(--muted)}
+.acts{border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.acts ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.acts li{display:flex;align-items:center;gap:8px;background:var(--brand-s);border-radius:12px;padding:6px 10px}.acts li span{flex:1}
+.unl{border:2px solid var(--acc)}
+.form.col{flex-direction:column;align-items:stretch}
+#fbIn{width:100%;font:inherit;font-size:17px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;resize:vertical;background:#fff;color:var(--ink)}
+.fbi{position:relative;background:var(--brand-s);border-radius:12px;padding:8px 12px 8px 44px;margin-top:8px}.fbi p{margin:4px 0 0;white-space:pre-wrap}.fbi .pill{position:absolute;left:8px;top:8px}
+/* ---------- شريط مواقيت الصلاة ---------- */
+.pbar{margin:-4px 0 10px;background:var(--brand-s);border-radius:12px;overflow:hidden}
+.pb1{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;font:inherit;font-size:14px;font-weight:600;color:var(--brand);padding:5px 12px;min-height:32px;text-align:start}
+.pb1 .chv{font-size:13px}
+.pbar.soon{background:var(--acc)}.pbar.soon .pb1{color:#fff}
+.pall{display:flex;justify-content:space-between;gap:4px;padding:4px 10px 6px}
+.pall span{display:flex;flex-direction:column;align-items:center;flex:1;border-radius:10px;padding:4px 2px}
+.pall span.on{background:#fff}.pall small{font-size:12px;color:var(--muted)}.pall b{font-size:15px;color:var(--ink)}
+.pnote{margin:0;padding:0 12px 8px;font-size:11.5px;color:var(--muted)}
