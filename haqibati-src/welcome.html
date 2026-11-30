@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حقيبتي · دروس أطفالكم بعيداً عن مخاطر واتساب</title>
+<meta name="description" content="تطبيق عائلي مجاني يوصل دروس الأستاذ وواجباته إلى أطفالكم، دون أن تضعوا في أيديهم واتساب أو أي شبكة تواصل.">
+<meta property="og:title" content="حقيبتي · دروس أطفالكم بعيداً عن مخاطر واتساب">
+<meta property="og:description" content="تطبيق عائلي مجاني وبلا إعلانات: دروس الأستاذ تصل إلى الطفل مرتّبة، ولا يرى غير عائلته.">
+<meta property="og:image" content="https://tiloucloud.github.io/haqibati/promo/og.jpg">
+<meta property="og:url" content="https://tiloucloud.github.io/haqibati/welcome.html">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#06482A">
+<link rel="icon" href="fav-32.png">
+<style>
+@font-face{font-family:Plex;font-weight:400;src:url(fonts/ibm-plex-sans-arabic-arabic-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex;font-weight:400;src:url(fonts/ibm-plex-sans-arabic-latin-400.woff2) format('woff2')}
+@font-face{font-family:Plex;font-weight:600;src:url(fonts/ibm-plex-sans-arabic-arabic-600.woff2) format('woff2');unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Plex;font-weight:600;src:url(fonts/ibm-plex-sans-arabic-latin-600.woff2) format('woff2')}
+@font-face{font-family:Plex;font-weight:700;src:url(fonts/ibm-plex-sans-arabic-arabic-700.woff2) format('woff2');unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Kufi;font-weight:700;src:url(fonts/reem-kufi-arabic-700.woff2) format('woff2')}
+:root{--g:#06482A;--g2:#0E6B3A;--deep:#02341A;--blue:#1D5FD6;--yel:#F6C431;--red:#D9412B;--ink:#16231C;--mut:#55635B;--bg:#F7F4EC;--card:#fff;--line:#E6E0D0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 Plex,Tahoma,sans-serif}
+a{color:inherit}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:Kufi,Plex,sans-serif;line-height:1.35;margin:0}
+h2{font-size:clamp(26px,5vw,36px);margin-bottom:10px}
+.lead{color:var(--mut);font-size:18px;margin:0 0 26px}
+section{padding:64px 0}
+
+/* hero */
+.hero{background:radial-gradient(circle at 75% 20%,var(--g2) 0,var(--g) 45%,var(--deep) 100%);color:#fff;padding:28px 0 0;overflow:hidden}
+.nav{display:flex;align-items:center;gap:12px}
+.nav img{width:44px;height:44px;border-radius:12px}
+.nav b{font-family:Kufi,sans-serif;font-size:22px}
+.nav a{margin-inline-start:auto;font-weight:600;font-size:15px;text-decoration:none;background:rgba(255,255,255,.12);padding:8px 16px;border-radius:99px}
+.hg{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:end;margin-top:36px}
+.tag{display:inline-block;background:var(--yel);color:var(--deep);font-weight:700;font-size:14px;padding:4px 14px;border-radius:99px;margin-bottom:16px}
+.hero h1{font-size:clamp(34px,6.4vw,58px)}
+.hero h1 em{font-style:normal;color:var(--yel)}
+.hero p{font-size:19px;color:#DCEFE4;margin:16px 0 26px;max-width:560px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:60px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;padding:14px 24px;border-radius:16px;font-size:17px}
+.btn.y{background:var(--yel);color:var(--deep);box-shadow:0 6px 0 #C99A14}
+.btn.o{border:2px solid rgba(255,255,255,.5);color:#fff}
+.btn.g{background:var(--g);color:#fff;box-shadow:0 6px 0 var(--deep)}
+.phone{justify-self:center;width:min(300px,78vw);border:9px solid #0b1f15;border-bottom:0;border-radius:36px 36px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.35);line-height:0}
+.phone img{width:100%;display:block}
+
+/* risks */
+.risks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.risk{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.risk i{font-style:normal;font-size:30px;display:block;margin-bottom:6px}
+.risk b{display:block;font-size:18px;margin-bottom:4px}
+.risk p{margin:0;color:var(--mut);font-size:15.5px;line-height:1.75}
+.note{margin-top:20px;background:#FFF6DA;border-inline-start:5px solid var(--yel);padding:14px 18px;border-radius:12px;font-size:16px}
+
+/* compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.col{border-radius:22px;padding:24px}
+.col.bad{background:#FBEDEA;border:1px solid #F1CFC8}
+.col.good{background:#E6F4EC;border:1px solid #BFE1CC}
+.col h3{margin:0 0 10px;font-size:20px}
+.col ul{list-style:none;margin:0;padding:0}
+.col li{padding:7px 0;border-bottom:1px dashed rgba(0,0,0,.08);font-size:16px}
+.col li:last-child{border:0}
+
+/* features */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-bottom:56px}
+.feat:nth-child(even) .shot{order:-1}
+.feat h3{font-family:Kufi,sans-serif;font-size:26px;margin:0 0 8px;color:var(--g)}
+.feat p{margin:0;color:var(--mut)}
+.shot{justify-self:center;width:min(270px,70vw);border-radius:30px;border:8px solid #0b1f15;overflow:hidden;line-height:0;box-shadow:0 14px 40px rgba(6,72,42,.22)}
+.shot img{width:100%}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;position:relative}
+.step:before{counter-increment:s;content:counter(s);position:absolute;top:-16px;inset-inline-start:20px;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center}
+.step b{display:block;margin:8px 0 4px;font-size:18px}
+.step p{margin:0;color:var(--mut);font-size:15.5px}
+
+/* promise */
+.promise{background:var(--g);color:#fff;border-radius:28px;padding:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.promise div{display:flex;gap:10px;align-items:flex-start;font-size:16px}
+.promise span{font-size:24px;line-height:1.2}
+
+/* join */
+.join{text-align:center;background:#fff;border:2px solid var(--yel);border-radius:28px;padding:40px 22px}
+.join img{width:96px;height:96px;border-radius:24px;margin-bottom:10px}
+.join ol{text-align:start;max-width:520px;margin:18px auto 24px;padding-inline-start:22px}
+.join li{margin-bottom:6px}
+.small{color:var(--mut);font-size:14px}
+footer{padding:30px 0 50px;text-align:center;color:var(--mut);font-size:14px}
+footer a{margin:0 8px}
+
+@media (max-width:760px){
+  .hg,.feat,.cmp{grid-template-columns:1fr}
+  .feat:nth-child(even) .shot{order:0}
+  .steps{grid-template-columns:1fr;gap:26px}
+  .phone{width:min(260px,72vw)}
+  section{padding:48px 0}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="w">
+    <div class="nav"><img src="icon-192.png" alt=""><b>حقيبتي</b><a href="#join">جرّبه الآن</a></div>
+    <div class="hg">
+      <div>
+        <span class="tag">تطبيق عائلي · مجاني · بلا إعلانات</span>
+        <h1>دروس أطفالكم تصلهم،<br><em>دون أن تضعوا في أيديهم واتساب</em></h1>
+        <p>أغلب الأساتذة يرسلون الدروس والواجبات عبر واتساب. فإمّا أن يأخذ الطفل هاتفنا، أو نفتح له حساباً لا يناسب سنّه. «حقيبتي» يحلّ هذا: أنتم تستقبلون الدرس، والطفل يجده مرتّباً في تطبيق هادئ لا يرى فيه إلا عائلته.</p>
+        <div class="cta">
+          <a class="btn y" href="#join">📲 ثبّت التطبيق</a>
+          <a class="btn o" href="#why">لماذا «حقيبتي»؟</a>
+        </div>
+      </div>
+      <div class="phone"><img src="promo/s1_kid_home.jpg" alt="الشاشة الرئيسية للتلميذة في تطبيق حقيبتي: واجب الرياضيات ودرس العربية ودرس الفرنسية مرتبة"></div>
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <div class="w">
+    <h2>هاتف بواتساب في يد طفل… ماذا يعني؟</h2>
+    <p class="lead">واتساب نفسه يشترط في شروط استخدامه ألا يقل عمر المستخدم عن 13 سنة. وتلاميذ الابتدائي أصغر من ذلك، ومع ذلك نضطر أحياناً إلى إعطائهم الهاتف ليروا الدرس.</p>
+    <div class="risks">
+      <div class="risk"><i>👤</i><b>أرقام وغرباء</b><p>مجموعات القسم تضم عشرات الأرقام، ويمكن لأي شخص يعرف الرقم أن يراسل الطفل أو يضيفه إلى مجموعة.</p></div>
+      <div class="risk"><i>🔗</i><b>روابط ومحتوى معاد توجيهه</b><p>رسائل «أعِد التوجيه» وروابط وفيديوهات تصل دون رقابة، وبعضها لا يليق بعمر الطفل.</p></div>
+      <div class="risk"><i>🔔</i><b>إشعارات لا تنتهي</b><p>الدرس يضيع بين عشرات الرسائل والملصقات والمحادثات، ويتشتّت التركيز قبل أن يبدأ.</p></div>
+      <div class="risk"><i>📱</i><b>باب إلى باقي التطبيقات</b><p>الهاتف المفتوح على واتساب مفتوح أيضاً على يوتيوب وتيك توك والألعاب. «دقيقة واحدة» تصبح ساعة.</p></div>
+    </div>
+    <p class="note">لا نقول إن واتساب سيئ؛ نحن الكبار نستعمله كل يوم. لكنه صُمّم للتواصل بين الكبار، لا لمذاكرة طفل في التاسعة.</p>
+  </div>
+</section>
+
+<section style="background:#fff">
+  <div class="w">
+    <h2>الفرق ببساطة</h2>
+    <p class="lead">الدرس نفسه، لكن الطريق إلى الطفل مختلف.</p>
+    <div class="cmp">
+      <div class="col bad"><h3>😟 الدرس عبر واتساب</h3><ul>
+        <li>الطفل يحتاج هاتف أحد الوالدين أو حساباً خاصاً</li>
+        <li>يرى كل المحادثات والمجموعات</li>
+        <li>يمكن لأي رقم أن يراسله</li>
+        <li>الدروس مختلطة بالرسائل والصور</li>
+        <li>إشعارات وإعلانات القنوات والحالات</li>
+      </ul></div>
+      <div class="col good"><h3>😊 الدرس عبر «حقيبتي»</h3><ul>
+        <li>جهاز الطفل بلا واتساب وبلا رقم هاتف</li>
+        <li>لا يرى إلا ما ترسله عائلته</li>
+        <li>لا يستطيع أي غريب الوصول إليه</li>
+        <li>الدروس مرتّبة حسب المادة مع موعد كل واجب</li>
+        <li>لا إعلانات، ولا روابط، ولا شيء يُلهيه</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2 style="margin-bottom:34px">ماذا يجد طفلك في «حقيبتي»؟</h2>
+    <div class="feat">
+      <div><h3>📚 كل درس في مكانه</h3><p>تصل الصورة أو ملف PDF أو التسجيل الصوتي إلى الطفل فوراً، مرتّباً حسب المادة: العربية، الفرنسية، الرياضيات… والواجب يظهر مع آخر أجل لتسليمه.</p></div>
+      <div class="shot"><img src="promo/s2_lesson.jpg" alt="درس تمارين الكسور كما يظهر للتلميذة"></div>
+    </div>
+    <div class="feat">
+      <div><h3>✏️ شرح بصوتكم وخطّ يدكم</h3><p>لم يفهم تمريناً؟ اكتبوا بإصبعكم على صورة الدرس وتكلّموا في الوقت نفسه. يشاهد الطفل الشرح يُكتب أمامه مع صوتكم، ويعيده متى شاء. ويستطيع هو أن يسألكم بالطريقة نفسها.</p></div>
+      <div class="shot"><img src="promo/s3_board.jpg" alt="شرح بالكتابة والصوت على صورة التمرين"></div>
+    </div>
+    <div class="feat">
+      <div><h3>⏱️ مذاكرة بتركيز</h3><p>مؤقت كبير وواضح، بأجزاء واستراحات تختارونها (مثلاً 25 دقيقة ثم 10 دقائق راحة). ينبّه بصوت مرتفع عند انتهاء الوقت، ويقترح نشاطاً في البيت خلال الاستراحة بدل الشاشة.</p></div>
+      <div class="shot"><img src="promo/s4_timer.jpg" alt="مؤقت المذاكرة"></div>
+    </div>
+    <div class="feat">
+      <div><h3>👨‍👩‍👧 والعائلة كلها تساعد</h3><p>الأب والأم والجدة… كل من تضيفونه يستطيع إرسال الدروس والتشجيع. ومن واتساب نفسه يكفي أن تضغطوا «مشاركة» على ملف الدرس ثم تختاروا «حقيبتي».</p></div>
+      <div class="shot"><img src="promo/s5_parent.jpg" alt="شاشة ولي الأمر لإرسال الدروس"></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:#fff">
+  <div class="w">
+    <h2>كيف يعمل؟</h2>
+    <p class="lead">ثلاث خطوات، مرة واحدة فقط.</p>
+    <div class="steps">
+      <div class="step"><b>أنشئوا مجموعة العائلة</b><p>من هاتفكم: اسم العائلة واسمكم، ثم أضيفوا أطفالكم ومن يساعدكم.</p></div>
+      <div class="step"><b>اربطوا جهاز الطفل</b><p>رمز QR أو رابط يُفتح على لوحته أو هاتفه، ولا يحتاج رقم هاتف ولا بريداً إلكترونياً.</p></div>
+      <div class="step"><b>أرسلوا الدروس</b><p>كلما وصلكم درس من الأستاذ، شاركوه إلى «حقيبتي» فيصل الطفل مع إشعار بصوت.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <div class="promise">
+      <div><span>🚫</span>بلا إعلانات وبلا مشتريات، الآن ودائماً.</div>
+      <div><span>🔒</span>لا نطلب رقم هاتف ولا بريداً، ولا نبيع أي بيانات.</div>
+      <div><span>🧹</span>تُحذف الدروس وملفاتها تلقائياً بعد 40 يوماً.</div>
+      <div><span>👪</span>لا محادثة مع غرباء: الطفل لا يرى إلا عائلته.</div>
+    </div>
+  </div>
+</section>
+
+<section id="join" style="padding-top:20px">
+  <div class="w">
+    <div class="join">
+      <img src="icon-192.png" alt="">
+      <h2>ثبّتوا «حقيبتي» وساعدونا في إطلاقه</h2>
+      <p class="lead" style="margin:0">التطبيق الآن في مرحلة تجربة على Google Play. حتى يُنشر للجميع نحتاج عائلات تجرّبه 14 يوماً.</p>
+      <ol>
+        <li>افتحوا الرابط من هاتف أندرويد، بحساب Gmail الذي أعطيتموه لنا.</li>
+        <li>اضغطوا «أصبح مختبِراً»، ثم «تنزيل من Google Play».</li>
+        <li>افتحوا التطبيق وأنشئوا عائلتكم، ولا تحذفوه قبل 14 يوماً.</li>
+      </ol>
+      <div class="cta" style="justify-content:center;margin-bottom:14px">
+        <a class="btn g" href="https://play.google.com/apps/testing/com.tiloucloud.haqibati">📲 الانضمام والتثبيت من Google Play</a>
+      </div>
+      <p class="small">لا تملكون أندرويد، أو لم تُرسلوا بريدكم بعد؟ يعمل التطبيق أيضاً من المتصفح على أي هاتف أو لوحة:<br><a href="./">tiloucloud.github.io/haqibati</a></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  «حقيبتي» · Galaxy Adventure Studio<br>
+  <a href="privacy.html">سياسة الخصوصية</a> · <a href="delete.html">حذف البيانات</a> · <a href="mailto:galaxystudiosupport@gmail.com">تواصلوا معنا</a>
+</footer>
+</body>
+</html>

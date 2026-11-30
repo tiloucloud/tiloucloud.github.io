@@ -15,6 +15,8 @@ for f in ['icon-512.png', 'icon-192.png', 'icon-180.png', 'icon-maskable-512.png
     shutil.copy(f'{SRC}/icon/{f}', OUT)
 shutil.copy(f'{SRC}/privacy.html', OUT)
 shutil.copy(f'{SRC}/delete.html', OUT)
+shutil.copy(f'{SRC}/welcome.html', OUT)
+shutil.rmtree(OUT + '/promo', ignore_errors=True); shutil.copytree(f'{SRC}/promo', OUT + '/promo')
 shutil.copy(f'{SRC}/alert.ogg', OUT)
 shutil.rmtree(OUT + '/pdf', ignore_errors=True); shutil.copytree(f'{SRC}/vendor/pdf', OUT + '/pdf')
 shutil.copy(f'{SRC}/vendor/qr.js', OUT + '/qr.js')
