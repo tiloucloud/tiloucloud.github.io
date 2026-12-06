@@ -186,7 +186,7 @@ p{margin:6px 0 10px}
 <script>
 (function(){
 'use strict';
-var V='0.25',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
+var V='0.26',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
 /* recorded audio clips available in a/ */
 var AV='intro p0 p1 p2 p3 p4 p5 p6 qok qno tip'.split(' ');
 (function(){var i;for(i=0;i<28;i++)AV.push('l'+i);for(i=0;i<19;i++)AV.push('e'+i);for(i=0;i<12;i++)AV.push('r'+i)})();
@@ -482,6 +482,18 @@ function onBtn(btn){if(btn){btn.classList.add('on');btn.innerHTML=SPK(1)+'إيق
 function offBtn(btn){if(btn){btn.classList.remove('on');btn.innerHTML=SPK(1)+'استمع'}}
 function playSeq(keys,btn,fallback){stop();if(!snd)return;var ks=keys.filter(function(k){return AV.indexOf(k)>=0});if(ks.length<keys.length){if(fallback)tts(fallback,btn);return}var i=0;onBtn(btn);(function next(){if(i>=ks.length){player=null;offBtn(btn);return}var a=new Audio('a/'+ks[i++]+'.mp3');player=a;a.onended=function(){if(player===a)next()};a.onerror=function(){if(player===a){player=null;offBtn(btn)}};a.play().catch(function(){offBtn(btn)})})()}
 function tts(t,btn){if(!TTS||!t)return;try{var u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/[«»←]/g,' '));u.lang=voice?voice.lang:'ar-SA';if(voice)u.voice=voice;u.rate=.82;onBtn(btn);u.onend=u.onerror=function(){offBtn(btn)};speechSynthesis.speak(u)}catch(e){}}
+var TX={go_ex:'والآن، استمع إلى الأمثلة من القرآن الكريم، بصوت القارئ إبراهيم الدوسري.',go_next:'أحسنت. اضغط «التالي» لننتقل إلى الصفحة الموالية.',go_quiz:'أتممت شرح الدرس، بارك الله فيك. والآن اضغط «ابدأ التمرين» لتختبر نفسك.',q_start:'اقرأ الموضع المسطَّر، ثم اختر الجواب الصحيح. وسأبيّن لك السبب بعد كل سؤال.',res_full:'ما شاء الله، كل أجوبتك صحيحة! بارك الله فيك.',res_good:'أحسنت. راجع الأسئلة التي أخطأت فيها حتى تُتقنها.',res_low:'لا بأس، فالتعلّم يحتاج إلى صبر. أعد قراءة الدرس، ثم جرّب مرة أخرى.',done_all:'أتممت الدورة كلها، ما شاء الله. نسأل الله أن يجعلك من أهل القرآن.'};
+function txNx(i){return 'ننتقل الآن إلى الدرس '+ORD[i]+': '+LS[i].t+'.'}
+function playItems(items,btn){stop();if(!snd)return;var i=0;onBtn(btn);(function next(){if(i>=items.length){player=null;offBtn(btn);return}var it=items[i++];if(it.f){try{it.f()}catch(e){}return next()}
+ var src=it.u||(it.k&&AV.indexOf(it.k)>=0?'a/'+it.k+'.mp3':null);
+ if(src){var a=new Audio(src);player=a;if(it.b)it.b.classList.add('on');var done=function(){if(it.b)it.b.classList.remove('on');if(player===a)next()};a.onended=done;a.onerror=done;var pr=a.play();if(pr&&pr.catch)pr.catch(done);return}
+ if(it.t&&TTS){try{var my={pause:function(){}};player=my;var u=new SpeechSynthesisUtterance(it.t.replace(/<[^>]+>/g,'').replace(/[«»←]/g,' '));u.lang=voice?voice.lang:'ar-SA';if(voice)u.voice=voice;u.rate=.82;u.onend=u.onerror=function(){if(player===my)next()};speechSynthesis.speak(u);return}catch(e){}}
+ next()})()}
+function guide(){var k=PAGES[st.p].k,items=[{k:curKey,t:cur}];
+ if(R[k]){items.push({k:'go_ex',t:TX.go_ex});document.querySelectorAll('.ex').forEach(function(ex){items.push({f:function(){ex.classList.add('open');ex.scrollIntoView({behavior:'smooth',block:'center'})}},{k:ex.dataset.v,t:ex.dataset.say});var rb=ex.querySelector('.rec');if(rb)items.push({f:function(){st.recHeard=true}},{u:RECIT+rb.dataset.v+'.mp3',b:rb})});items.push({k:'go_next',t:TX.go_next})}
+ else if(k==='sum')items.push({k:'go_quiz',t:TX.go_quiz});
+ else items.push({k:'go_next',t:TX.go_next});
+ return items}
 var listenBtn=function(){return '<button class="listen" data-a="listen">'+SPK(1)+'استمع</button>'};
 
 /* render helpers */
@@ -612,9 +624,9 @@ function render(){stop();document.body.classList.toggle('w',st.v==='welcome');
  var navOn={home:'home',index:'idx',lesson:'idx',quiz:'idx',result:'idx',fam:'fam'}[st.v];setNav(navOn);
  ({welcome:vWelcome,home:vHome,index:vIndex,lesson:vLesson,quiz:vQuiz,result:vResult,fam:vFam})[st.v]();centerLetters();window.scrollTo(0,0)}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){centerLetters()});
-function autoPlay(){if(S.auto===false||!snd)return;var b=document.querySelector('.bar .listen')||document.querySelector('.listen');if(st.v==='lesson'||(st.v==='home'&&!window.__introPlayed)){if(st.v==='home')window.__introPlayed=1;playSeq([curKey],b,cur)}}
+function autoPlay(){if(S.auto===false||!snd)return;var b=document.querySelector('.bar .listen')||document.querySelector('.listen');if(st.v==='lesson'){playItems(guide(),b)}else if(st.v==='home'&&!window.__introPlayed){window.__introPlayed=1;playSeq([curKey],b,cur)}}
 function go(v){st.v=v;if(v==='lesson'||v==='home'){render();autoPlay();return}if(v==='fam'){render();loadFam().then(function(){if(st.v==='fam'){checkBadges();vFam()}})}else render()}
-function startQuiz(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}st.qs=a;st.qi=0;st.pick=null;st.score=0;st.wrong=[];go('quiz')}
+function startQuiz(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}st.qs=a;st.qi=0;st.pick=null;st.score=0;st.wrong=[];go('quiz');if(S.auto!==false)playItems([{k:'q_start',t:TX.q_start}])}
 
 /* family link in URL */
 var hk=(location.hash.match(/[#&]k=([A-Za-z0-9_-]{8,64})/)||[])[1];
@@ -627,7 +639,7 @@ document.addEventListener('click',function(e){
  var a=b.dataset.a,v=b.dataset.v;
  if(a==='enter'){var nm=document.getElementById('nm');if(nm&&nm.value.trim()){S.name=nm.value.trim();save()}touchDay();save();go(F.code&&!F.me?'fam':'home');return}
  if(a.indexOf('nav-')===0){var t=a.slice(4);if(t==='set'){vSettings();return}go({home:'home',idx:'index',fam:'fam'}[t]);return}
- if(a==='listen'){if(b.classList.contains('on')){stop();return}playSeq([curKey],b,cur);return}
+ if(a==='listen'){if(b.classList.contains('on')){stop();return}if(st.v==='lesson')playItems(guide(),b);else playSeq([curKey],b,cur);return}
  if(a==='rec'){var was=b.classList.contains('on');stop();document.querySelectorAll('.rec.on').forEach(function(x){x.classList.remove('on')});if(was)return;st.recHeard=true;var au=new Audio(RECIT+v+'.mp3');player=au;b.classList.add('on');au.onended=au.onerror=function(){b.classList.remove('on')};au.play().catch(function(){b.classList.remove('on');toast('تعذّر تشغيل التلاوة، تحقّق من الإنترنت')});return}
  if(a==='ex'){b.classList.toggle('open');if(b.classList.contains('open'))playSeq([v],null,b.dataset.say);return}
  if(a==='start'){var ci=curL();useL(ci<0?0:ci);var f=0;while(ci>=0&&f<PAGES.length&&P(LI).pg[f])f++;st.p=ci<0||f>=PAGES.length?0:f;go('lesson');return}
@@ -638,8 +650,8 @@ document.addEventListener('click',function(e){
  if(a==='prev'){if(st.p){st.p--;go('lesson')}else go('index');return}
  if(a==='quiz'){if(v!==undefined)useL(+v);startQuiz(QUIZ);return}
  if(a==='retry'){startQuiz(st.wrong);return}
- if(a==='pick'&&!st.pick){var it=st.qs[st.qi];st.pick=v;var ok=v===it[1];if(ok){st.score++;st.cheer=CHEERS[Math.random()*CHEERS.length|0]}else st.wrong.push(it);vQuiz();playSeq([ok?'qok':'qno',(LI?'L'+LI+'r':'r')+QUIZ.indexOf(it)],null,(ok?'إجابة صحيحة. ':'ليست هذه. ')+it[2]);return}
- if(a==='qn'){if(st.qi+1<st.qs.length){st.qi++;st.pick=null;stop();vQuiz();window.scrollTo(0,0)}else{if(st.qs.length===QUIZ.length&&st.score>(P(LI).q||0)){P(LI).q=st.score}touchDay();save();checkBadges();go('result')}return}
+ if(a==='pick'&&!st.pick){var it=st.qs[st.qi];st.pick=v;var ok=v===it[1];if(ok){st.score++;st.cheer=CHEERS[Math.random()*CHEERS.length|0]}else st.wrong.push(it);vQuiz();playItems([{k:ok?'qok':'qno',t:ok?'إجابة صحيحة.':'ليست هذه.'},{k:(LI?'L'+LI+'r':'r')+QUIZ.indexOf(it),t:it[2]}]);return}
+ if(a==='qn'){if(st.qi+1<st.qs.length){st.qi++;st.pick=null;stop();vQuiz();window.scrollTo(0,0)}else{if(st.qs.length===QUIZ.length&&st.score>(P(LI).q||0)){P(LI).q=st.score}touchDay();save();checkBadges();go('result');var rk=st.score===st.qs.length?'res_full':st.score>=st.qs.length*.6?'res_good':'res_low',ri=[{k:rk,t:TX[rk]}];if(st.score>=st.qs.length*.6)ri.push(LI<LS.length-1?{k:'nx'+(LI+1),t:txNx(LI+1)}:{k:'done_all',t:TX.done_all});if(S.auto!==false)playItems(ri)}return}
  if(a==='fcreate'){var n1=(document.getElementById('fn').value||'').trim();if(!n1){toast('اكتب اسمك أولاً');return}S.name=n1;save();F={code:rid(20),me:rid(10)};ls('tj_f',F);fput('/tj/m/'+F.me,{name:n1,o:1}).then(function(){pushSoon();go('fam')}).catch(function(){toast('تعذّر الاتصال، حاول مرة أخرى');F={};ls('tj_f',F)});return}
  if(a==='fme'){F.me=v;ls('tj_f',F);var m=MEM.filter(function(x){return x.id===v})[0];if(m&&!S.name){S.name=m.name}save();pushSoon();toast('أهلاً '+(m?m.name:'')+'، بالتوفيق في التحدي!');go('fam');return}
  if(a==='fadd'){var n2=(document.getElementById('fn').value||'').trim();if(!n2){toast('اكتب اسمك أولاً');return}var id=rid(10);fput('/tj/m/'+id,{name:n2}).then(function(){F.me=id;ls('tj_f',F);S.name=n2;save();go('fam')}).catch(function(){toast('تعذّر الاتصال')});return}
