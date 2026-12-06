@@ -1379,7 +1379,11 @@ function dateOf(dn){var t=pd(S.khatma.start);t.setDate(t.getDate()+dn-1);return 
 function pAt(m,dn){var h=HIST[m.id]||{},d=dateOf(dn),best=-1,k;for(k in h)if(k<=d&&k>=S.khatma.start&&h[k]>best)best=h[k];
   if(dn===dayNo())best=Math.max(best,m.p);return best}
 function dayDone(m,dn){var p=pAt(m,dn);return p>=0&&p>=targetAt(dn)}
-function wStreak(m){var dn=dayNo();if(dn<1)return 0;var n=0;if(!dayDone(m,dn))dn--;for(;dn>=1&&dayDone(m,dn);dn--)n++;return n}
+/* يوم المداومة يُحتسب إن أتمّ وِرده فيه، أو عوّضه في اليوم التالي (الأهداف تراكمية) */
+function dayOk(m,dn){return dayDone(m,dn)||(dn<dayNo()&&dayDone(m,dn+1))}
+function wStreak(m){var dn=dayNo();if(dn<1)return 0;var n=0;if(!dayOk(m,dn))dn--;for(;dn>=1&&dayOk(m,dn);dn--)n++;return n}
+/* أعلى مداومة بلغها: النجوم المكتسبة لا تضيع */
+function wBest(m){var b=0,r=0,t=dayNo();for(var d=1;d<=t;d++){if(dayOk(m,d)){r++;if(r>b)b=r}else if(d<t)r=0}return b}
 var STL=[3,7,15,30],MSL=[[.25,'🌱','ربع الختمة'],[.5,'🌿','نصف الختمة'],[.75,'🌳','ثلاثة أرباع الختمة'],[1,'🏆','الختمة كاملة']];
 function stLevel(n){var l=0;STL.forEach(function(x,i){if(n>=x)l=i+1});return l}
 function msLevel(m){var l=0;MSL.forEach(function(x,i){if(m.p>=Math.round(LAST*x[0]))l=i+1});return l}
@@ -1394,18 +1398,19 @@ function vPrBadges(){var tot=prTotal(me),bs=prBest(me),wk=prWeek(me),nx=PTL[lvl(
     trk(bs,PSL,'🕌',function(x){return dN(x)+' كاملة'})+trk(tot,PTL,'🤲',function(x){return x+' صلاة'})+
     '<p class="bt num">سجّلتَ '+tot+' صلاة'+(nx?'، بقي '+(nx-tot)+' للعلامة التالية':'، ما شاء الله')+'</p>'+
     '<p class="bq">«أحبُّ العمل إلى الله الصلاةُ على وقتها» <small>متفق عليه</small></p></div>'}
-function bgMsg(st,pc){if(pc>=100)return 'ختمتَ كتاب الله، جعله الله شفيعاً لك 🏆';if(st>=15)return 'مداومة عظيمة! أنت من أهل الهمّة 🌟';if(st>=7)return 'أسبوع كامل من المداومة، ما شاء الله ⭐';if(st>=3)return 'ثلاثة أيام متتالية… استمرّ، فالنجمة التالية قريبة ✨';if(st>=1)return 'بداية مباركة، لا تقطع السلسلة غداً 🌱';return 'كل رحلة تبدأ بصفحة… أتمّ وِرد اليوم لتضيء أول نجمة ⭐'}
+function bgMsg(st,pc,bs){if(pc>=100)return 'ختمتَ كتاب الله، جعله الله شفيعاً لك 🏆';if(st<2&&bs>=3)return 'نجومك محفوظة ⭐ أتمّ وِرد اليوم لتعود سلسلة مداومتك';if(st>=15)return 'مداومة عظيمة! أنت من أهل الهمّة 🌟';if(st>=7)return 'أسبوع كامل من المداومة، ما شاء الله ⭐';if(st>=3)return 'ثلاثة أيام متتالية… استمرّ، فالنجمة التالية قريبة ✨';if(st>=1)return 'بداية مباركة، لا تقطع السلسلة غداً 🌱';return 'كل رحلة تبدأ بصفحة… أتمّ وِرد اليوم لتضيء أول نجمة ⭐'}
 function vBadges(){
   var m=mem(me);if(!m)return '';
-  var st=wStreak(m),sl=stLevel(st),ml=msLevel(m),jd=juzDone(m),cur=juzOf(Math.min(LAST,m.p+1)),fr=m.p/LAST,pc=Math.round(fr*100);
+  var st=wStreak(m),bs=Math.max(st,wBest(m)),sl=stLevel(bs),ml=msLevel(m),jd=juzDone(m),cur=juzOf(Math.min(LAST,m.p+1)),fr=m.p/LAST,pc=Math.round(fr*100);
   var ms=MSL.map(function(x,i){var on=i<ml,g=Math.min(1,fr/x[0]);return '<li class="'+(on?'on':i===ml?'nx':'')+'"><span class="md" style="--g:'+(on?100:Math.round(g*100))+'%"><b>'+x[1]+'</b></span><small>'+x[2]+'</small>'+(on?'':'<em class="num">'+Math.round(g*100)+'%</em>')+'</li>'}).join('');
   var jz='';for(var j=1;j<=30;j++)jz+='<i class="'+(j<=jd?'on':(j===cur&&m.p<LAST?'cur':''))+'"><span class="num">'+j+'</span></i>';
-  var nextSt=STL[sl],stTxt=st?'أتممتَ وِردك '+st+' '+(st===1?'يوماً':st===2?'يومين':st<=10?'أيام':'يوماً')+' متتالية'+(nextSt?'، بقي '+(nextSt-st)+' للنجمة التالية':''):'أتمّ وِرد اليوم لتبدأ سلسلة المداومة';
+  var nextSt=STL[sl],stTxt=st?'أتممتَ وِردك '+st+' '+(st===1?'يوماً':st===2?'يومين':st<=10?'أيام':'يوماً')+' متتالية'+(nextSt&&st>=bs?'، بقي '+(nextSt-st)+' للنجمة التالية':''):'أتمّ وِرد اليوم لتبدأ سلسلة المداومة';
+  if(bs>st)stTxt+='<br>⭐ نجومك محفوظة: أعلى مداومة لك '+bs+' '+(bs<=10&&bs>2?'أيام':'يوماً')+'. وإن فاتك يوم فعوّضه غداً لتبقى سلسلتك.';
   return '<section class="card bdg bdg2">'+
     (famDone()?'<p class="famok">🌟 العائلة كلها أتمّت وِرد اليوم، بارك الله فيكم</p>':'')+
-    '<div class="bg-hero"><h2 class="ctitle">علاماتي</h2><p>'+bgMsg(st,pc)+'</p><div class="bg-st">'+
+    '<div class="bg-hero"><h2 class="ctitle">علاماتي</h2><p>'+bgMsg(st,pc,bs)+'</p><div class="bg-st">'+
       '<div><b class="num">🔥 '+st+'</b><small>يوم مداومة</small></div><div><b class="num">'+jd+'<span>/30</span></b><small>جزءاً أتممتَ</small></div><div><b class="num">'+pc+'%</b><small>من ختمتك</small></div></div></div>'+
-    '<div class="bg-sec"><h3>⭐ نجوم المداومة</h3>'+trk(st,STL,'⭐',dN)+'<p class="bt">'+stTxt+'</p><p class="bq">«أحبُّ الأعمال إلى الله أدومُها وإن قلّ» <small>متفق عليه</small></p></div>'+
+    '<div class="bg-sec"><h3>⭐ نجوم المداومة</h3>'+trk(bs,STL,'⭐',dN)+'<p class="bt">'+stTxt+'</p><p class="bq">«أحبُّ الأعمال إلى الله أدومُها وإن قلّ» <small>متفق عليه</small></p></div>'+
     (guards(m).length?vPrBadges():'')+
     '<div class="bg-sec"><h3>🏆 مراحل الختمة</h3><ul class="mdl">'+ms+'</ul></div>'+
     '<div class="bg-sec"><h3>📖 الأجزاء <small class="num">'+jd+' من 30</small></h3><div class="jz">'+jz+'</div></div></section>';
@@ -1413,7 +1418,7 @@ function vBadges(){
 var BKEY=function(){return 'kf_bdg_'+S.khatma.start+'_'+(S.khatma.r||0)+'_'+(me||'')};
 function checkBadges(){var m=mem(me);if(!m||sheet||reading||welcome)return;
   var seen={};try{seen=JSON.parse(localStorage.getItem(BKEY())||'{}')||{}}catch(e){}
-  var st=wStreak(m),sl=stLevel(st),ml=msLevel(m),ps=mem(me)?prStreak(me):0,news=null,pg=guards(m).length,pl=pg?lvl(prBest(me),PSL):0,pt=pg?lvl(prTotal(me),PTL):0;
+  var st=wStreak(m),sl=stLevel(Math.max(st,wBest(m))),ml=msLevel(m),ps=mem(me)?prStreak(me):0,news=null,pg=guards(m).length,pl=pg?lvl(prBest(me),PSL):0,pt=pg?lvl(prTotal(me),PTL):0;
   if(seen.pl===undefined){seen.pl=pl;seen.pt=pt}
   if(seen.s===undefined&&seen.m===undefined){seen={s:sl,m:ml,ps:ps>=7?1:0,pl:pl,pt:pt};try{localStorage.setItem(BKEY(),JSON.stringify(seen))}catch(e){}return}
   if(ml>(seen.m||0))news={i:MSL[ml-1][1],t:'بلغتَ '+MSL[ml-1][2],q:ml===4?'ختمتَ كتاب الله، تقبّل الله منك وجعله شفيعاً لك.':'«خيركم من تعلّم القرآن وعلّمه» (رواه البخاري)'};
@@ -1990,7 +1995,7 @@ function render0(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+
     (code?vRqNote()+vSolo()+vWird()+vFeed()+vRace()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 73</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 74</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});
