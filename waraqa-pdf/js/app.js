@@ -10,7 +10,7 @@
   const E = window.Engine;
   const S = window.Settings;
   const app = document.getElementById('app');
-  const APP_VERSION = '1.0.1';
+  const APP_VERSION = '1.0.2';
 
   /* ------------------------------------------------------------------ */
   /* Helpers                                                              */
