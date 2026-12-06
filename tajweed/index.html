@@ -186,7 +186,7 @@ p{margin:6px 0 10px}
 <script>
 (function(){
 'use strict';
-var V='0.23',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
+var V='0.24',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
 /* recorded audio clips available in a/ */
 var AV='intro p0 p1 p2 p3 p4 p5 p6 qok qno tip'.split(' ');
 (function(){var i;for(i=0;i<28;i++)AV.push('l'+i);for(i=0;i<19;i++)AV.push('e'+i);for(i=0;i<12;i++)AV.push('r'+i)})();
@@ -308,7 +308,7 @@ function vHome(){
  '<p class="muted" style="margin:0">في كل درس: شرح قصير بالصوت، وأمثلة ملوّنة، وتمرين يبيّن لك الصواب ويعلّل الجواب. وتستطيع منافسة أفراد عائلتك وجمع النقاط والأوسمة.</p></div>'+
  '<div class="card"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">تقدّمك</h3><b style="font:700 20px var(--display);color:var(--gold)">'+npts(points())+'</b></div>'+
  '<div class="meter"><i style="width:'+Math.round(pd/PAGES.length*100)+'%"></i></div><p class="muted" style="margin:0;font-size:14px">الدرس الأول: '+pd+' من '+PAGES.length+' صفحات · أفضل نتيجة في التمرين '+S.q+' من '+QUIZ.length+'</p></div>'+
- '<button class="btn" data-a="start">'+(started?'تابع الدرس الأول':'ابدأ الدرس الأول')+'</button>'+
+ '<button class="btn" data-a="start">'+(pd>=PAGES.length?'أعد الدرس الأول من بدايته':started?'تابع الدرس الأول':'ابدأ الدرس الأول')+'</button>'+
  '<div class="row2" style="margin-top:10px"><button class="btn sec2" data-a="nav-idx">الفهرس</button><button class="btn sec2" data-a="nav-fam">تحدّي العائلة</button></div>';
  cur='مرحباً بك في تجويد العائلة. التجويد هو إعطاء كل حرف حقه ومستحقه عند تلاوة القرآن الكريم. سنتعلم معاً أحكام التجويد برواية ورش عن نافع، درساً بعد درس. نبدأ بالدرس الأول: أحكام النون الساكنة والتنوين.';curKey='intro';
  setBar('');
@@ -423,7 +423,7 @@ document.addEventListener('click',function(e){
  if(a==='listen'){if(b.classList.contains('on')){stop();return}playSeq([curKey],b,cur);return}
  if(a==='rec'){var was=b.classList.contains('on');stop();document.querySelectorAll('.rec.on').forEach(function(x){x.classList.remove('on')});if(was)return;st.recHeard=true;var au=new Audio(RECIT+v+'.mp3');player=au;b.classList.add('on');au.onended=au.onerror=function(){b.classList.remove('on')};au.play().catch(function(){b.classList.remove('on');toast('تعذّر تشغيل التلاوة، تحقّق من الإنترنت')});return}
  if(a==='ex'){b.classList.toggle('open');if(b.classList.contains('open'))playSeq([v],null,b.dataset.say);return}
- if(a==='start'){var f=0;while(f<PAGES.length-1&&S.pg[f])f++;st.p=f;go('lesson');return}
+ if(a==='start'){var f=0;while(f<PAGES.length&&S.pg[f])f++;st.p=f<PAGES.length?f:0;go('lesson');return}
  if(a==='goto'){st.p=+v;go('lesson');return}
  if(a==='next'&&R[PAGES[st.p].k]&&!st.recHeard&&!(st.tipDone||{})[st.p]){st.tipDone=st.tipDone||{};st.tipDone[st.p]=1;var r1=document.querySelector('.rec');if(r1)r1.scrollIntoView({behavior:'smooth',block:'center'});document.querySelectorAll('.rec').forEach(function(x){x.classList.remove('hint');void x.offsetWidth;x.classList.add('hint')});toast('قبل أن تنتقل: اضغط «تلاوة الآية» تحت الأمثلة لتسمع النطق الصحيح');playSeq(['tip'],null,'قبل أن تنتقل، اضغط على زر تلاوة الآية تحت كل مثال، لتسمع النطق الصحيح من القارئ.');return}
  if(a==='next'){if(!S.pg[st.p]){S.pg[st.p]=1;touchDay();save();toast('+10 نقاط، '+CHEERS[Math.random()*CHEERS.length|0]);checkBadges()}if(st.p<PAGES.length-1){st.p++;go('lesson')}else startQuiz(QUIZ);return}
