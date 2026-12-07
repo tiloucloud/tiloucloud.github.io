@@ -5,6 +5,8 @@
     <color name="backgroundColor">#0F766E</color>
     <string name="appName">ورقة PDF</string>
     <string name="launchUrl">https://tiloucloud.github.io/waraqa-pdf/</string>
+    <string name="shareTarget" translatable="false">{\"action\":\"https://tiloucloud.github.io/waraqa-pdf/share-target\",\"method\":\"POST\",\"enctype\":\"multipart/form-data\",\"params\":{\"title\":\"title\",\"text\":\"text\",\"files\":[{\"name\":\"files\",\"accept\":[\"application/pdf\",\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\",\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\"application/vnd.ms-excel\",\"application/vnd.oasis.opendocument.spreadsheet\",\"text/csv\",\"text/comma-separated-values\",\"text/plain\",\"image/*\"]}]}}</string>
+    <string name="fileHandlingUrl" translatable="false">https://tiloucloud.github.io/waraqa-pdf/index.html?open=file</string>
     <string name="providerAuthority">com.tiloucloud.waraqapdf.fileprovider</string>
     <string name="assetStatements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://tiloucloud.github.io\"}}]</string>
     <style name="AdSplash" parent="@android:style/Theme.Material.Light.NoActionBar">

@@ -418,10 +418,35 @@
         await window.Store.put(state.doc);
         const onDoc = replaceRoute || (history.state && history.state.name === 'doc');
         go({ name: 'doc', id: state.doc.id }, onDoc);
+        readerHint(results.map((r) => r.kind));
       }
     } else loading(false);
     if (unsupported) toast(t('unsupportedFile') + (unsupported > 1 ? ` (${unsupported})` : ''));
     else if (failed) toast(t('errorFile') + (failed > 1 ? ` (${failed})` : ''));
+  }
+
+  /**
+   * After a PDF / Word / Excel import: suggest the companion reader app (config.moreApps entry with reads: true).
+   * Shown at most 3 times; hidden after the user taps "Open" or closes it.
+   */
+  function readerHint(kinds) {
+    const app = moreApps().find((x) => x.reads);
+    if (!app || !kinds.includes('document')) return;
+    const seen = window.Settings.get('readerHintSeen', 0);
+    if (seen >= 3) return;
+    window.Settings.set('readerHintSeen', seen + 1);
+    $$('.app-hint').forEach((x) => x.remove());
+    const el = document.createElement('div');
+    el.className = 'app-hint';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `${app.icon ? `<img alt="" src="${esc(app.icon)}">` : icon('grid')}
+      <span>${esc(t('readerHint', local(app.name)))}</span>
+      <a class="btn small primary" href="${esc(app.url)}" target="_blank" rel="noopener">${esc(t('openIt'))}</a>
+      <button class="icon-btn" aria-label="${esc(t('cancel'))}">${icon('close')}</button>`;
+    el.querySelector('a').addEventListener('click', () => { window.Settings.set('readerHintSeen', 99); el.remove(); });
+    el.querySelector('button').addEventListener('click', () => { window.Settings.set('readerHintSeen', 99); el.remove(); });
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 15000);
   }
 
   /* ------------------------------------------------------------------ */

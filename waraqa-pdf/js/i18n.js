@@ -7,9 +7,15 @@
   const STRINGS = {
     ar: {
       langName: 'العربية',
+      openFile: 'فتح ملف', readerTitle: 'قراءة المستندات', readerDesc: 'افتح ملفات PDF وWord وExcel والنصوص',
+      toPdf: 'حوّل إلى PDF', converting: 'جارٍ التحويل إلى PDF…', convertedPdf: 'تم إنشاء ملف PDF',
+      search: 'بحث', searchPlaceholder: 'ابحث في النص', noMatches: 'لا توجد نتائج', close: 'إغلاق',
+      noText: 'هذا الملف صور بدون نص، لا يمكن البحث فيه', fontSize: 'حجم الخط', emptyDoc: 'هذا المستند فارغ',
+      unsupportedDoc: 'هذا النوع لا يُفتح بعد (Word القديم .doc، ODT، PowerPoint). احفظه بصيغة DOCX أو PDF ثم افتحه.',
+      unknownFile: 'نوع هذا الملف غير معروف', nothingShared: 'لم يصل أي ملف',
       tools: 'الأدوات', myFiles: 'ملفاتي', openPdf: 'فتح ملف PDF',
       emptyFilesTitle: 'لا توجد ملفات بعد',
-      emptyFilesBody: 'اختر أداة من الأعلى أو افتح ملف PDF. الملفات التي تنشئها تظهر هنا.',
+      emptyFilesBody: 'افتح ملف PDF أو Word أو Excel، أو اختر أداة. ملفاتك تظهر هنا.',
       pages: (n) => (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`),
       toolNames: {
         merge: 'دمج الملفات', split: 'تقسيم واستخراج', organize: 'ترتيب الصفحات', compress: 'ضغط PDF',
@@ -95,9 +101,15 @@
     },
     fr: {
       langName: 'Français',
+      openFile: 'Ouvrir un fichier', readerTitle: 'Lire des documents', readerDesc: 'Ouvrez PDF, Word, Excel et fichiers texte',
+      toPdf: 'Convertir en PDF', converting: 'Conversion en PDF…', convertedPdf: 'PDF créé',
+      search: 'Rechercher', searchPlaceholder: 'Rechercher dans le texte', noMatches: 'Aucun résultat', close: 'Fermer',
+      noText: 'Ce PDF ne contient que des images : pas de texte à rechercher', fontSize: 'Taille du texte', emptyDoc: 'Ce document est vide',
+      unsupportedDoc: 'Ce format ne s’ouvre pas encore (ancien Word .doc, ODT, PowerPoint). Enregistrez-le en DOCX ou PDF puis ouvrez-le.',
+      unknownFile: 'Type de fichier inconnu', nothingShared: 'Aucun fichier reçu',
       tools: 'Outils', myFiles: 'Mes fichiers', openPdf: 'Ouvrir un PDF',
       emptyFilesTitle: 'Aucun fichier pour le moment',
-      emptyFilesBody: 'Choisissez un outil ci-dessus ou ouvrez un PDF. Les fichiers que vous créez apparaissent ici.',
+      emptyFilesBody: 'Ouvrez un PDF, un Word ou un Excel, ou choisissez un outil. Vos fichiers apparaissent ici.',
       pages: (n) => (n <= 1 ? `${n} page` : `${n} pages`),
       toolNames: {
         merge: 'Fusionner', split: 'Diviser / extraire', organize: 'Organiser les pages', compress: 'Compresser',
@@ -183,9 +195,15 @@
     },
     en: {
       langName: 'English',
+      openFile: 'Open a file', readerTitle: 'Read documents', readerDesc: 'Open PDF, Word, Excel and text files',
+      toPdf: 'Convert to PDF', converting: 'Converting to PDF…', convertedPdf: 'PDF created',
+      search: 'Search', searchPlaceholder: 'Search in text', noMatches: 'No results', close: 'Close',
+      noText: 'This PDF only has images: there is no text to search', fontSize: 'Text size', emptyDoc: 'This document is empty',
+      unsupportedDoc: 'This format can’t be opened yet (old Word .doc, ODT, PowerPoint). Save it as DOCX or PDF, then open it.',
+      unknownFile: 'Unknown file type', nothingShared: 'No file received',
       tools: 'Tools', myFiles: 'My files', openPdf: 'Open a PDF',
       emptyFilesTitle: 'No files yet',
-      emptyFilesBody: 'Pick a tool above or open a PDF. The files you create appear here.',
+      emptyFilesBody: 'Open a PDF, Word or Excel file, or pick a tool. Your files appear here.',
       pages: (n) => (n === 1 ? '1 page' : `${n} pages`),
       toolNames: {
         merge: 'Merge', split: 'Split / extract', organize: 'Organize pages', compress: 'Compress',

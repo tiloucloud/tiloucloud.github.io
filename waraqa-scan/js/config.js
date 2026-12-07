@@ -71,12 +71,13 @@ window.APP_CONFIG = {
       {
         name: { ar: 'ورقة PDF', fr: 'Waraqa PDF', en: 'Waraqa PDF' },
         desc: {
-          ar: 'دمج، ضغط وتوقيع ملفات PDF على جهازك',
-          fr: 'Fusionner, compresser et signer vos PDF',
-          en: 'Merge, compress and sign PDFs on your device'
+          ar: 'اقرأ ملفات PDF وWord وExcel، ودمجها وتوقيعها',
+          fr: 'Lire PDF, Word, Excel ; fusionner et signer',
+          en: 'Read PDF, Word, Excel; merge and sign PDFs'
         },
         icon: 'https://tiloucloud.github.io/waraqa-pdf/icons/icon-192.png',
-        url: 'https://play.google.com/store/apps/details?id=com.tiloucloud.waraqapdf'
+        url: 'https://play.google.com/store/apps/details?id=com.tiloucloud.waraqapdf',
+        reads: true   // also suggested after importing a PDF / Word / Excel file
       }
     ]
   },

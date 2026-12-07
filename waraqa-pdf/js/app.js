@@ -10,7 +10,7 @@
   const E = window.Engine;
   const S = window.Settings;
   const app = document.getElementById('app');
-  const APP_VERSION = '1.0.2';
+  const APP_VERSION = '1.1.0';
 
   /* ------------------------------------------------------------------ */
   /* Helpers                                                              */
@@ -55,7 +55,11 @@
     resize: '<path d="M14 20h6v-6M20 20l-8-8M10 4H4v6M4 4l8 8"/>',
     reverse: '<path d="M7 20V4M3 16l4 4 4-4M17 4v16M13 8l4-4 4 4"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
-    shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'
+    shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    book: '<path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/>',
+    up: '<path d="m18 15-6-6-6 6"/>',
+    down: '<path d="m6 9 6 6 6-6"/>'
   };
   const icon = (name, cls) => `<svg class="i ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -82,8 +86,11 @@
     return iso((bytes / 1024 / 1024).toFixed(1) + ' MB');
   }
   const baseName = (name) => String(name || 'document').replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'document';
+  /** Saved records are PDFs unless they carry another kind (Word, Excel, text… opened in the reader). */
+  const isPdfRec = (r) => !r.kind || r.kind === 'pdf';
+
   /** Name shown on screen: without ".pdf" (the red PDF badge already says it; the extension flips around in Arabic). */
-  const shown = (name) => String(name || '').replace(/\.pdf$/i, '');
+  const shown = (name) => String(name || '').replace(/\.(pdf|docx|docm|xlsx|xlsm|xls|ods|csv|tsv|txt|md|json|xml|html?)$/i, '');
   const pdfName = (base) => baseName(base) + '.pdf';
   const withSuffix = (name, key, extra) => pdfName(`${baseName(name)} (${t('suffix.' + key)}${extra ? ' ' + extra : ''})`);
   function todayText() {
@@ -244,7 +251,7 @@
 
   /** Asks for one PDF: from the device, or one of "My files". */
   async function choosePdf() {
-    const recent = (await window.Store.all()).slice(0, 5);
+    const recent = (await window.Store.all()).filter(isPdfRec).slice(0, 5);
     let pick = 'device';
     if (recent.length) {
       const r = await sheet(t('openPdf'), [{ icon: 'folder', label: t('addFiles'), v: 'device' },
@@ -400,6 +407,7 @@
     }
     endJob();
     if (route.name === 'viewer') return renderViewer(route);
+    if (route.name === 'doc') return renderDoc(route);
     if (route.name === 'settings') return renderSettings();
     if (route.name === 'feedback') return renderFeedback();
     return renderHome();
@@ -443,6 +451,11 @@
       </header>
       ${persistent ? '' : `<div class="banner">${esc(t('storageWarning'))}</div>`}
       <main class="content">
+        <button class="reader-card" data-act="open">
+          <span class="tool-ic">${icon('book')}</span>
+          <span><strong>${esc(t('readerTitle'))}</strong><small>${esc(t('readerDesc'))}</small></span>
+          <span class="fmt-badges" aria-hidden="true"><i class="b-pdf">PDF</i><i class="b-doc">DOCX</i><i class="b-xls">XLSX</i></span>
+        </button>
         <h2 class="section-title">${esc(t('tools'))}</h2>
         <div class="tool-grid">${TOOL_LIST.map((x) => `
           <button class="tool-card" data-tool="${x.id}">
@@ -453,8 +466,9 @@
         ${files.length ? `<div class="doc-list">${files.map((f) => `
           <div class="file-row">
             <button class="doc-card" data-file="${esc(f.id)}">
-              ${f.thumb ? `<img class="doc-thumb" alt="" src="${blobUrl(f.thumb)}">` : '<div class="doc-thumb pdf-ph">PDF</div>'}
-              <div class="doc-meta"><strong>${esc(shown(f.name))}</strong><span>${esc(t('pages', f.pages))} · ${formatSize(f.size)} · ${esc(formatDate(f.updated))}</span></div>
+              ${!isPdfRec(f) ? `<div class="doc-thumb kind-ph kind-${esc(f.kind)}">${esc(window.Docs.badge(f))}</div>`
+                : f.thumb ? `<img class="doc-thumb" alt="" src="${blobUrl(f.thumb)}">` : '<div class="doc-thumb pdf-ph">PDF</div>'}
+              <div class="doc-meta"><strong>${esc(shown(f.name))}</strong><span>${isPdfRec(f) ? esc(t('pages', f.pages)) + ' · ' : ''}${formatSize(f.size)} · ${esc(formatDate(f.updated))}</span></div>
             </button>
             <button class="icon-btn row-del" data-del="${esc(f.id)}" aria-label="${esc(t('deleteFile'))}" title="${esc(t('deleteFile'))}">${icon('trash')}</button>
           </div>`).join('')}</div>`
@@ -462,7 +476,7 @@
             <div class="privacy-pill">${icon('lock')}${esc(t('privacyNote'))}</div></div>`}
       </main>
       <footer class="actionbar"><div class="inner">
-        <button class="btn primary" data-act="open">${icon('folder')}${esc(t('openPdf'))}</button>
+        <button class="btn primary" data-act="open">${icon('folder')}${esc(t('openFile'))}</button>
       </div></footer>
     </section>`;
     app.onclick = async (e) => {
@@ -475,7 +489,10 @@
         return;
       }
       const fe = e.target.closest('[data-file]');
-      if (fe) return go({ name: 'viewer', id: fe.dataset.file });
+      if (fe) {
+        const f = files.find((x) => x.id === fe.dataset.file);
+        return go({ name: f && !isPdfRec(f) ? 'doc' : 'viewer', id: fe.dataset.file });
+      }
       const tool = e.target.closest('[data-tool]');
       if (tool) return startTool(tool.dataset.tool);
       const a = e.target.closest('[data-act]');
@@ -489,21 +506,66 @@
     };
   }
 
-  /** "Open a PDF": encrypted files are only viewed; others are kept in My files. */
+  /** "Open a file": PDF → viewer, Word/Excel/text → reader, photos → images to PDF. */
   async function openFromDevice() {
-    const [file] = await pickFiles({ accept: PDF_ACCEPT });
-    if (!file) return;
+    const files = await pickFiles({ accept: window.Docs.ACCEPT + ',' + IMG_ACCEPT, multiple: true });
+    if (files.length) openFiles(files);
+  }
+
+  /** Files from the picker, "Share to" or "Open with". */
+  async function openFiles(files) {
+    files = (files || []).filter(Boolean);
+    if (!files.length) return;
+    const kinds = await Promise.all(files.map(sniffKind));
+    if (files.length > 1 && kinds.every((k) => k === 'pdf' || k === 'image')) {
+      return startTool(kinds.every((k) => k === 'image') ? 'imagesToPdf' : 'merge', null, files);
+    }
+    const file = files[0], kind = kinds[0];
+    if (kind === 'pdf') return openPdfFile(file);
+    if (kind === 'image') return startTool('imagesToPdf', null, [file]);
+    if (kind === 'unsupported') return toast(t('unsupportedDoc'));
+    if (kind === 'unknown') return toast(t('unknownFile'));
+    return openDocFile(file, kind);
+  }
+
+  /** Kind from name/type, or from the first bytes when the name says nothing. */
+  async function sniffKind(file) {
+    let kind = window.Docs.kindOf(file);
+    if (kind !== 'unknown') return kind;
+    try {
+      const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+      const str = String.fromCharCode(...head);
+      if (str.startsWith('%PDF')) return 'pdf';
+      if (str.startsWith('PK')) return 'docx';
+    } catch (e) { /* unreadable */ }
+    return kind;
+  }
+
+  async function openPdfFile(file) {
+    if (!E.isPdf(file)) file = new File([file], pdfName(file.name || 'document'), { type: 'application/pdf' });
     const inp = await readPdf(file);
     if (!inp) return;
     if (inp.needed) { state.temp = inp; return go({ name: 'viewer', temp: true }); }
     const all = await window.Store.all();
-    const same = all.find((r) => r.name === inp.name && r.size === file.size);
+    const same = all.find((r) => isPdfRec(r) && r.name === inp.name && r.size === file.size);
     if (same) { await window.Store.put(same); return go({ name: 'viewer', id: same.id }); }
     loading(true, t('reading'));
     const rec = { id: window.uid(), name: inp.name, size: file.size, pages: inp.pages, created: Date.now(), blob: file.slice(0, file.size, 'application/pdf'), thumb: await makeThumb(inp.bytes) };
     try { await window.Store.put(rec); await window.Store.trim(CFG.maxSavedFiles || 60); } catch (e) { console.warn(e); }
     loading(false);
     go({ name: 'viewer', id: rec.id });
+  }
+
+  /** Word / Excel / text: kept in My files and opened in the reader. */
+  async function openDocFile(file, kind) {
+    const name = file.name || 'document';
+    const all = await window.Store.all();
+    const same = all.find((r) => r.kind === kind && r.name === name && r.size === file.size);
+    if (same) { await window.Store.put(same); return go({ name: 'doc', id: same.id }); }
+    const rec = { id: window.uid(), kind, name, size: file.size, pages: 0, created: Date.now(), blob: file.slice(0, file.size, file.type || 'application/octet-stream') };
+    try { await window.Store.put(rec); await window.Store.trim(CFG.maxSavedFiles || 60); }
+    catch (e) { console.warn(e); state.tempDoc = rec; return go({ name: 'doc', temp: true }); }
+    go({ name: 'doc', id: rec.id });
   }
 
   /** Sheet of tools to apply to a saved file (from the viewer or a result). */
@@ -521,7 +583,7 @@
   /* Tool start                                                           */
   /* ------------------------------------------------------------------ */
 
-  async function startTool(id, rec) {
+  async function startTool(id, rec, given) {
     if (id === 'convert') {
       return sheet(t('toolNames.convert'), [
         { icon: 'image', label: t('toolNames.toImages'), onClick: () => startTool('toImages', rec) },
@@ -535,7 +597,7 @@
         if (!inp) return;
         await addMergeInput(job, inp);
       }
-      const files = await pickFiles({ accept: job.images ? IMG_ACCEPT : PDF_ACCEPT + ',' + IMG_ACCEPT, multiple: true });
+      const files = given || await pickFiles({ accept: job.images ? IMG_ACCEPT : PDF_ACCEPT + ',' + IMG_ACCEPT, multiple: true });
       await addMergeFiles(job, files);
       if (!job.items.length) { endJobObj(job); return; }
       endJob(); state.job = job;
@@ -1484,6 +1546,46 @@
   /* Viewer                                                               */
   /* ------------------------------------------------------------------ */
 
+  /** Search bar used by the PDF viewer and the document reader. */
+  const searchBarHtml = () => `<div class="searchbar hidden" role="search">
+      <input type="search" enterkeyhint="search" dir="auto" placeholder="${esc(t('searchPlaceholder'))}" aria-label="${esc(t('search'))}">
+      <span class="scount" aria-live="polite"></span>
+      <button class="icon-btn" data-act="sprev" aria-label="${esc(t('previous'))}">${icon('up')}</button>
+      <button class="icon-btn" data-act="snext" aria-label="${esc(t('next'))}">${icon('down')}</button>
+      <button class="icon-btn" data-act="sclose" aria-label="${esc(t('close'))}">${icon('close')}</button>
+    </div>`;
+
+  /** Lower case, no Arabic diacritics/tatweel, presentation forms folded (PDF text often uses them). */
+  function normText(str) {
+    return String(str || '').normalize('NFKC').toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640\u200c\u200d\u200e\u200f]/g, '')
+      .replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+  }
+
+  /** Wires the search bar: onQuery(q) → count, onGo(index) shows match `index`. */
+  function wireSearch(root, onQuery, onGo, onClose) {
+    const bar = $('.searchbar', root), input = $('input', bar), count = $('.scount', bar);
+    let total = 0, cur = -1, timer = null, seq = 0;
+    const label = () => { count.textContent = total ? `${cur + 1}/${total}` : (input.value.trim() ? t('noMatches') : ''); };
+    const run = async () => {
+      const q = input.value.trim(), my = ++seq;
+      count.textContent = q ? '…' : '';
+      const n = q ? await onQuery(q) : (await onQuery(''), 0);
+      if (my !== seq) return;
+      total = n || 0; cur = total ? 0 : -1;
+      if (total) await onGo(cur);
+      label();
+    };
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 350); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); if (total) step(1); else run(); } });
+    const step = async (d) => { if (!total) return; cur = (cur + d + total) % total; await onGo(cur); label(); };
+    return {
+      open() { bar.classList.remove('hidden'); input.focus(); },
+      close() { bar.classList.add('hidden'); input.value = ''; seq++; total = 0; cur = -1; label(); onQuery(''); if (onClose) onClose(); },
+      act(act) { if (act === 'sprev') step(-1); else if (act === 'snext') step(1); else if (act === 'sclose') this.close(); else return false; return true; }
+    };
+  }
+
   async function renderViewer(route) {
     let rec = null, inp = null;
     if (route.temp) {
@@ -1498,9 +1600,11 @@
       <header class="topbar">
         <button class="icon-btn" data-act="back" aria-label="${esc(t('back'))}">${icon('back', 'flip-rtl')}</button>
         <h1 style="font-size:17px">${esc(shown(name))}</h1>
+        <button class="icon-btn" data-act="search" aria-label="${esc(t('search'))}" title="${esc(t('search'))}">${icon('search')}</button>
         ${rec ? `<button class="icon-btn" data-act="tools" aria-label="${esc(t('useTool'))}" title="${esc(t('useTool'))}">${icon('grid')}</button>
         <button class="icon-btn" data-act="menu" aria-label="${esc(t('more'))}">${icon('more')}</button>` : ''}
       </header>
+      ${searchBarHtml()}
       <div class="vscroll"><div class="vpages"></div></div>
       <div class="vctl">
         <button class="icon-btn" data-act="zout" aria-label="${esc(t('zoom'))} −">${icon('zoomOut')}</button>
@@ -1575,12 +1679,59 @@
       queue = $$('.vpage', wrap).filter((el) => visible.has(+el.dataset.i));
       pump();
     };
+    // Text search: page texts are read once, matches are highlighted over the page.
+    const texts = [];
+    let hits = [];
+    const pageText = async (i) => {
+      if (!texts[i]) {
+        const page = await pdf.getPage(i + 1);
+        const vp = page.getViewport({ scale: 1 });
+        const tc = await page.getTextContent();
+        texts[i] = { vp, items: tc.items.filter((it) => it.str).map((it) => ({ n: normText(it.str), it })) };
+      }
+      return texts[i];
+    };
+    const clearHl = () => $$('.hl-box', wrap).forEach((b) => b.remove());
+    const search = wireSearch(app, async (q) => {
+      clearHl(); hits = [];
+      if (!q) return 0;
+      const nq = normText(q), rq = [...nq].reverse().join('');
+      let anyText = false;
+      for (let i = 0; i < sizes.length; i++) {
+        const pt = await pageText(i);
+        if (pt.items.length) anyText = true;
+        pt.items.forEach((x, k) => { if (x.n.includes(nq) || (rq !== nq && x.n.includes(rq))) hits.push({ page: i, k }); });
+        if (!pt.items.some((x) => x.n.includes(nq)) && pt.items.map((x) => x.n).join(' ').includes(nq)) hits.push({ page: i, k: -1 });
+      }
+      if (!anyText) toast(t('noText'));
+      return hits.length;
+    }, async (idx) => {
+      clearHl();
+      const h = hits[idx], el = wrap.children[h.page], pt = texts[h.page];
+      const box = (it, cur) => {
+        const [x1, y1, x2, y2] = pt.vp.convertToViewportRectangle([it.transform[4], it.transform[5] - (it.height || 10) * 0.25, it.transform[4] + it.width, it.transform[5] + (it.height || 10) * 0.95]);
+        const d = document.createElement('div');
+        d.className = 'hl-box' + (cur ? ' cur' : '');
+        d.style.left = (Math.min(x1, x2) / pt.vp.width * 100) + '%';
+        d.style.top = (Math.min(y1, y2) / pt.vp.height * 100) + '%';
+        d.style.width = (Math.abs(x2 - x1) / pt.vp.width * 100) + '%';
+        d.style.height = (Math.abs(y2 - y1) / pt.vp.height * 100) + '%';
+        el.appendChild(d);
+        return d;
+      };
+      hits.filter((x) => x.page === h.page && x.k >= 0 && x !== h).forEach((x) => box(pt.items[x.k].it, false));
+      const target = h.k >= 0 ? box(pt.items[h.k].it, true) : el;
+      const r = target.getBoundingClientRect(), sr = scroll.getBoundingClientRect();
+      scroll.scrollTop += r.top - sr.top - scroll.clientHeight / 3;
+    }, clearHl);
     cleanup = () => { io.disconnect(); try { pdf.destroy(); } catch (e) { /* ignore */ } };
     app.onclick = async (e) => {
       const a = e.target.closest('[data-act]');
       if (!a) return;
       const act = a.dataset.act;
       if (act === 'back') return back();
+      if (act === 'search') return search.open();
+      if (search.act(act)) return;
       if (act === 'zin') return rezoom(ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoom) + 1)]);
       if (act === 'zout') return rezoom(ZOOMS[Math.max(0, ZOOMS.indexOf(zoom) - 1)]);
       if (act === 'tools' && rec) return toolsSheet(rec);
@@ -1598,6 +1749,144 @@
         rows.push({ icon: 'trash', label: t('deleteFile'), danger: true, onClick: async () => {
           if (await confirmDialog(t('confirmDeleteFile'), t('delete'), true)) { await window.Store.remove(rec.id); toast(t('deleted')); back(); }
         } });
+        return sheet(shown(rec.name), rows);
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Document reader (Word, Excel, text)                                  */
+  /* ------------------------------------------------------------------ */
+
+  async function renderDoc(route) {
+    const rec = route.temp ? state.tempDoc : await window.Store.get(route.id);
+    if (!rec) return go({ name: 'home' }, true);
+    app.innerHTML = `<section class="screen viewer reader" data-screen="doc">
+      <header class="topbar">
+        <button class="icon-btn" data-act="back" aria-label="${esc(t('back'))}">${icon('back', 'flip-rtl')}</button>
+        <h1 style="font-size:17px">${esc(shown(rec.name))}</h1>
+        <button class="icon-btn" data-act="search" aria-label="${esc(t('search'))}" title="${esc(t('search'))}">${icon('search')}</button>
+        <button class="icon-btn" data-act="menu" aria-label="${esc(t('more'))}">${icon('more')}</button>
+      </header>
+      ${searchBarHtml()}
+      <div class="sheet-tabs hidden"></div>
+      <div class="rscroll"><article class="rdoc" dir="auto"></article></div>
+      <div class="vctl">
+        <button class="icon-btn" data-act="fdown" aria-label="${esc(t('fontSize'))} −"><span class="aa small">A</span></button>
+        <button class="vbtn" data-act="topdf">${icon('convert')}<span>${esc(t('toPdf'))}</span></button>
+        <button class="icon-btn" data-act="fup" aria-label="${esc(t('fontSize'))} +"><span class="aa">A</span></button>
+      </div>
+    </section>`;
+    const art = $('.rdoc'), scroll = $('.rscroll'), tabs = $('.sheet-tabs');
+    let font = S.get('readerFont', 16);
+    const applyFont = () => { art.style.fontSize = font + 'px'; };
+    applyFont();
+    loading(true, t('reading'));
+    let doc;
+    try { doc = await window.Docs.read(rec.blob, rec.kind, rec.name); }
+    catch (err) { console.warn(err); loading(false); toast(t('damaged')); return; }
+    loading(false);
+    if (!$('[data-screen="doc"]')) return;
+    let sheetIdx = 0;
+    const paint = () => {
+      if (doc.sheets) {
+        art.innerHTML = doc.sheets.length ? `<div class="table-wrap">${doc.sheets[sheetIdx].html}</div>` : `<p class="muted">${esc(t('emptyDoc'))}</p>`;
+      } else {
+        art.innerHTML = doc.html && art.ownerDocument && doc.html.replace(/<[^>]*>|&#8203;|\s/g, '') ? doc.html : `<p class="muted">${esc(t('emptyDoc'))}</p>`;
+      }
+      art.classList.toggle('plain', !!doc.text);
+      scroll.scrollTop = 0;
+    };
+    if (doc.sheets && doc.sheets.length > 1) {
+      tabs.classList.remove('hidden');
+      tabs.innerHTML = doc.sheets.map((x, i) => `<button data-sheet="${i}" aria-pressed="${i === 0}" dir="auto">${esc(x.name)}</button>`).join('');
+    }
+    paint();
+
+    // Search: <mark> around every match in the text.
+    let marks = [];
+    const unmark = () => {
+      $$('mark.hl', art).forEach((m) => { const p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); });
+      marks = [];
+    };
+    const search = wireSearch(app, async (q) => {
+      unmark();
+      if (!q) return 0;
+      const nq = q.toLowerCase();
+      const walker = document.createTreeWalker(art, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      for (const node of nodes) {
+        const low = node.nodeValue.toLowerCase();
+        let at = low.indexOf(nq);
+        if (at < 0) continue;
+        let n = node;
+        while (at >= 0 && marks.length < 3000) {
+          const after = n.splitText(at);
+          n = after.splitText(nq.length);
+          const m = document.createElement('mark');
+          m.className = 'hl';
+          after.parentNode.replaceChild(m, after);
+          m.appendChild(after);
+          marks.push(m);
+          at = n.nodeValue.toLowerCase().indexOf(nq);
+        }
+      }
+      return marks.length;
+    }, async (idx) => {
+      marks.forEach((m, i) => m.classList.toggle('cur', i === idx));
+      const m = marks[idx], r = m.getBoundingClientRect(), sr = scroll.getBoundingClientRect();
+      scroll.scrollTop += r.top - sr.top - scroll.clientHeight / 3;
+      const tw = m.closest('.table-wrap');
+      if (tw) { const tr = tw.getBoundingClientRect(); tw.scrollLeft += r.left - tr.left - tw.clientWidth / 2; }
+    });
+
+    const toPdf = async () => {
+      loading(true, t('converting'));
+      try {
+        const out = await window.Docs.toPdf(doc, shown(rec.name), progress);
+        const pdfRec = await saveRecord(out.bytes, pdfName(shown(rec.name)), out.pages);
+        loading(false);
+        toast(t('convertedPdf'));
+        go({ name: 'viewer', id: pdfRec.id });
+      } catch (err) { console.warn(err); loading(false); toast(t('damaged')); }
+    };
+    app.onclick = async (e) => {
+      const tab = e.target.closest('[data-sheet]');
+      if (tab) {
+        search.close();
+        sheetIdx = +tab.dataset.sheet;
+        $$('[data-sheet]', tabs).forEach((b) => b.setAttribute('aria-pressed', String(b === tab)));
+        return paint();
+      }
+      const a = e.target.closest('[data-act]');
+      if (!a) return;
+      const act = a.dataset.act;
+      if (act === 'back') return back();
+      if (act === 'search') return search.open();
+      if (search.act(act)) return;
+      if (act === 'fup' || act === 'fdown') {
+        font = Math.max(12, Math.min(32, font + (act === 'fup' ? 2 : -2)));
+        S.set('readerFont', font); return applyFont();
+      }
+      if (act === 'topdf') return toPdf();
+      if (act === 'menu') {
+        const file = new File([rec.blob], rec.name, { type: rec.blob.type || 'application/octet-stream' });
+        const rows = [{ icon: 'convert', label: t('toPdf'), onClick: toPdf }];
+        if (canShareFiles([file])) rows.push({ icon: 'share', label: t('share'), onClick: () => shareFiles([file]) });
+        rows.push({ icon: 'download', label: t('download'), onClick: () => downloadBlob(file, rec.name) });
+        if (!route.temp) {
+          rows.push({ icon: 'edit', label: t('rename'), onClick: async () => {
+            const ext = (rec.name.match(/\.[a-z0-9]{1,5}$/i) || [''])[0];
+            const v = await promptDialog(t('fileName'), shown(rec.name));
+            if (!v) return;
+            rec.name = baseName(v) + ext; await window.Store.put(rec);
+            $('.topbar h1').textContent = shown(rec.name);
+          } });
+          rows.push({ icon: 'trash', label: t('deleteFile'), danger: true, onClick: async () => {
+            if (await confirmDialog(t('confirmDeleteFile'), t('delete'), true)) { await window.Store.remove(rec.id); toast(t('deleted')); back(); }
+          } });
+        }
         return sheet(shown(rec.name), rows);
       }
     };
@@ -1763,9 +2052,38 @@
     const s0 = history.state;
     let navType = 'navigate';
     try { navType = performance.getEntriesByType('navigation')[0].type; } catch (e) { /* older browsers */ }
-    if (s0 && navType !== 'navigate' && (s0.name === 'viewer' && s0.id || s0.name === 'settings')) show(s0); else go({ name: 'home' }, true);
+    const params = new URLSearchParams(location.search);
+    if (params.has('shared') || params.has('open')) {
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* sandboxed */ }
+      go({ name: 'home' }, true);
+    } else if (s0 && navType !== 'navigate' && (s0.name === 'viewer' && s0.id || s0.name === 'doc' && s0.id || s0.name === 'settings')) show(s0);
+    else go({ name: 'home' }, true);
+    if (params.has('shared')) receiveShared();
+    // "Open with" (file handling): the launch queue hands over the chosen files.
+    if ('launchQueue' in window) {
+      window.launchQueue.setConsumer(async (lp) => {
+        if (!lp || !lp.files || !lp.files.length) return;
+        try { openFiles(await Promise.all(lp.files.map((h) => h.getFile()))); } catch (e) { console.warn(e); toast(t('unknownFile')); }
+      });
+    }
   }
 
-  window.WaraqaPdf = { state, go, startTool };
+  /** Files sent with "Share to Waraqa PDF": the service worker kept them in a cache for us. */
+  async function receiveShared() {
+    try {
+      const cache = await caches.open('waraqa-pdf-shared');
+      const keys = await cache.keys();
+      const files = [];
+      for (const req of keys) {
+        const res = await cache.match(req);
+        const blob = await res.blob();
+        files.push(new File([blob], decodeURIComponent(res.headers.get('x-name') || 'document'), { type: blob.type || '' }));
+        await cache.delete(req);
+      }
+      if (files.length) openFiles(files); else toast(t('nothingShared'));
+    } catch (e) { console.warn(e); toast(t('nothingShared')); }
+  }
+
+  window.WaraqaPdf = { state, go, startTool, openFiles };
   boot();
 })();

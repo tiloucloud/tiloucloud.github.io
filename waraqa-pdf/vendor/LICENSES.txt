@@ -4,5 +4,9 @@ Third-party libraries bundled in this folder (all run on the device; nothing is 
   MIT License. Copyright (c) 2019 Andrew Dillon. https://github.com/cantoo-scribe/pdf-lib
 - pdf.min.mjs, pdf.worker.min.mjs — PDF.js 4.10.38, Mozilla Foundation. Apache License 2.0.
   https://github.com/mozilla/pdf.js
+- mammoth.browser.min.js — Mammoth 1.13.0 (Word .docx → HTML), Michael Williamson. BSD 2-Clause License.
+  https://github.com/mwilliamson/mammoth.js
+- xlsx.full.min.js — SheetJS Community Edition 0.18.5 (Excel / ODS / CSV). Apache License 2.0.
+  https://sheetjs.com
 
-Full licence texts: https://opensource.org/licenses/MIT and https://www.apache.org/licenses/LICENSE-2.0
+Full licence texts: https://opensource.org/licenses/MIT, https://opensource.org/licenses/BSD-2-Clause and https://www.apache.org/licenses/LICENSE-2.0

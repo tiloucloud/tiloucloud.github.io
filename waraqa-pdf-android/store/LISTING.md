@@ -114,3 +114,23 @@ Store images were prepared with AI assistance.
 - ar: أول إصدار: دمج، تقسيم، ترتيب، ضغط، توقيع، نص وتاريخ، تحويل، وكلمة سر. كل شيء على جهازك.
 - fr: Première version : fusion, division, organisation, compression, signature, texte et date, conversion et mot de passe. Tout reste sur l’appareil.
 - en: First release: merge, split, organize, compress, sign, text & date, convert and password. Everything stays on your device.
+
+---
+
+## Update 1.1 (7 Dec 2026): document reader, search, "Open with / Share to"
+
+Add this as the FIRST bullet of the tools list in each language, and use the new short descriptions.
+
+**AR, short description:** اقرأ ملفات PDF وWord وExcel، ودمج وضغط وتوقيع PDF على هاتفك بدون إنترنت.
+**AR, bullet:** • قراءة المستندات: افتح ملفات PDF وWord (DOCX) وExcel والنصوص مباشرة من واتساب أو البريد، ابحث داخل النص، كبّر الخط، وحوّل أي مستند إلى PDF
+
+**FR, short description:** Lisez PDF, Word et Excel ; fusionnez, compressez et signez vos PDF hors ligne.
+**FR, bullet:** • Lecture de documents : ouvrez PDF, Word (DOCX), Excel et textes depuis WhatsApp ou vos e-mails, recherchez dans le texte, agrandissez la police et convertissez en PDF
+
+**EN, short description:** Read PDF, Word and Excel files; merge, compress and sign PDFs offline.
+**EN, bullet:** • Document reader: open PDF, Word (DOCX), Excel and text files straight from WhatsApp or e-mail, search the text, enlarge the font and convert any document to PDF
+
+**Release notes 1.1 (AR / FR / EN):**
+- جديد: قراءة ملفات Word وExcel والنصوص، البحث داخل ملفات PDF، وفتح الملفات مباشرة من واتساب والبريد عبر «مشاركة» أو «فتح بواسطة».
+- Nouveau : lecture des fichiers Word, Excel et texte, recherche dans les PDF, ouverture directe depuis WhatsApp et les e-mails (« Partager » / « Ouvrir avec »).
+- New: read Word, Excel and text files, search inside PDFs, open files straight from WhatsApp and e-mail ("Share" / "Open with").
