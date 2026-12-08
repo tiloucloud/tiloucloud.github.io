@@ -51,7 +51,10 @@ android {
 
 dependencies {
     implementation 'androidx.activity:activity:1.9.3'
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    // Keep 2.5.0 (same as Waraqa Scan). 2.8.0 closed the app right after the splash on some phones
+    // (Transsion/XOS with a non-Chrome default browser): it finishes LauncherActivity as soon as the
+    // browser is launched and picks the TWA provider differently.
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
     implementation 'com.google.android.gms:play-services-ads:25.4.0'
     implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
 }
