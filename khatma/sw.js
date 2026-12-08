@@ -1,6 +1,9 @@
-var C='kf-v77';
-self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','warsh.woff2','manifest.webmanifest','icon2-192.png','fonts/reem-kufi-arabic-700.woff2','fonts/ibm-plex-sans-arabic-arabic-400.woff2','fonts/ibm-plex-sans-arabic-arabic-600.woff2'])}).then(function(){return self.skipWaiting()}))});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x.indexOf('kf-audio')!==0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
+var C='kf-v78',D='kf-data-1';
+/* ملفات المصحف والخطوط والصور في كاش دائم (D) لا يُمسح عند تحديث التطبيق؛ واجهة التطبيق في كاش الإصدار (C) */
+function isData(p){return /\/(juz|hjuz|m|hm)\/\d+\.js$/.test(p)||/\.(woff2|png|jpg|jpeg|webp)$/.test(p)}
+self.addEventListener('install',function(e){e.waitUntil(Promise.all([caches.open(C).then(function(c){return c.addAll(['./','manifest.webmanifest'])}),caches.open(D).then(function(c){return Promise.all(['warsh.woff2','icon2-192.png','fonts/reem-kufi-arabic-700.woff2','fonts/ibm-plex-sans-arabic-arabic-400.woff2','fonts/ibm-plex-sans-arabic-arabic-600.woff2'].map(function(u){return c.match(u).then(function(h){return h||c.add(u)})}))})]).then(function(){return self.skipWaiting()}))});
+self.addEventListener('activate',function(e){e.waitUntil(caches.open(D).then(function(d){return caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x!==D&&x.indexOf('kf-audio')!==0}).map(function(x){
+  return caches.open(x).then(function(o){return o.keys().then(function(rs){return Promise.all(rs.filter(function(r){return isData(new URL(r.url).pathname)}).map(function(r){return d.match(r).then(function(h){return h||o.match(r).then(function(v){return v&&d.put(r,v)})})}))})}).then(function(){return caches.delete(x)})}))})}).then(function(){return self.clients.claim()}))});
 self.addEventListener('push',function(e){
   var d={};try{d=e.data?e.data.json():{}}catch(x){d={title:'ختمة العائلة',body:e.data?e.data.text():''}}
   e.waitUntil(self.registration.showNotification(d.title||'ختمة العائلة',{body:d.body||'',icon:'icon2-192.png',badge:'icon2-192.png',dir:'rtl',lang:'ar',tag:d.tag||'khatma',renotify:true,data:{url:d.url||'./'}}));
@@ -21,5 +24,6 @@ self.addEventListener('fetch',function(e){
     e.respondWith(fetch(new Request(e.request.url,{cache:'no-cache',credentials:'same-origin'})).then(function(r){if(r.ok){var cp=r.clone();caches.open(C).then(function(c){c.put('./',cp)})}return r}).catch(function(){return caches.match('./')}));
     return;
   }
-  e.respondWith(caches.match(e.request).then(function(h){return h||fetch(e.request).then(function(r){if(r.ok){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp)})}return r})}));
+  var K=isData(u.pathname)?D:C;
+  e.respondWith(caches.match(e.request,{ignoreSearch:K===D}).then(function(h){return h||fetch(e.request).then(function(r){if(r.ok){var cp=r.clone();caches.open(K).then(function(c){c.put(e.request,cp)})}return r})}));
 });

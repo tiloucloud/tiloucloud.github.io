@@ -1007,6 +1007,10 @@ function flushPend(){if(!code||!CFG.db)return;var b=CFG.db.replace(/\/+$/,'')+'/
   [[PRP,'/pr/'],[HISTP,'/hist/']].forEach(function(x){var P=x[0];Object.keys(P).forEach(function(k){var q=P[k];
     if(q.c&&q.c!==code){delete P[k];pendSave();return}
     fetch(b+x[1]+q.m+'/'+q.d+'.json',{method:'PUT',body:String(q.v)}).then(function(r){if(r.ok&&P[k]&&P[k].v===q.v){delete P[k];pendSave()}}).catch(function(){})})})}
+/* حالة المصحف المحفوظ تُقرأ من الكاش نفسه، لا من الذاكرة */
+function dlCheck(){if(!window.caches||dl>0)return;var L=[],n;for(n=1;n<=30;n++){var nn=(n<10?'0':'')+n;L.push((isH()?'hjuz/':'juz/')+nn+'.js');L.push((isH()?'hm/':'m/')+nn+'.js')}
+  Promise.all(L.map(function(u){return caches.match(new URL(u,location.href).href)})).then(function(r){var ok=r.every(Boolean);if(ok&&dl!==-1){dl=-1;if(!reading&&!sheet)render()}else if(!ok&&dl===-1){dl=0}}).catch(function(){})}
+setTimeout(dlCheck,2500);
 function dlAll(){
   var list=[],i=0,n;
   for(n=1;n<=30;n++){var nn=(n<10?'0':'')+n;list.push((isH()?'hjuz/':'juz/')+nn+'.js');list.push((isH()?'hm/':'m/')+nn+'.js')}
@@ -1822,11 +1826,12 @@ function advance(){var m=mem(me);if(!m)return;var q=m.p;while(q<LAST&&isRead(q+1
 function paintNum(p){var b=document.querySelector('#pg'+p+' .pnum');if(!b)return;var r=isRead(p);b.classList.toggle('done',r);b.style.setProperty('--pr',pct(p)+'%');b.setAttribute('aria-label','الصفحة '+p+(r?'، قُرئت':''))}
 setInterval(function(){
   if(!reading||!mem(me)||document.hidden||(sheet&&sheet.indexOf('mean')!==0))return;
-  var p=reading;if(SP()&&p<LAST&&isRead(p))p++;if(focus&&!focus.used&&!focus.compose&&WC[p]){focus.pv=focus.pv||{};focus.pv[p]=(focus.pv[p]||0)+1}if(isRead(p)||!WC[p])return;
+  /* يُحسب الوقت للصفحة الظاهرة فعلاً على الشاشة */
+  var p=curFromScroll()||reading;if(SP()&&p<LAST&&isRead(p))p++;if(focus&&!focus.used&&!focus.compose&&WC[p]){focus.pv=focus.pv||{};focus.pv[p]=(focus.pv[p]||0)+1}if(isRead(p)||!WC[p])return;
   DW[p]=(DW[p]||0)+1;
   if(DW[p]>=need(p)&&END[p]){setRead(p);paintNum(p);advance();updateBars()}else paintNum(p);
 },1000);
-window.__juz=function(n,d){var cs=document.currentScript&&document.currentScript.src||'';if(cs&&(cs.indexOf('/hjuz/')>=0)!==isH())return;JD[n]=d;indexJuz(n);if(reading){updateBars();refill()}if(QS.q)qsRun()};
+window.__juz=function(n,d){var cs=document.currentScript&&document.currentScript.src||'';if(cs&&(cs.indexOf('/hjuz/')>=0)!==isH())return;if(JD[n])return;JD[n]=d;indexJuz(n);if(reading){updateBars();refill()}if(QS.q)qsRun()};
 window.__mean=function(n,d){var cs=document.currentScript&&document.currentScript.src||'';if(cs&&(cs.indexOf('/hm/')>=0)!==isH())return;MD[n]=d;if(reading)refill()};
 function pageReady(p){var js=jOf(p),ok=true;js.forEach(function(n){if(!JD[n]){ok=false;loadJuz(n)}});return ok}
 function saveBm(){try{bm?localStorage.setItem(bmKey(),JSON.stringify(bm)):localStorage.removeItem(bmKey())}catch(e){}}
@@ -1861,8 +1866,8 @@ function fitPage(el){
   var b=el.querySelector('.pbody'),f=el.querySelector('.pfit');if(!b||!f)return;
   if(big){el.style.setProperty('--fs',bfs+'px');markOvf(el);return}
   el.classList.remove('ovf','atend');
-  /* في الصفحتين المتقابلتين تُصغَّر الكتابة حتى تظهر الصفحة كاملة دون تمرير */
-  var hi=fs,lo=SP()?9:19,mid;
+  /* تُصغَّر الكتابة بالقدر اللازم فقط حتى تظهر الصفحة كاملة دون تمرير (إلا مع الخط الكبير) */
+  var hi=fs,lo=SP()?9:13,mid;
   el.style.setProperty('--fs',hi+'px');
   var room=b.clientHeight-12;
   if(f.scrollHeight<=room+1){lo=hi}else{
@@ -2021,7 +2026,7 @@ function render0(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+
     (code?vRqNote()+vSolo()+vWird()+vFeed()+vRace()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 77</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 78</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});
