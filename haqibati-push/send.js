@@ -43,7 +43,9 @@ function plan(hq, members, now) {
       out.push({ sid, sub: { endpoint: s.e, keys: s.k }, payload });
     }
   };
-  const adultsBut = (id) => new Set(Object.keys(names).filter((m) => !isKid(m) && m !== id));
+  const tch = hq.tch || {};
+  // الأستاذ لا يصله إلا ما يخص دروسه: أسئلة التلاميذ على ما أرسله هو
+  const adultsBut = (id, x) => new Set(Object.keys(names).filter((m) => !isKid(m) && m !== id && (!tch[m] || (x && x.by === m))));
   for (const [id, x] of Object.entries(items)) {
     if (!x || !x.c) continue;
     const reps = Object.entries(x.rp || {});
@@ -66,10 +68,10 @@ function plan(hq, members, now) {
       marks.push(['/hq/items/' + id + '/rp/' + rid + '/nt', 1]);
       if (now - r.c >= LATE) continue;
       const what = r.t ? String(r.t).slice(0, 120) : kindText(r.f);
-      if (isKid(r.by)) send(adultsBut(r.by), { title: '💬 ' + nm(r.by) + (girl(r.by) ? ' تسأل عن: ' : ' يسأل عن: ') + title(x), body: what, tag: 'hq-rp-' + rid, url: SITE + '#o=' + id });
+      if (isKid(r.by)) send(adultsBut(r.by, x), { title: '💬 ' + nm(r.by) + (girl(r.by) ? ' تسأل عن: ' : ' يسأل عن: ') + title(x), body: what, tag: 'hq-rp-' + rid, url: SITE + '#o=' + id });
       else {
         const to = new Set(x.to && Object.keys(x.to).length ? Object.keys(x.to) : kids);
-        for (const a of adultsBut(r.by)) to.add(a);
+        for (const a of adultsBut(r.by, x)) to.add(a);
         send(to, { title: '💬 شرح من ' + nm(r.by) + ': ' + title(x), body: what, tag: 'hq-rp-' + rid, url: SITE + '#o=' + id });
       }
     }
