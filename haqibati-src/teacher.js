@@ -20,16 +20,19 @@ function shareText(){return 'السلام عليكم، أولياء أمور ت�
 function vSetup(){return '<div class="wrap">'+hd('صفحة الأستاذ')+
   '<section class="card stack hero"><h2 class="ctitle">أهلاً بالأستاذ</h2><p>أنشئ قسمك مرة واحدة، فتصل دروسك وواجباتك إلى أولياء الأمور والتلاميذ بإشعار، دون مجموعات واتساب. لا يرى أحدٌ رقم هاتفك، ولا تراسل التلاميذ ولا يراسلونك.</p></section>'+
   '<section class="card stack"><form class="stack" id="fSet"><label>اسمك كما يُعرض للتلاميذ<input id="sTn" maxlength="30" required placeholder="مثلاً: الأستاذ أحمد"></label>'+
-  '<label>اسم القسم<input id="sCn" maxlength="30" required placeholder="مثلاً: السادس ب"></label><button class="btn big" type="submit">أنشئ القسم</button></form></section>'+
+  '<label>اسم القسم<input id="sCn" maxlength="30" required placeholder="مثلاً: السادس ب"></label><label>رمز المدرسة (اختياري، من المدير)<input id="sSc" maxlength="6" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="مثلاً: K7M2QP"></label><button class="btn big" type="submit">أنشئ القسم</button></form></section>'+
+  '<section class="card stack"><h2 class="ctitle sm">أنا زميل في قسم قائم</h2><p class="sub">اطلب من صاحب القسم رمز القسم ورمز دعوة الزملاء. تُرسل دروس مادتك إلى القسم نفسه، ويظهر اسمك عليها.</p><form class="stack" id="fCo"><input id="coC" maxlength="6" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="رمز القسم"><input id="coI" maxlength="6" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="رمز دعوة الزملاء"><input id="coN" maxlength="30" placeholder="اسمك كما يظهر، مثلاً: الأستاذة فاطمة"><button class="btn ghost" type="submit">انضم إلى القسم</button></form></section>'+
   '<section class="card stack"><h2 class="ctitle sm">عندي قسم من قبل</h2><form class="form" id="fRec"><input id="sRec" dir="ltr" autocomplete="off" placeholder="الصق رابط الاسترجاع"><button class="btn ghost" type="submit">استرجع</button></form></section></div>'}
 
 function stat(){var its=STAT.items||{},ids=Object.keys(its).sort(function(a,b){return its[b].c-its[a].c}),kids=Object.keys(STAT.mem||{});
   return {ids:ids,kids:kids}}
 function vMain(){var st=stat(),M=STAT.mem||{},link=SITE+'#cls='+T.cc;
-  var h='<div class="wrap">'+hd(T.tn+' · '+T.cn);
+  var h='<div class="wrap">'+hd(T.tn+' · '+(T.cn||'')+(T.co?' (زميل)':''));
   h+='<section class="card stack"><h2 class="ctitle sm">رمز القسم</h2><p style="font-size:42px;font-weight:800;letter-spacing:6px;text-align:center;direction:ltr;color:var(--brand)">'+T.cc+'</p>'+
     '<p class="sub">أرسل هذا الرمز مرة واحدة لأولياء الأمور (ورقة في الدفتر أو رسالة). يضيفونه من تبويب العائلة، ثم تصلهم دروسك مباشرة.</p>'+
     '<div class="two"><button class="btn" data-a="shr">📤 شارك الدعوة</button><button class="btn ghost" data-a="cpy">📋 انسخ النص</button></div></section>';
+  if(!T.co)h+='<section class="card stack"><h2 class="ctitle sm">👩‍🏫 زملاؤك في القسم</h2><p class="sub">أعطِ زميلك رمز القسم مع رمز الدعوة أدناه، فيرسل دروس مادته إلى القسم نفسه. الدعوة سرّية، فلا تشاركها مع أولياء الأمور.</p><p style="font-size:30px;font-weight:800;letter-spacing:5px;text-align:center;direction:ltr">'+esc(T.inv||'—')+'</p><div class="two"><button class="btn" data-a="shi">📤 شارك الدعوة</button><button class="btn ghost" data-a="newinv">🔄 رمز جديد</button></div></section>'+
+    '<section class="card stack"><h2 class="ctitle sm">🏫 المدرسة</h2><form class="form" id="fSc"><input id="scIn" maxlength="6" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="رمز المدرسة (من المدير)" value="'+esc(T.sc||'')+'"><button class="btn ghost" type="submit">احفظ</button></form><p class="sub">'+(T.sc?'قسمك مرتبط بالمدرسة، ويرى المدير اسمه وإحصاءاته، وتصل إعلانات الإدارة إلى أولياء أمرك.':'اتركه فارغاً إن لم تكن مدرستك قد أنشأت حساباً.')+'</p></section>';
   h+='<section class="card stack"><h2 class="ctitle sm">📚 درس أو واجب جديد</h2>'+vForm()+'</section>';
   h+='<section class="card stack"><h2 class="ctitle sm">🧒 التلاميذ المرتبطون ('+st.kids.length+')</h2>'+(st.kids.length?'<p>'+st.kids.map(function(k){return esc(M[k].n)}).join(' · ')+'</p>':'<p class="sub">لم يرتبط أحد بعد. شارك الرمز مع الأولياء.</p>')+'</section>';
   h+='<section class="card stack"><h2 class="ctitle sm">دروسك</h2>'+(st.ids.length?st.ids.map(function(id){return vItem(id,st)}).join(''):'<p class="sub">لا دروس بعد.</p>')+'</section>';
@@ -52,9 +55,12 @@ draw=redraw;
 
 function load(){if(!T)return Promise.resolve();return Promise.all([J('/t/'+T.s+'/items').catch(function(){return null}),J('/c/'+T.cc+'/mem').catch(function(){return null}),J('/c/'+T.cc+'/done').catch(function(){return null}),J('/c/'+T.cc+'/seen').catch(function(){return null})]).then(function(r){
   STAT={items:r[0]||{},mem:r[1]||{},done:r[2]||{},seen:r[3]||{}};if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))redraw()})}
-function create(tn,cn){var s=rnd(32,A62);function pick(n){var cc=rnd(6,A32);return J('/c/'+cc+'/meta').then(function(m){return m?(n>8?Promise.reject(new Error('x')):pick(n+1)):cc})}
-  return pick(0).then(function(cc){var meta={cc:cc,cn:cn,tn:tn};return J('/t/'+s+'/meta','PUT',meta).then(function(){return J('/tidx/'+s,'PUT',true)}).then(function(){J('/c/'+cc+'/meta','PUT',{cn:cn,tn:tn}).catch(function(){});T={s:s,cc:cc,tn:tn,cn:cn};ls('hqt',JSON.stringify(T))})})}
-function recover(s){return J('/t/'+s+'/meta').then(function(m){if(!m||!m.cc)throw new Error('none');T={s:s,cc:m.cc,tn:m.tn,cn:m.cn};ls('hqt',JSON.stringify(T))})}
+function create(tn,cn,sc){var s=rnd(32,A62);function pick(n){var cc=rnd(6,A32);return J('/c/'+cc+'/meta').then(function(m){return m?(n>8?Promise.reject(new Error('x')):pick(n+1)):cc})}
+  return pick(0).then(function(cc){var meta={cc:cc,cn:cn,tn:tn,inv:rnd(6,A32)};if(/^[A-Z0-9]{6}$/.test(sc||''))meta.sc=sc;return J('/t/'+s+'/meta','PUT',meta).then(function(){return J('/tidx/'+s,'PUT',true)}).then(function(){J('/c/'+cc+'/meta','PUT',{cn:cn,tn:tn}).catch(function(){});T=Object.assign({s:s},meta);ls('hqt',JSON.stringify(T))})})}
+function joinCo(cc,inv,tn){return J('/c/'+cc+'/meta').then(function(m){if(!m)throw new Error('nocls');var s=rnd(32,A62),meta={cc:cc,tn:tn,co:1,inv:inv};
+  return J('/t/'+s+'/meta','PUT',meta).then(function(){return J('/tidx/'+s,'PUT',true)}).then(function(){T=Object.assign({s:s,cn:m.cn||''},meta);ls('hqt',JSON.stringify(T))})})}
+function saveMeta(){var m={cc:T.cc,cn:T.cn,tn:T.tn,inv:T.inv};if(T.sc)m.sc=T.sc;return J('/t/'+T.s+'/meta','PUT',m).then(function(){ls('hqt',JSON.stringify(T))})}
+function recover(s){return J('/t/'+s+'/meta').then(function(m){if(!m||!m.cc)throw new Error('none');T=Object.assign({s:s},m);if(m.co)return J('/c/'+m.cc+'/meta').then(function(c){T.cn=(c&&c.cn)||'';ls('hqt',JSON.stringify(T))});ls('hqt',JSON.stringify(T))})}
 
 function shrink(file){
   if(!/^image\/(jpeg|png|webp|heic|heif)/.test(file.type)||file.size<350*1024)return Promise.resolve(file);
@@ -76,12 +82,17 @@ function send(){if(busy)return;var g=function(i){var e=document.getElementById(i
   .catch(function(){busy=false;flash('تعذّر الإرسال، تحقّق من الاتصال وأعد المحاولة')})}
 
 document.addEventListener('submit',function(e){e.preventDefault();var id=e.target.id;
-  if(id==='fSet'){var tn=document.getElementById('sTn').value.trim(),cn=document.getElementById('sCn').value.trim();if(!tn||!cn)return;create(tn,cn).then(function(){redraw();load()}).catch(function(){flash('تعذّر الإنشاء، تحقّق من الاتصال')})}
+  if(id==='fCo'){var cC=document.getElementById('coC').value.trim().toUpperCase(),cI=document.getElementById('coI').value.trim().toUpperCase(),cN=document.getElementById('coN').value.trim();if(!/^[A-Z0-9]{6}$/.test(cC)||!/^[A-Z0-9]{6}$/.test(cI)||!cN){flash('أكمل الخانات الثلاث');return}
+    joinCo(cC,cI,cN).then(function(){flash('انضممت إلى القسم. سيقبلك الخادم خلال دقائق عند أول درس.');redraw();load()}).catch(function(){flash('رمز القسم غير صحيح')})}
+  if(id==='fSc'){var v=document.getElementById('scIn').value.trim().toUpperCase();if(v&&!/^[A-Z0-9]{6}$/.test(v)){flash('رمز المدرسة 6 خانات');return}if(v)T.sc=v;else delete T.sc;saveMeta().then(function(){flash('حُفظ');redraw()}).catch(function(){flash('تعذّر الحفظ')})}
+  if(id==='fSet'){var tn=document.getElementById('sTn').value.trim(),cn=document.getElementById('sCn').value.trim(),sc0=document.getElementById('sSc').value.trim().toUpperCase();if(!tn||!cn)return;create(tn,cn,sc0).then(function(){redraw();load()}).catch(function(){flash('تعذّر الإنشاء، تحقّق من الاتصال')})}
   if(id==='fRec'){var m=(document.getElementById('sRec').value.match(/[A-Za-z0-9_-]{20,64}/g)||[]).pop();if(!m){flash('الرابط غير صحيح');return}recover(m).then(function(){redraw();load()}).catch(function(){flash('لم نجد قسماً بهذا الرابط')})}
   if(id==='fLs')send()});
 document.addEventListener('change',function(e){if(e.target.id==='lF'||e.target.id==='lC'){addFiles(e.target.files);e.target.value=''}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
   if(a==='shr'){var t=shareText();if(navigator.share)navigator.share({text:t}).catch(function(){});else{navigator.clipboard&&navigator.clipboard.writeText(t);flash('نُسخ النص')}}
+  if(a==='shi'){var t2='دعوة للانضمام إلى قسم «'+T.cn+'» في تطبيق حقيبتي:\n1) افتح '+SITE+'teacher.html\n2) اختر «أنا زميل في قسم قائم»\nرمز القسم: '+T.cc+'\nرمز الدعوة: '+T.inv;if(navigator.share)navigator.share({text:t2}).catch(function(){});else{try{navigator.clipboard.writeText(t2);flash('نُسخ النص')}catch(z){flash('تعذّر النسخ')}}}
+  if(a==='newinv'){if(!confirm('إنشاء رمز دعوة جديد؟ يبطل الرمز القديم.'))return;T.inv=rnd(6,A32);saveMeta().then(function(){flash('رمز جديد');redraw()}).catch(function(){flash('تعذّر الحفظ')})}
   if(a==='cpy'){try{navigator.clipboard.writeText(shareText());flash('نُسخ النص، الصقه حيث تشاء')}catch(z){flash('تعذّر النسخ')}}
   if(a==='rec'){var u=location.origin+location.pathname+'#s='+T.s;try{navigator.clipboard.writeText(u);flash('نُسخ الرابط. احفظه في مكان آمن')}catch(z){flash('تعذّر النسخ')}}
   if(a==='rmf'){files.splice(+v,1);redraw()}

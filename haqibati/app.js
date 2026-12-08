@@ -71,7 +71,7 @@ function pull(){if(!code||!DB)return;
     for(id in km){x=km[id];if(x&&x.name)ms.push({id:id,name:String(x.name),i:+x.i||0,k:x.k||'',h:x.h?'1':'',x:x.x?'1':''})}
     for(id in lm){x=lm[id];if(x&&x.name&&!km[id])ms.push({id:id,name:String(x.name),i:1000+(+x.i||0),k:x.k||'',h:x.h?'1':'',x:x.x?'1':'',l:1})}
     ms.sort(function(a,b){return a.i-b.i});
-    var known=loaded&&H.items?Object.keys(H.items):null;M=ms;H=h;if(known&&isKid(me)&&Object.keys(h.items||{}).some(function(i){return known.indexOf(i)<0})){bigSound(1);setTimeout(function(){flash('📚 وصل درس جديد!')},50)}OWN=h.own||R[1]||(famVid()?'mmwf6wd6v':'');FN=h.name||'';loaded=true;pullCls().then(function(){cache();purgeOld();soft()})}).catch(function(){})}
+    var known=loaded&&H.items?Object.keys(H.items):null;M=ms;H=h;if(known&&isKid(me)&&Object.keys(h.items||{}).some(function(i){return known.indexOf(i)<0})){bigSound(1);setTimeout(function(){flash('📚 وصل درس جديد!')},50)}OWN=h.own||R[1]||(famVid()?'mmwf6wd6v':'');FN=h.name||'';loaded=true;pullCls().then(pullAnn).then(function(){cache();purgeOld();soft()})}).catch(function(){})}
 function busy(){var a=document.activeElement;return sheet||(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'))}
 function soft(){if(busy()){dirty=true;return}render()}
 document.addEventListener('focusout',function(){setTimeout(function(){if(dirty&&!busy()){dirty=false;render()}},50)});
@@ -82,13 +82,18 @@ function putMember(x){fetch(url(mPath(x)),{method:'PATCH',body:JSON.stringify({k
 
 
 /* ---------- قسم الأستاذ: دروسه تُقرأ من c/<رمز> وتُعرض مع دروس العائلة ---------- */
-var CKN=null;
+var CKN=null,ANN={},SCS={};
+function pullAnn(){var ks=Object.keys(SCS);if(!ks.length)return Promise.resolve();
+  return Promise.all(ks.map(function(sc){return fetch(DB+'/sch/'+sc+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})).then(function(R){
+    R.forEach(function(r,i){if(!r)return;var a=r.ann||{};Object.keys(a).forEach(function(id){if(a[id]&&a[id].c)ANN[ks[i]+id]={t:a[id].t||'',txt:a[id].txt||'',c:a[id].c,sn:(r.meta&&r.meta.sn)||''}})})})}
+function annBox(){var lim=Date.now()-14*86400e3,A=Object.keys(ANN).map(function(k){return ANN[k]}).filter(function(x){return x.c>lim}).sort(function(a,b){return b.c-a.c}).slice(0,3);
+  return A.map(function(x){return '<section class="card stack note"><b>📢 '+esc(x.sn?'من إدارة '+x.sn:'إعلان من إدارة المدرسة')+(x.t?' · '+esc(x.t):'')+'</b><p>'+esc(x.txt).replace(/\n/g,'<br>')+'</p><small class="sub">'+ago(x.c)+'</small></section>'}).join('')}
 function gc(c,p){return fetch(DB+'/c/'+c+p+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
 function shortN(n){var p=String(n||'').trim().split(/\s+/);return p[0]+(p[1]?' '+p[1].slice(0,1)+'.':'')}
 function pullCls(){var C=H.cls||{},ks=Object.keys(C).filter(function(c){return /^[A-Z0-9]{6}$/.test(c)});if(!ks.length){CKN={};return Promise.resolve()}
   return Promise.all(ks.map(function(c){return Promise.all([gc(c,'/meta'),gc(c,'/items'),gc(c,'/done')])})).then(function(R){
-    var nk={},fresh=false;H.items=H.items||{};
-    ks.forEach(function(c,i){var meta=R[i][0],it=R[i][1]||{},dn=R[i][2]||{},kd=C[c].kid;if(!meta)return;C[c].cn=meta.cn||'';C[c].tn=meta.tn||'';
+    var nk={},fresh=false;H.items=H.items||{};ANN={};
+    ks.forEach(function(c,i){var meta=R[i][0],it=R[i][1]||{},dn=R[i][2]||{},kd=C[c].kid;if(!meta)return;C[c].cn=meta.cn||'';C[c].tn=meta.tn||'';if(meta.sc&&/^[A-Z0-9]{6}$/.test(meta.sc))SCS[meta.sc]=1;
       Object.keys(it).forEach(function(id){var x=it[id];if(!x||!x.c)return;var key='c~'+c+'~'+id,o={},k;for(k in x)o[k]=x[k];
         o.cc=c;o.cn=meta.tn||'الأستاذ';o.by='';o.src='c';o.to={};o.to[kd]=true;
         o.f=(x.f||[]).map(function(f){var g={},k2;for(k2 in f)g[k2]=f[k2];g.id='c~'+c+'~'+f.id;return g});if(!o.f.length)o.f=null;
@@ -198,7 +203,7 @@ function forKid(x,k){return !x.to||!Object.keys(x.to).length||!!x.to[k]}
 function isDone(x,k){return !!(x.dn&&x.dn[k])}
 function ttl(x){if(x.t)return x.t;var l=(x.txt||'').split('\n')[0].trim();if(l)return l.slice(0,70);var f=x.f&&x.f[0],w=x.ty==='h'?'الواجب':'الدرس';if(!f)return w.slice(2);
   var n=f.nm.replace(/\.\w+$/,'');if(/^(IMG|VID|PTT|AUD|DOC|Screenshot|WhatsApp|image|photo|file)[-_ ]|^\d+$|^[A-F0-9-]{16,}$/i.test(n)||n.length<2){var k=kind(f.mt);return k==='img'?'صورة '+w:k==='aud'?'تسجيل صوتي':k==='vid'?'فيديو '+w:'ملف '+w}return n.replace(/[_-]+/g,' ').slice(0,70)}
-function from(x){if(x.cc)return '🏫 من '+esc(x.cn||'الأستاذ');return (isTch(x.by)?'🎓 من '+esc(tname(x.by)):(x.src==='t'?'من الأستاذ، أرسله ':'من ')+esc(nm(x.by)))}
+function from(x){if(x.cc)return '🏫 من '+esc(x.tn||x.cn||'الأستاذ');return (isTch(x.by)?'🎓 من '+esc(tname(x.by)):(x.src==='t'?'من الأستاذ، أرسله ':'من ')+esc(nm(x.by)))}
 function tag(s){var c=subCol(s);return '<span class="tag" style="color:'+c[0]+';background:'+c[1]+'">'+esc(s||'أخرى')+'</span>'}
 function ico(x){var k=x.f&&x.f.length?kind(x.f[0].mt):'txt',c=subCol(x.s);return '<span class="ic" style="background:'+c[1]+'" aria-hidden="true">'+(k==='txt'?'📝':KIC[k])+'</span>'}
 function hdr(sub){return '<header class="top"><div class="brand"><img class="appic" src="icon-192.png" alt=""><div><h1>حقيبتي</h1><p>'+esc(sub)+'</p></div></div>'+
@@ -229,7 +234,7 @@ function kidHome(){var k=me,L=items().filter(function(x){return forKid(x,k)}),F=
   var ms=arr(H.msgs).filter(function(x){return fresh(x)&&forKid(x,k)}).sort(function(a,b){return b.c-a.c}).slice(0,20);
   var hr=new Date().getHours();
   return '<section class="hello"><small>'+(hr<12?'صباح الخير':hr<18?'مساء الخير':'مساء النور')+'</small><h2>مرحباً يا '+esc(nm(k))+'</h2></section>'+
-    (TAB==='home'?vTimer():(TM&&TM.k===me&&TM.ph==='s'?vTimer():''))+(TAB==='home'&&cfgFor(k).tt?'<a class="card ttb" href="'+esc(cfgFor(k).tt)+'" target="_blank" rel="noopener" data-ext="1"><span class="ic" aria-hidden="true">📺</span><span class="rx"><b>دروس الدعم الرسمية</b><small>منصة TelmidTICE للوزارة · '+G('ادخلي','ادخل')+' برمز مسار</small></span><span aria-hidden="true">←</span></a>':'')+(TAB==='home'?vNotif(true):'')+
+    (TAB==='home'?annBox():'')+(TAB==='home'?vTimer():(TM&&TM.k===me&&TM.ph==='s'?vTimer():''))+(TAB==='home'&&cfgFor(k).tt?'<a class="card ttb" href="'+esc(cfgFor(k).tt)+'" target="_blank" rel="noopener" data-ext="1"><span class="ic" aria-hidden="true">📺</span><span class="rx"><b>دروس الدعم الرسمية</b><small>منصة TelmidTICE للوزارة · '+G('ادخلي','ادخل')+' برمز مسار</small></span><span aria-hidden="true">←</span></a>':'')+(TAB==='home'?vNotif(true):'')+
     (TAB==='home'&&!ls('hq_th')?'<section class="card stack"><b>🎨 '+G('اختاري','اختر')+' خلفية '+G('تحبينها','تحبها')+'</b>'+vThemes()+'</section>':'')+
     (TAB==='home'&&hw.length?'<button class="card hw" data-act="tab" data-v="hw"><span class="ic o" aria-hidden="true">✅</span><span class="rx"><b>'+(hw.length===1?'عندك واجب واحد':hw.length===2?'عندك واجبان':'عندك '+hw.length+(hw.length<=10?' واجبات':' واجباً'))+'</b><small>اضغط لتراها</small></span></button>':'')+
     chips()+
@@ -310,7 +315,7 @@ function vLockNote(){if(!(TM&&TM.k&&TM.k!==me&&isKid(TM.k)&&/[bfx]/.test(TM.ph||
   return '<section class="card stack unl"><p>🔒 تطبيق <b>'+esc(nm(TM.k))+'</b> مقفل الآن ('+(TM.ph==='b'?'استراحة':'انتهت حصة اليوم')+').</p><button class="btn" data-act="tunlock">🔓 افتحه لـ'+esc(nm(TM.k))+' الآن</button></section>'}
 function parentHome(){var L=items();if(isTch(me))L=L.filter(function(x){return x.by===me});var F=SUBF?L.filter(function(x){return x.s===SUBF}):L;
   var k=kids();
-  return (k.length?(isTch(me)?'<section class="card stack how"><b>🎓 أهلاً بك أيها الأستاذ</b><p class="sub">اضغط ＋ لإرسال درس أو واجب إلى '+(k.length===1?esc(k[0].name):'التلاميذ')+'. ترى هنا ما أرسلتَه، ومن أنجز الواجب، وأسئلة التلاميذ عليه.</p></section>':''):isTch(me)?'<p class="empty">لم يُضَف تلاميذ بعد. اطلب من وليّ الأمر إضافتهم.</p>':'<section class="card stack warn"><h2 class="ctitle sm">خطوة أولى: أضف التلميذ</h2><p>أضف اسم ابنك أو ابنتك، ثم جهّز جهازه ليرى الدروس.</p><button class="btn" data-act="tab" data-v="fam">إلى تبويب العائلة</button></section>')+
+  return (isTch(me)?'':annBox())+(k.length?(isTch(me)?'<section class="card stack how"><b>🎓 أهلاً بك أيها الأستاذ</b><p class="sub">اضغط ＋ لإرسال درس أو واجب إلى '+(k.length===1?esc(k[0].name):'التلاميذ')+'. ترى هنا ما أرسلتَه، ومن أنجز الواجب، وأسئلة التلاميذ عليه.</p></section>':''):isTch(me)?'<p class="empty">لم يُضَف تلاميذ بعد. اطلب من وليّ الأمر إضافتهم.</p>':'<section class="card stack warn"><h2 class="ctitle sm">خطوة أولى: أضف التلميذ</h2><p>أضف اسم ابنك أو ابنتك، ثم جهّز جهازه ليرى الدروس.</p><button class="btn" data-act="tab" data-v="fam">إلى تبويب العائلة</button></section>')+
     '<section class="card stack how"><b>لإرسال درس من واتساب</b><p class="sub">اضغط مطوّلاً على الدرس في قناة الأستاذ ← مشاركة ← حقيبتي. أو اضغط زر ＋ واختر الملف من جهازك.</p></section>'+
     chips()+(F.length?'<ul class="ls">'+F.slice(0,80).map(pRow).join('')+'</ul>':'<p class="empty">لم تُرسل دروس بعد.</p>')}
 function vFam(){var me0=mem(me),K=kids(),A=adults();
