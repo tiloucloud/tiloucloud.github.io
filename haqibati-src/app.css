@@ -1,9 +1,9 @@
-/* حقيبتي — ورق دافئ وأخضر الأيقونة، خط El Messiri للعناوين */
-@font-face{font-family:'El Messiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/el-messiri-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
-@font-face{font-family:'El Messiri';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/el-messiri-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* حقيبتي — ورق دافئ وأخضر الأيقونة، خط Marhey للعناوين */
+@font-face{font-family:'Marhey';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/marhey-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Marhey';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/marhey-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 :root{--bg:#F6F3EC;--surface:#fff;--ink:#1F2A2E;--muted:#5B6669;--line:#E8E2D4;--brand:#005A2F;--brand-s:#DCEFE3;--acc:#D9622B;--note:#FFF8E8;--note-ink:#7A5200;--ok:#16794A;
---display:'El Messiri','Segoe UI',Tahoma,sans-serif;--body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;--r:18px;color-scheme:light}
+--display:'Marhey','Segoe UI',Tahoma,sans-serif;--body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;--r:18px;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.6;-webkit-tap-highlight-color:transparent;min-height:100vh}
@@ -26,7 +26,7 @@ a{color:var(--brand)}
 .ib small{font-size:11px;color:var(--muted)}
 .ib.s{width:36px;height:36px;font-size:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.ctitle{font-family:var(--display);font-size:22px;color:var(--brand);line-height:1.3}
+.ctitle{font-family:var(--display);font-size:25px;color:var(--brand);line-height:1.3}
 .ctitle.sm{font-size:19px}
 .hero{background:var(--brand);color:#fff;border:0}.hero .ctitle{color:#fff}
 .warn{background:#FDEBD9;border-color:#F4CFA9}
@@ -57,7 +57,7 @@ textarea{resize:vertical;line-height:1.6}
 .tag{display:inline-flex;align-items:center;padding:4px 12px;border-radius:12px;font-size:14px;font-weight:700}
 .tag.n{background:var(--surface);border:1px solid var(--line);color:var(--muted)}
 .hello small{color:var(--muted);font-size:15px}
-.hello h2{font-family:var(--display);font-size:30px;line-height:1.2}
+.hello h2{font-family:var(--display);font-size:34px;line-height:1.2}
 .hw{display:flex;align-items:center;gap:12px;width:100%}
 .gh{font-size:17px;font-weight:700;margin-top:4px}
 .ls{list-style:none;display:flex;flex-direction:column;gap:10px}
@@ -82,7 +82,7 @@ textarea{resize:vertical;line-height:1.6}
 .pill{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;align-self:flex-start}
 .pill.go{background:var(--brand);border-color:var(--brand);color:#fff}
 .pill.on{border-color:#F2A7A7;background:#FDECEC}
-.title{font-family:var(--display);font-size:27px;line-height:1.35}
+.title{font-family:var(--display);font-size:30px;line-height:1.35}
 .note{background:var(--note);border-radius:var(--r);padding:12px 16px;display:flex;flex-direction:column;gap:4px}
 .note small{color:var(--note-ink);font-weight:700}
 .txt{white-space:pre-wrap;font-size:18px;line-height:1.8;overflow-wrap:anywhere}
@@ -118,7 +118,7 @@ audio,video{width:100%;border-radius:12px}
 details summary{cursor:pointer;color:var(--brand);font-weight:600}
 .lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .lk-in{max-width:360px;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.lk-in h2{font-family:var(--display);font-size:24px;color:var(--brand)}
+.lk-in h2{font-family:var(--display);font-size:27px;color:var(--brand)}
 .lk-hi{font-size:17px}.lk-sub{color:var(--muted);font-size:15px}
 .lk-dots{display:flex;gap:14px;margin:8px 0}.lk-dots i{width:16px;height:16px;border-radius:8px;border:2px solid var(--brand)}.lk-dots i.on{background:var(--brand)}
 .lk-dots.bad i{border-color:#B42318}
@@ -161,7 +161,7 @@ body{background:var(--bg) var(--pat,none);background-attachment:fixed}
 .tmini b{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
 .brk{position:fixed;inset:0;z-index:40;background:var(--bg) var(--pat,none);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
 .bin{background:#fff;border-radius:28px;padding:28px 22px;max-width:440px;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.12)}
-.bin h2{font-family:var(--display);font-size:28px;color:var(--brand);line-height:1.3}
+.bin h2{font-family:var(--display);font-size:31px;color:var(--brand);line-height:1.3}
 .bbig{font-size:56px;line-height:1}
 .bact{font-size:22px;font-weight:700;background:var(--brand-s);border-radius:16px;padding:12px 16px}
 .bt{font-size:54px;color:var(--brand);font-variant-numeric:tabular-nums;direction:ltr}
@@ -278,6 +278,11 @@ body{background:var(--bg) var(--pat,none);background-attachment:fixed}
 /* منع التكبير بالنقر المتكرر أو القرص؛ التكبير من زر «أ» في أعلى التطبيق فقط */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 /* عنوان التطبيق بألوان المدرسة الزاهية */
-.brand h1{display:inline-block;font-size:30px;padding:0 2px;background:linear-gradient(90deg,#E8334A 0%,#FF8A00 20%,#F5C400 40%,#22B14C 60%,#1E88E5 80%,#8E44AD 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
+.brand h1{display:inline-block;font-size:34px;padding:0 2px;background:linear-gradient(90deg,#E8334A 0%,#FF8A00 20%,#F5C400 40%,#22B14C 60%,#1E88E5 80%,#8E44AD 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
 /* عند التكبير الكبير تنزل أزرار الأعلى إلى سطر ثانٍ بدل أن تتداخل مع العنوان */
 .top{flex-wrap:wrap;row-gap:6px}.brand{flex:1 1 auto}.top .tb{margin-inline-start:auto}
+/* شريط الصلاة: إطار واضح وخلفية بيضاء ليظهر على أي لون خلفية يختاره التلميذ */
+.pbar{background:#fff;border:2px solid var(--brand);border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.2);margin:0 0 10px}
+.pb1{color:var(--brand);font-size:14.5px;min-height:30px;padding:3px 12px}
+.pall span.on{background:var(--brand-s)}.pall b{color:#1F2A2E}
+.pbar.soon{background:#fff;border-color:#E8780A;box-shadow:0 0 0 3px rgba(232,120,10,.25),0 2px 6px rgba(0,0,0,.2)}.pbar.soon .pb1{color:#B85A00}
