@@ -32,7 +32,7 @@ if(code&&!HU){inherit('kf');inherit('ad');inherit('tk')}
 var seen=jget('hq_seen',{});
 var pinBuf='',pinFirst='',pinErr='',pinFails=0,pinWait=0,pinChange=false;
 var TAB=ls('hq_tab')||'home',SUBF='',OPEN=OPEN0,sheet=null,draft=null,dirty=false,pending=0,toast='',sending=false,qrFor=null;
-var FSZ=[1,1.15,1.3,1.5],FL=parseInt(ls('hq_fs'),10);if(!(FL>=0&&FL<=3))FL=0;
+var FSZ=[1,1.15,1.3,1.5,1.7,1.9,2.15],FL=parseInt(ls('hq_fs'),10);if(!(FL>=0&&FL<FSZ.length))FL=0;
 function applyFs(){var z=FSZ[FL];document.documentElement.style.zoom=z===1?'':String(z)}applyFs();
 
 function mem(id){for(var i=0;i<M.length;i++)if(M[i].id===id)return M[i];return null}
@@ -691,7 +691,7 @@ document.addEventListener('click',function(e){
   if(a==='ovx'){if(e.target===t){readDraft();if(sheet!=='new'&&sheet!=='comp'){sheet=null}render()}return}
   if(a==='tab'){TAB=v;ls('hq_tab',v);OPEN=null;render();window.scrollTo(0,0);return}
   if(a==='subf'){SUBF=v;render();return}
-  if(a==='big'){FL=(FL+1)%4;ls('hq_fs',String(FL));applyFs();render();return}
+  if(a==='big'){FL=(FL+1)%FSZ.length;ls('hq_fs',String(FL));applyFs();render();return}
   if(a==='set'){sheet=sheet==='set'?null:'set';render();return}
   if(a==='adm'){sheet='adm';render();return}
   if(a==='pk'){pinKey(v);return}
