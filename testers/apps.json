@@ -1,0 +1,66 @@
+{
+  "studio": {
+    "developer": "Galaxy Studio",
+    "email": "galaxystudiosupport@gmail.com",
+    "formEndpoint": "https://formsubmit.co/ajax/galaxystudiosupport@gmail.com"
+  },
+  "apps": {
+    "waraqa-pdf": {
+      "package": "com.tiloucloud.waraqapdf",
+      "color": "#0F766E",
+      "colorDeep": "#0B4F4A",
+      "accent": "#F59E0B",
+      "icon": "../icons/icon-512.png",
+      "privacy": "../privacy.html",
+      "storeShot": "waraqa-pdf/store/waraqa-pdf_{lang}_1_home.png",
+      "name": {
+        "ar": "ورقة PDF",
+        "fr": "Waraqa PDF",
+        "en": "Waraqa PDF"
+      },
+      "tagline": {
+        "ar": "اقرأ ملفاتك، وادمج ووقّع واضغط PDF على هاتفك",
+        "fr": "Lisez, fusionnez, signez et compressez vos PDF sur votre téléphone",
+        "en": "Read, merge, sign and compress PDFs on your phone"
+      },
+      "features": {
+        "ar": [
+          "قراءة PDF وWord وExcel",
+          "دمج الملفات",
+          "التوقيع بالإصبع",
+          "ضغط الحجم",
+          "ترتيب الصفحات",
+          "تعبئة النماذج",
+          "صور إلى PDF",
+          "قفل بكلمة سر"
+        ],
+        "fr": [
+          "Lire PDF, Word et Excel",
+          "Fusionner",
+          "Signer au doigt",
+          "Compresser",
+          "Réorganiser les pages",
+          "Remplir un formulaire",
+          "Images en PDF",
+          "Protéger par mot de passe"
+        ],
+        "en": [
+          "Read PDF, Word and Excel",
+          "Merge files",
+          "Sign with your finger",
+          "Compress",
+          "Reorder pages",
+          "Fill in forms",
+          "Images to PDF",
+          "Password lock"
+        ]
+      },
+      "shotCrop": [
+        163,
+        418,
+        917,
+        1330
+      ]
+    }
+  }
+}

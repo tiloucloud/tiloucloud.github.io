@@ -2,120 +2,26 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0F766E">
-<title>ورقة PDF · جرّب التطبيق</title>
-<meta name="description" content="خطوتان لتجربة ورقة PDF على Google Play">
-<link rel="icon" href="../icons/icon-192.png">
-<style>
-  :root { --p: #0F766E; --pd: #115E59; --a: #F59E0B; --bg: #F4F6F5; --t: #17201E; --m: #5B6B67; --l: #DCE3E1; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--t); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif; }
-  main { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
-  .head { display: flex; align-items: center; gap: 14px; margin: 6px 0 18px; }
-  .head img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
-  h1 { font-size: 24px; margin: 0; }
-  .head p { margin: 2px 0 0; color: var(--m); font-size: 15px; }
-  .card { background: #fff; border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .step { display: flex; gap: 12px; align-items: flex-start; }
-  .num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--p); color: #fff; font-weight: 800; display: grid; place-items: center; }
-  .step h2 { font-size: 19px; margin: 3px 0 6px; }
-  .step p { margin: 0 0 12px; color: var(--m); font-size: 15.5px; }
-  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 58px; border-radius: 14px; border: 0;
-    background: var(--p); color: #fff; font: inherit; font-size: 19px; font-weight: 700; text-decoration: none; cursor: pointer; }
-  .btn:active { background: var(--pd); }
-  .btn.alt { background: var(--a); color: #1b1300; }
-  .btn small { font-weight: 500; font-size: 14px; opacity: .9; }
-  .done { display: none; color: var(--p); font-weight: 700; margin-top: 10px; font-size: 15px; }
-  .card.ok .done { display: block; }
-  .card.ok .num { background: #16A34A; }
-  .tip { font-size: 14.5px; color: var(--m); background: #FFF7E6; border-radius: 12px; padding: 10px 12px; margin-top: 12px; }
-  .tip b { color: #92400E; }
-  input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--l); font: inherit; direction: ltr; text-align: left; margin-bottom: 10px; }
-  .msg { margin-top: 10px; font-weight: 700; display: none; }
-  .msg.show { display: block; }
-  .fr { direction: ltr; text-align: left; font-size: 14px; color: var(--m); margin: 4px 0 0; }
-  footer { text-align: center; color: var(--m); font-size: 13px; margin-top: 18px; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B4F4A">
+<title>ورقة PDF: جرّبه على Google Play</title>
+<meta name="description" content="اقرأ ملفاتك، وادمج ووقّع واضغط PDF على هاتفك">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tiloucloud.github.io/waraqa-pdf/test/">
+<meta property="og:title" content="ورقة PDF: جرّبه على Google Play">
+<meta property="og:description" content="اقرأ ملفاتك، وادمج ووقّع واضغط PDF على هاتفك">
+<meta property="og:image" content="https://tiloucloud.github.io/waraqa-pdf/test/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/icon-512.png">
+<link rel="preload" href="../../testers/fonts/readex-pro-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../testers/tester.css">
+<style>:root { --c: #0F766E; --cd: #0B4F4A; --ac: #F59E0B; }</style>
 </head>
 <body>
-<main>
-  <div class="head">
-    <img src="../icons/icon-192.png" alt="">
-    <div><h1>ورقة PDF</h1><p>جرّبه قبل الجميع في خطوتين فقط</p></div>
-  </div>
-
-  <div class="card" id="s1">
-    <div class="step"><div class="num">1</div><div style="flex:1">
-      <h2>انضم إلى التجربة</h2>
-      <p>اضغط الزر، وفي الصفحة التي تفتح اضغط <b><bdi>«Devenir testeur»</bdi></b> أو <b><bdi>«Become a tester»</bdi></b>، ثم ارجع إلى هذه الصفحة.</p>
-      <p class="fr">Appuyez, puis « Devenir testeur », et revenez ici.</p>
-    </div></div>
-    <a class="btn" id="join" href="https://play.google.com/apps/testing/com.tiloucloud.waraqapdf" target="_blank" rel="noopener">انضم إلى التجربة</a>
-    <div class="done">تم. انتقل إلى الخطوة 2</div>
-  </div>
-
-  <div class="card" id="s2">
-    <div class="step"><div class="num">2</div><div style="flex:1">
-      <h2>حمّل التطبيق</h2>
-      <p>هذا الزر يفتح ورقة PDF مباشرة في تطبيق <bdi>Play Store</bdi>. اضغط <b><bdi>«Installer»</bdi></b> أو <b><bdi>«Install»</bdi></b>.</p>
-      <p class="fr">Ouvre l’application dans le Play Store : appuyez sur « Installer ».</p>
-    </div></div>
-    <a class="btn alt" id="install" href="https://play.google.com/store/apps/details?id=com.tiloucloud.waraqapdf">حمّل من <bdi>Google Play</bdi></a>
-    <div class="tip"><b>لم يظهر زر التحميل؟</b> انتظر 5 دقائق بعد الخطوة 1 ثم أعد المحاولة. وتأكد أن حساب <bdi>Gmail</bdi> في <bdi>Play Store</bdi> هو نفس الحساب الذي ضغطت به <bdi>«Devenir testeur»</bdi>.</div>
-  </div>
-
-  <div class="card">
-    <div class="step"><div class="num">3</div><div style="flex:1">
-      <h2>ما زال لا يعمل؟</h2>
-      <p>اكتب الإيميل الذي تستعمله في <bdi>Play Store</bdi>، وسنضيفك ونرسل لك الرابط من جديد.</p>
-      <p class="fr">Écrivez l’e-mail de votre Play Store : nous vous ajoutons.</p>
-    </div></div>
-    <form id="f">
-      <input id="em" type="email" required placeholder="exemple@gmail.com" autocomplete="email" inputmode="email">
-      <button class="btn" type="submit">أرسل الإيميل</button>
-    </form>
-    <div class="msg" id="msg"></div>
-  </div>
-
-  <footer>Galaxy Studio · galaxystudiosupport@gmail.com</footer>
-</main>
-<script>
-(function () {
-  var ID = 'com.tiloucloud.waraqapdf';
-  var android = /android/i.test(navigator.userAgent);
-  // On Android open the Play Store app directly (the web page often shows only the "tester" text, not the install button).
-  if (android) {
-    document.getElementById('install').href =
-      'intent://details?id=' + ID + '#Intent;scheme=market;package=com.android.vending;' +
-      'S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=' + ID) + ';end';
-  }
-  var s1 = document.getElementById('s1');
-  try { if (localStorage.getItem('wp-joined')) s1.classList.add('ok'); } catch (e) {}
-  document.getElementById('join').addEventListener('click', function () {
-    s1.classList.add('ok');
-    try { localStorage.setItem('wp-joined', '1'); } catch (e) {}
-  });
-  document.getElementById('f').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var email = document.getElementById('em').value.trim();
-    var msg = document.getElementById('msg');
-    var btn = this.querySelector('button');
-    btn.disabled = true;
-    fetch('https://formsubmit.co/ajax/galaxystudiosupport@gmail.com', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ _subject: 'ورقة PDF — مختبر يطلب الإضافة', _template: 'table', _captcha: 'false',
-        app: 'Waraqa PDF (closed test)', email: email, device: navigator.userAgent.slice(0, 160) })
-    }).then(function (r) { if (!r.ok) throw 0;
-      msg.textContent = 'شكرًا! وصلنا الإيميل، سنضيفك قريبًا.'; msg.style.color = '#0F766E';
-    }).catch(function () {
-      msg.innerHTML = 'تعذّر الإرسال. <a href="mailto:galaxystudiosupport@gmail.com?subject=' +
-        encodeURIComponent('أضفني إلى تجربة ورقة PDF') + '&body=' + encodeURIComponent(email) + '">أرسله عبر البريد</a>';
-      msg.style.color = '#B45309';
-    }).then(function () { msg.classList.add('show'); btn.disabled = false; });
-  });
-})();
-</script>
+<div id="app"><noscript><p style="padding:20px"><a href="https://play.google.com/apps/testing/com.tiloucloud.waraqapdf">انضم إلى التجربة</a></p></noscript></div>
+<script>window.TESTER = {"slug": "waraqa-pdf", "app": {"package": "com.tiloucloud.waraqapdf", "color": "#0F766E", "colorDeep": "#0B4F4A", "accent": "#F59E0B", "icon": "../icons/icon-512.png", "privacy": "../privacy.html", "storeShot": "waraqa-pdf/store/waraqa-pdf_{lang}_1_home.png", "name": {"ar": "ورقة PDF", "fr": "Waraqa PDF", "en": "Waraqa PDF"}, "tagline": {"ar": "اقرأ ملفاتك، وادمج ووقّع واضغط PDF على هاتفك", "fr": "Lisez, fusionnez, signez et compressez vos PDF sur votre téléphone", "en": "Read, merge, sign and compress PDFs on your phone"}, "features": {"ar": ["قراءة PDF وWord وExcel", "دمج الملفات", "التوقيع بالإصبع", "ضغط الحجم", "ترتيب الصفحات", "تعبئة النماذج", "صور إلى PDF", "قفل بكلمة سر"], "fr": ["Lire PDF, Word et Excel", "Fusionner", "Signer au doigt", "Compresser", "Réorganiser les pages", "Remplir un formulaire", "Images en PDF", "Protéger par mot de passe"], "en": ["Read PDF, Word and Excel", "Merge files", "Sign with your finger", "Compress", "Reorder pages", "Fill in forms", "Images to PDF", "Password lock"]}, "shotCrop": [163, 418, 917, 1330]}, "studio": {"developer": "Galaxy Studio", "email": "galaxystudiosupport@gmail.com", "formEndpoint": "https://formsubmit.co/ajax/galaxystudiosupport@gmail.com"}};</script>
+<script src="../../testers/tester.js"></script>
 </body>
 </html>
