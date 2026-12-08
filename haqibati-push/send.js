@@ -3,6 +3,7 @@
 // 2) Notifies the adults when a kid finishes a lesson or says thanks.
 // 3) Deletes lessons, their files and messages older than 40 days.
 const fs = require('fs');
+const crypto = require('crypto');
 const webpush = require('web-push');
 
 const DB = (process.env.DB || '').replace(/\/+$/, '');
@@ -98,6 +99,59 @@ function plan(hq, members, now) {
   return { out, marks, dels };
 }
 
+
+// ---------- قسم الأستاذ ----------
+// الأستاذ يكتب في «درجه» t/<سرّ> (لا يقرؤه غيره)، والخادم ينقل ما فيه إلى c/<رمز القسم> الذي تقرؤه العائلات المرتبطة.
+const CC_RE = /^[A-Z0-9]{6}$/;
+const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
+const jsonEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// d: {meta, items}  c: {own, meta, items, files:Set}  → ما يجب كتابته وحذفه ونسخه
+function relayPlan(secret, d, c, now) {
+  const r = { puts: [], dels: [], copies: [], skip: '' };
+  const meta = (d && d.meta) || {};
+  const cc = String(meta.cc || '');
+  if (!CC_RE.test(cc)) { r.skip = 'bad code'; return r; }
+  const h = sha(secret);
+  if (c.own && c.own !== h) { r.skip = 'owned by another teacher'; return r; }
+  if (!c.own) r.puts.push(['/c/' + cc + '/own', h]);
+  const m2 = { cn: String(meta.cn || '').slice(0, 40), tn: String(meta.tn || '').slice(0, 40) };
+  if (!jsonEq(c.meta || null, m2)) r.puts.push(['/c/' + cc + '/meta', m2]);
+  const items = (d && d.items) || {}, have = c.items || {}, files = c.files || new Set();
+  for (const [id, x] of Object.entries(items)) {
+    if (!x || !x.c) continue;
+    if (now - x.c > KEEP) {
+      r.dels.push('/t/' + secret + '/items/' + id);
+      for (const i of fileIds(x.f)) r.dels.push('/t/' + secret + '/hqf/' + i);
+      continue;
+    }
+    if (!jsonEq(have[id] || null, x)) r.puts.push(['/c/' + cc + '/items/' + id, x]);
+    for (const i of fileIds(x.f)) if (!files.has(i)) r.copies.push({ from: '/t/' + secret + '/hqf/' + i, to: '/c/' + cc + '/f/' + i });
+  }
+  for (const [id, x] of Object.entries(have)) {
+    if (items[id] && items[id].c && now - items[id].c <= KEEP) continue;
+    for (const i of fileIds(x && x.f)) r.dels.push('/c/' + cc + '/f/' + i);
+    for (const p of ['items', 'done', 'seen']) r.dels.push('/c/' + cc + '/' + p + '/' + id);
+  }
+  return r;
+}
+// إشعار التلميذ بدرس جديد من أستاذ قسمه: classes = {رمز: {items}}
+function clsPlan(hq, members, classes, now) {
+  const out = [], marks = [];
+  const subs = hq.subs || {}, cnt = hq.cnt || {};
+  for (const [cc, l] of Object.entries(hq.cls || {})) {
+    if (!l || !l.kid || !CC_RE.test(cc) || !classes[cc]) continue;
+    const meta = classes[cc].meta || {};
+    for (const [id, x] of Object.entries(classes[cc].items || {})) {
+      if (!x || !x.c || (cnt[cc] && cnt[cc][id])) continue;
+      marks.push(['/hq/cnt/' + cc + '/' + id, 1]);
+      if (now - x.c >= LATE) continue;
+      const payload = { title: (x.ty === 'h' ? '📝 واجب جديد' : '📚 درس جديد') + ' · ' + (x.s || ''), body: title(x) + '\n' + 'من ' + (meta.tn || 'الأستاذ'), tag: 'hq-c-' + cc + id, url: SITE + '#o=c~' + cc + '~' + id };
+      for (const [sid, s] of Object.entries(subs)) if (s && s.e && s.k && s.m === l.kid) out.push({ sid, sub: { endpoint: s.e, keys: s.k }, payload });
+    }
+  }
+  return { out, marks };
+}
+
 // عائلة صاحب التطبيق تُعرَف ببصمة رمزها (نفس الحساب في app.js)، فلا يُكتب الرمز في أي مكان
 const isDev = (c) => { let h = 5381; for (let i = 0; i < c.length; i++) h = ((h * 33) ^ c.charCodeAt(i)) >>> 0; return h === 1887904206; };
 
@@ -113,6 +167,8 @@ function feedbackPlan(jobs) {
   }
   return { dev, moves };
 }
+
+const wr = (path, method, v) => fetch(DB + path + '.json' + auth(), { method, body: v === undefined ? undefined : JSON.stringify(v) }).then(async (r) => { await r.text().catch(() => {}); return r.ok; }).catch(() => false);
 
 async function getJson(path) {
   const r = await fetch(DB + path + '.json' + auth());
@@ -135,16 +191,44 @@ async function main() {
     for (const c of codes) {
       try {
         const hq = await getJson('/k/' + c + '/hq');
-        if (!hq || (!hq.items && !hq.msgs && !hq.fbo && !hq.fb)) continue;
+        if (!hq || (!hq.items && !hq.msgs && !hq.fbo && !hq.fb && !hq.cls)) continue;
         const members = (await getJson('/k/' + c + '/members')) || {};
         jobs.push({ code: c, hq, members });
       } catch (e) { console.log('read failed for one family:', e.message); }
     }
   }
+  const classes = {};
+  if (!process.env.DATA_FILE && DB && SECRET) {
+    try {
+      const rt = await fetch(DB + '/tidx.json?shallow=true&auth=' + encodeURIComponent(SECRET));
+      const secrets = rt.ok ? Object.keys((await rt.json()) || {}).filter((x) => /^[A-Za-z0-9_-]{20,64}$/.test(x)) : [];
+      for (const sec of secrets) {
+        try {
+          const d = { meta: await getJson('/t/' + sec + '/meta'), items: await getJson('/t/' + sec + '/items') };
+          const cc = String((d.meta && d.meta.cc) || '');
+          if (!CC_RE.test(cc)) continue;
+          const fl = await fetch(DB + '/c/' + cc + '/f.json?shallow=true' + (SECRET ? '&auth=' + encodeURIComponent(SECRET) : '')).then((x) => x.json()).catch(() => null);
+          const c = { own: await getJson('/c/' + cc + '/own'), meta: await getJson('/c/' + cc + '/meta'), items: (await getJson('/c/' + cc + '/items')) || {}, files: new Set(Object.keys(fl || {})) };
+          const p = relayPlan(sec, d, c, now);
+          if (p.skip) { console.log('teacher drawer skipped:', p.skip); continue; }
+          console.log(`class ${cc}: puts=${p.puts.length} copies=${p.copies.length} dels=${p.dels.length}`);
+          if (!DRY) {
+            for (const f of p.copies) { const v = await getJson(f.from).catch(() => null); if (v) await wr(f.to, 'PUT', v); }
+            for (const [path, v] of p.puts) await wr(path, 'PUT', v);
+            for (const path of p.dels) await wr(path, 'DELETE');
+          }
+        } catch (e) { console.log('teacher drawer failed:', e.message); }
+      }
+      const want = new Set(); for (const j of jobs) for (const cc of Object.keys(j.hq.cls || {})) if (CC_RE.test(cc)) want.add(cc);
+      for (const cc of want) classes[cc] = { meta: await getJson('/c/' + cc + '/meta').catch(() => null), items: (await getJson('/c/' + cc + '/items').catch(() => null)) || {} };
+    } catch (e) { console.log('class relay failed:', e.message); }
+  }
   if (!DRY) { if (!PRIV || !PUB) throw new Error('VAPID keys are required'); webpush.setVapidDetails(SITE, PUB, PRIV); }
   let sent = 0, gone = 0, failed = 0, deleted = 0;
   for (const { code, hq, members } of jobs) {
     const { out, marks, dels } = plan(hq, members, now);
+    const cp = clsPlan(hq, members, classes, now);
+    out.push(...cp.out); marks.push(...cp.marks);
     console.log(`family: to_send=${out.length} marks=${marks.length} deletes=${dels.length}`);
     if (DRY) { for (const o of out) console.log('---', o.payload.title + ' | ' + o.payload.body.replace(/\n/g, ' / ')); for (const d of dels) console.log('del', d.split('/').slice(0, 3).join('/')); continue; }
     for (const o of out) {
@@ -178,4 +262,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
-module.exports = { plan, feedbackPlan, isDev };
+module.exports = { plan, feedbackPlan, isDev, relayPlan, clsPlan };
