@@ -1917,8 +1917,10 @@ function fillPage(p,force){
 function refill(force){if(!reading)return;for(var d=-2;d<=(SP()?3:2);d++)fillPage(reading+d,force)}
 function scroller(){return document.getElementById('pgs')}
 /* عرض الصفحة الحقيقي (قد يكون كسرياً)؛ clientWidth مقرَّب فيتراكم الخطأ في الصفحات البعيدة (481 فما بعد) */
-function PW(sc){var e=document.getElementById('pg1'),w=e?e.getBoundingClientRect().width:0;return w>0?w:sc.clientWidth/STEP()}
-function curFromScroll(){var sc=scroller();if(!sc)return reading;return odd(Math.max(1,Math.min(LAST,Math.round(Math.abs(sc.scrollLeft)/PW(sc))+1)))}
+/* عرض الصفحة بوحدات scrollLeft نفسها: scrollWidth/عدد الصفحات (كسري، لا يتراكم فيه خطأ التقريب). getBoundingClientRect بوحدات أخرى حين يكون للصفحة zoom (وضع «إصدار الكمبيوتر» في Chrome)، فخلطُها بـscrollLeft كان يُظهر صفحة فارغة */
+function PW(sc){var w=sc.scrollWidth/LAST;return w>0?w:sc.clientWidth/STEP()}
+/* الصفحة الظاهرة تُحسب من موضع الصفحة 1 نسبةً إلى إطار التمرير، وكلاهما بالوحدات نفسها مهما كان التكبير */
+function curFromScroll(){var sc=scroller();if(!sc)return reading;var e=document.getElementById('pg1'),a=e&&e.getBoundingClientRect(),b=sc.getBoundingClientRect(),n;if(a&&a.width>0)n=Math.round(Math.abs(a.right-b.right)/a.width)+1;else n=Math.round(Math.abs(sc.scrollLeft)/PW(sc))+1;return odd(Math.max(1,Math.min(LAST,n)))}
 function setLeft(sc,p){p=odd(p);var w=PW(sc);sc.scrollLeft=-(p-1)*w;if(Math.abs(Math.abs(sc.scrollLeft)-(p-1)*w)>2)sc.scrollLeft=(p-1)*w}
 var want=0,wantT=0;
 function jumpTo(p){p=odd(p);var el=document.getElementById('pg'+p),sc=scroller();if(!el||!sc)return;
@@ -2028,7 +2030,7 @@ function goPage(pg,ay){
   jumpTo(pg);refill();savePos();
   if(ay)showAyah(ay,0);
 }
-function showAyah(id,k){var el=document.getElementById('a'+id);if(!el){if(k<20)setTimeout(function(){showAyah(id,k+1)},150);return}var b=el.closest('.pbody');if(b){var r=el.getBoundingClientRect(),rb=b.getBoundingClientRect();b.scrollTop+=r.top-rb.top-rb.height/3}el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function showAyah(id,k){var el=document.getElementById('a'+id);if(!el){if(k<20)setTimeout(function(){showAyah(id,k+1)},150);return}var b=el.closest('.pbody');if(b){var r=el.getBoundingClientRect(),rb=b.getBoundingClientRect(),zk=b.clientHeight&&rb.height?b.clientHeight/rb.height:1;b.scrollTop+=(r.top-rb.top-rb.height/3)*zk}el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
 function closeReader(){asStop();auStop();AU.lm=false;reading=0;spApply();fRing();want=0;wantT=0;sheet=null;filledSig={};document.body.classList.remove('reading');render();window.scrollTo(0,0)}
 window.addEventListener('resize',function(){SPF={};if(reading){spApply();var p=odd(reading);reading=p;filledSig={};jumpTo(p);updateBars();refill(true)}});
 document.addEventListener('keydown',function(e){if(!reading||sheet)return;if(e.key==='ArrowLeft')goPage(reading+STEP());else if(e.key==='ArrowRight')goPage(reading-STEP())});
@@ -2057,7 +2059,7 @@ function render0(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+
     (code?vNet()+vRqNote()+vSolo()+vWird()+vFeed()+vRace()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 80</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 81</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});
