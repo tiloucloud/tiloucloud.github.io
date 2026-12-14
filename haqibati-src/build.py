@@ -4,7 +4,7 @@ SRC = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(SRC)
 OUT = os.path.join(REPO, 'haqibati')
 DB = sys.argv[1] if len(sys.argv) > 1 else 'https://khatma-16d1b-default-rtdb.firebaseio.com'
-VER = 18
+VER = 19
 VAPID = 'BK9pSZwhnJPm5ignUy7GkbfL49n9_lZbgnHEq6K5TeOaT5zDzkJp5RF0DbjShH-zWK-lDdx2SqQjcBrLsHDPNQc'
 
 os.makedirs(OUT, exist_ok=True)
@@ -24,7 +24,7 @@ shutil.copy(f'{SRC}/vendor/qr.js', OUT + '/qr.js')
 fonts = ''.join(x for x in re.findall(r"@font-face\{[^}]*\}", open(AD + '/app.css').read()) if 'warsh' not in x)
 open(OUT + '/app.css', 'w').write(fonts + '\n' + open(SRC + '/app.css').read())
 open(OUT + '/app.js', 'w').write(open(SRC + '/app.js').read().replace('__DB__', DB).replace('__VAPID__', VAPID))
-for _f in ('teacher.html', 'teacher.js', 'school.html', 'school.js'):
+for _f in ('teacher.html', 'teacher.js', 'school.html', 'school.js', 'owner.html', 'owner.js'):
     open(f'{OUT}/{_f}', 'w').write(open(f'{SRC}/{_f}').read().replace('__DB__', DB).replace('__VER__', str(VER)))
 open(OUT + '/index.html', 'w').write(f'''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">

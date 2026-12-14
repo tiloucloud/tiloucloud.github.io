@@ -38,6 +38,7 @@ function vSetup(){return '<div class="wrap">'+hd('صفحة الأستاذ')+
 
 function stat(){var its=Object.assign({},STAT.items||{});Object.keys(OUT).forEach(function(id){if(T&&OUT[id].s===T.s&&!its[id])its[id]=OUT[id].o});STAT.all=its;var ids=Object.keys(its).sort(function(a,b){return its[b].c-its[a].c}),kids=Object.keys(STAT.mem||{});
   return {ids:ids,kids:kids}}
+function vFb(){return '<section class="card stack"><h2 class="ctitle sm">📮 ملاحظاتك تصل إلى صاحب التطبيق</h2><p class="sub">فكرة، أو مشكلة، أو شيء تحب إضافته؟ اكتبه هنا، ويصل مباشرة إلى من صمّم «حقيبتي».</p><form class="stack" id="fFb"><textarea id="fbIn" rows="3" maxlength="1500" placeholder="اكتب ملاحظتك…"></textarea><button class="btn" type="submit">📨 أرسل</button></form></section>'}
 function vMain(){var st=stat(),M=STAT.mem||{},link=SITE+'#cls='+T.cc;
   var h='<div class="wrap">'+hd(T.tn+' · '+(T.cn||'')+(T.co?' (زميل)':''));
   h+='<section class="card stack"><h2 class="ctitle sm">رمز القسم</h2><p style="font-size:42px;font-weight:800;letter-spacing:6px;text-align:center;direction:ltr;color:var(--brand)">'+T.cc+'</p>'+
@@ -48,6 +49,7 @@ function vMain(){var st=stat(),M=STAT.mem||{},link=SITE+'#cls='+T.cc;
   h+='<section class="card stack"><h2 class="ctitle sm">📚 درس أو واجب جديد</h2>'+vForm()+'</section>';
   h+='<section class="card stack"><h2 class="ctitle sm">🧒 التلاميذ المرتبطون ('+st.kids.length+')</h2>'+(st.kids.length?'<p>'+st.kids.map(function(k){return esc(M[k].n)}).join(' · ')+'</p>':'<p class="sub">لم يرتبط أحد بعد. شارك الرمز مع الأولياء.</p>')+'</section>';
   h+='<section class="card stack"><h2 class="ctitle sm">دروسك</h2>'+(st.ids.length?st.ids.map(function(id){return vItem(id,st)}).join(''):'<p class="sub">لا دروس بعد.</p>')+'</section>';
+  h+=vFb();
   h+='<section class="card stack"><h2 class="ctitle sm">🔑 احتفظ برابط الاسترجاع</h2><p class="sub">إن غيّرت هاتفك أو مسحت المتصفح، يعيدك هذا الرابط إلى قسمك. لا تشاركه مع أحد.</p><button class="btn ghost" data-a="rec">انسخ رابط الاسترجاع</button></section></div>';
   return h+(toast?'<div class="toast" role="status">'+esc(toast)+'</div>':'')}
 function vForm(){return '<form class="stack" id="fLs"><div class="two"><select id="lS">'+SUBS.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select><select id="lY"><option value="l">درس</option><option value="h">واجب</option></select></div>'+
@@ -65,7 +67,7 @@ function vItem(id,st){var x=STAT.all[id],kids=st.kids,dn=STAT.done[id]||{},sn=ST
     vState(id,x)+'<p>👁️ فتحه '+ns+' من '+kids.length+' · ✅ أنهاه '+nd+'</p>'+(no.length&&kids.length?'<p class="sub">لم يفتحه: '+no.map(function(k){return esc(STAT.mem[k].n)}).join('، ')+'</p>':'')+
     '<button class="lnk dang" data-a="del" data-v="'+id+'">حذف</button></div>'}
 function draw(){var f=document.activeElement,keep=f&&f.tagName&&/INPUT|TEXTAREA|SELECT/.test(f.tagName);if(keep&&document.getElementById('app').contains(f)&&!toast&&!busy&&arguments[0]!=='force')return;root.innerHTML=T?vMain():vSetup()}
-function redraw(){var vals={};['lS','lY','lT','lX','lD'].forEach(function(i){var e=document.getElementById(i);if(e)vals[i]=e.value});root.innerHTML=T?vMain():vSetup();Object.keys(vals).forEach(function(i){var e=document.getElementById(i);if(e)e.value=vals[i]})}
+function redraw(){var vals={};['lS','lY','lT','lX','lD','fbIn'].forEach(function(i){var e=document.getElementById(i);if(e)vals[i]=e.value});root.innerHTML=T?vMain():vSetup();Object.keys(vals).forEach(function(i){var e=document.getElementById(i);if(e)e.value=vals[i]})}
 draw=redraw;
 
 function load(){if(!T)return Promise.resolve();return Promise.all([J('/t/'+T.s+'/items').catch(function(){return undefined}),J('/c/'+T.cc+'/mem').catch(function(){return null}),J('/c/'+T.cc+'/done').catch(function(){return null}),J('/c/'+T.cc+'/seen').catch(function(){return null}),J('/c/'+T.cc+'/items','GET',undefined,20000,'?shallow=true').catch(function(){return undefined})]).then(function(r){
@@ -105,6 +107,8 @@ window.addEventListener('beforeunload',function(e){if(busy){e.preventDefault();e
 window.addEventListener('online',function(){flushOut()});
 
 document.addEventListener('submit',function(e){e.preventDefault();var id=e.target.id;
+  if(id==='fFb'){var ft=document.getElementById('fbIn').value.trim().slice(0,1500);if(!ft)return;var fid='f'+Date.now().toString(36)+rnd(4,A62);
+    J('/t/'+T.s+'/fbo/'+fid,'PUT',{t:ft,by:T.tn,fam:T.cn||'',c:Date.now(),v:'19'}).then(function(){document.getElementById('fbIn').value='';flash('شكراً! وصلت ملاحظتك 💚')}).catch(function(){flash('تعذّر الإرسال، تحقّق من الاتصال')});return}
   if(id==='fCo'){var cC=document.getElementById('coC').value.trim().toUpperCase(),cI=document.getElementById('coI').value.trim().toUpperCase(),cN=document.getElementById('coN').value.trim();if(!/^[A-Z0-9]{6}$/.test(cC)||!/^[A-Z0-9]{6}$/.test(cI)||!cN){flash('أكمل الخانات الثلاث');return}
     joinCo(cC,cI,cN).then(function(){flash('انضممت إلى القسم. سيقبلك الخادم خلال دقائق عند أول درس.');redraw();load()}).catch(function(){flash('رمز القسم غير صحيح')})}
   if(id==='fSc'){var v=document.getElementById('scIn').value.trim().toUpperCase();if(v&&!/^[A-Z0-9]{6}$/.test(v)){flash('رمز المدرسة 6 خانات');return}if(v)T.sc=v;else delete T.sc;saveMeta().then(function(){flash('حُفظ');redraw()}).catch(function(){flash('تعذّر الحفظ')})}
@@ -124,3 +128,5 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
     Promise.all([J('/t/'+T.s+'/items/'+v,'DELETE')].concat(fl.map(function(f){return J('/t/'+T.s+'/hqf/'+f.id,'DELETE')}))).then(function(){flash('حُذف. يختفي عند التلاميذ خلال دقائق');load()}).catch(function(){flash('تعذّر الحذف')})}});
 setInterval(function(){if(T&&!busy){flushOut();load()}},60000);
 if(hs&&!T)recover(hs).then(function(){redraw();load()}).catch(function(){redraw()});else{redraw();load();flushOut()}
+/* نبضة استعمال مرة في اليوم: وقت آخر فتح فقط، لتعرف لوحة صاحب التطبيق عدد المستعملين */
+(function(){var d=new Date().toISOString().slice(0,10);if(T&&ls('hqt_la')!==d)J('/t/'+T.s+'/la','PUT',Date.now()).then(function(){ls('hqt_la',d)}).catch(function(){})})();

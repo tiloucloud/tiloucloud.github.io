@@ -71,7 +71,9 @@ function pull(){if(!code||!DB)return;
     for(id in km){x=km[id];if(x&&x.name)ms.push({id:id,name:String(x.name),i:+x.i||0,k:x.k||'',h:x.h?'1':'',x:x.x?'1':''})}
     for(id in lm){x=lm[id];if(x&&x.name&&!km[id])ms.push({id:id,name:String(x.name),i:1000+(+x.i||0),k:x.k||'',h:x.h?'1':'',x:x.x?'1':'',l:1})}
     ms.sort(function(a,b){return a.i-b.i});
-    var known=loaded&&H.items?Object.keys(H.items):null;M=ms;H=h;if(known&&isKid(me)&&Object.keys(h.items||{}).some(function(i){return known.indexOf(i)<0})){bigSound(1);setTimeout(function(){flash('📚 وصل درس جديد!')},50)}OWN=h.own||R[1]||(famVid()?'mmwf6wd6v':'');FN=h.name||'';loaded=true;pullCls().then(pullAnn).then(function(){cache();purgeOld();soft()})}).catch(function(){})}
+    var known=loaded&&H.items?Object.keys(H.items):null;M=ms;H=h;if(known&&isKid(me)&&Object.keys(h.items||{}).some(function(i){return known.indexOf(i)<0})){bigSound(1);setTimeout(function(){flash('📚 وصل درس جديد!')},50)}OWN=h.own||R[1]||(famVid()?'mmwf6wd6v':'');FN=h.name||'';loaded=true;beat();pullCls().then(pullAnn).then(function(){cache();purgeOld();soft()})}).catch(function(){})}
+/* نبضة استعمال مرة في اليوم لكل فرد: وقت آخر فتح فقط، لتعرف لوحة صاحب التطبيق عدد التلاميذ وأولياء الأمور المستعملين */
+function beat(){var d=iso(new Date());if(!code||!me||!mem(me)||ls('hq_la')===d+me)return;fetch(url('/hq/la/'+me),{method:'PUT',body:String(Date.now())}).then(function(r){if(r.ok)ls('hq_la',d+me)}).catch(function(){})}
 function busy(){var a=document.activeElement;return sheet||(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'))}
 function soft(){if(busy()){dirty=true;return}render()}
 document.addEventListener('focusout',function(){setTimeout(function(){if(dirty&&!busy()){dirty=false;render()}},50)});
@@ -308,7 +310,7 @@ function pRow(x){var K=kids().filter(function(m){return forKid(x,m.id)}),d=K.fil
 /* ملاحظات المستخدمين: تُكتب في بيانات العائلة نفسها، ومهمة الخادم تنقلها إلى صاحب التطبيق */
 function vFeedback(){var box=famVid()&&H.fb?arr(H.fb).sort(function(a,b){return b.c-a.c}):null;
   return '<section class="card stack"><h2 class="ctitle sm">📮 ملاحظاتكم تصل إلى صاحب التطبيق</h2><p class="sub">فكرة، أو مشكلة، أو شيء تحبون إضافته؟ اكتبوه هنا، ويصل مباشرة إلى من صمّم «حقيبتي».</p>'+
-    '<form class="form col" data-form="fb"><textarea id="fbIn" rows="3" maxlength="1500" placeholder="اكتب ملاحظتك…"></textarea><button class="btn" type="submit">📨 أرسل</button></form>'+
+    (famVid()&&me&&me===OWN?'<a class="btn ghost" href="owner.html">📊 لوحة صاحب التطبيق</a>':'')+'<form class="form col" data-form="fb"><textarea id="fbIn" rows="3" maxlength="1500" placeholder="اكتب ملاحظتك…"></textarea><button class="btn" type="submit">📨 أرسل</button></form>'+
     (box?'<details class="more" open><summary>📥 ملاحظات المستخدمين ('+box.length+')</summary>'+(box.length?box.map(function(x){return '<div class="fbi"><small><b>'+esc(x.by||'مستخدم')+'</b>'+(x.fam?' · '+esc(x.fam):'')+' · '+ago(x.c)+'</small><p>'+esc(x.t)+'</p><button class="pill" data-act="fbdel" data-v="'+x.id+'" aria-label="احذف الملاحظة">✕</button></div>'}).join(''):'<p class="sub">لا ملاحظات بعد.</p>')+'</details>':'')+'</section>'}
 /* وليّ الأمر دخل من جهاز التلميذ وهو مقفل: زر يفتحه له */
 function vLockNote(){if(!(TM&&TM.k&&TM.k!==me&&isKid(TM.k)&&/[bfx]/.test(TM.ph||'')))return '';
