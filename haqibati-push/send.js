@@ -254,6 +254,7 @@ async function main() {
       } catch (e) { console.log('read failed for one family:', e.message); }
     }
   }
+  if (process.env.DBG && SECRET) { try { const rr = await fetch(DB + '/.settings/rules.json?auth=' + encodeURIComponent(SECRET)); const txt = await rr.text(); const clean = txt.replace(/\/\/[^\n]*/g, ''); let j; try { j = JSON.parse(clean); } catch (e) { console.log('DBG rules parse fail', rr.status, txt.length); } if (j) { const R = j.rules || {}; for (const k of ['t', 'tidx', 'c', 'sch', 'sd', 'sidx']) console.log('DBG rule ' + k + ' = ' + JSON.stringify(R[k])); } } catch (e) { console.log('DBG rules err', e.message); } }
   const classes = {}, annBy = {};
   if (!process.env.DATA_FILE && DB && SECRET) {
     const qs = '?auth=' + encodeURIComponent(SECRET);
