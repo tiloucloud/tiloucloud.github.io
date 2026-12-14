@@ -255,6 +255,18 @@ async function main() {
     }
   }
   if (process.env.DBG && SECRET) { try { const rr = await fetch(DB + '/.settings/rules.json?auth=' + encodeURIComponent(SECRET)); const txt = await rr.text(); const clean = txt.replace(/\/\/[^\n]*/g, ''); let j; try { j = JSON.parse(clean); } catch (e) { console.log('DBG rules parse fail', rr.status, txt.length); } if (j) { const R = j.rules || {}; for (const k of ['t', 'tidx', 'c', 'sch', 'sd', 'sidx']) console.log('DBG rule ' + k + ' = ' + JSON.stringify(R[k])); } } catch (e) { console.log('DBG rules err', e.message); } }
+  if (process.env.DBG && SECRET) { try {
+    const sh = async (x) => { const r = await fetch(DB + x + '.json?shallow=true&auth=' + encodeURIComponent(SECRET)); return r.ok ? (await r.json()) || {} : {}; };
+    const T = await sh('/t'), TI = await sh('/tidx');
+    console.log('DBG drawers total=' + Object.keys(T).length + ' tidx=' + Object.keys(TI).length);
+    for (const sec of Object.keys(T)) {
+      const kids = Object.keys(await sh('/t/' + sec));
+      const m = await getJson('/t/' + sec + '/meta').catch(() => null);
+      const it = await getJson('/t/' + sec + '/items').catch(() => null);
+      const hq = Object.keys(await sh('/t/' + sec + '/hqf'));
+      console.log('DBG drawer#' + sha(sec).slice(0, 6) + ' len=' + sec.length + ' inTidx=' + !!TI[sec] + ' children=' + kids.join(',') + ' cc=' + ((m && m.cc) || '') + ' metaKeys=' + Object.keys(m || {}).join(',') + ' items=' + JSON.stringify(Object.entries(it || {}).map(([k, v]) => new Date((v && v.c) || 0).toISOString() + '[' + Object.keys(v || {}).join(',') + ']')) + ' hqf=' + hq.length);
+    }
+  } catch (e) { console.log('DBG drawers err', e.message); } }
   const classes = {}, annBy = {};
   if (!process.env.DATA_FILE && DB && SECRET) {
     const qs = '?auth=' + encodeURIComponent(SECRET);
