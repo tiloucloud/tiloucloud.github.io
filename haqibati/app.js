@@ -398,6 +398,7 @@ function vSet(){var m=mem(me),kid=isKid(me);
       (m?'<button class="btn ghost" data-act="me" data-v="">👤 لستُ '+esc(m.name)+'؟ بدّل الاسم</button>':'')+
       (m&&(me===home||unlocked===me||mine.indexOf(me)>=0)?'<button class="btn ghost" data-act="pinchg">🔑 '+(m.k?'تغيير رمزي السري':'اختر رمزي السري')+'</button>':'')+
       (kidDevice()&&me!==home?'<button class="btn ghost" data-act="me" data-v="'+esc(home)+'">↩ رجوع إلى حساب '+esc(nm(home))+'</button>'+(TM?'<button class="btn ghost" data-act="tclear">⏹ أوقف حصة '+esc(nm(home))+' أو استراحته</button>':''):''))+
+    (kid?'':'<a class="btn ghost" href="teacher.html">🎓 صفحة الأستاذ: أنشئ قسماً وأرسل الدروس</a>')+
     '<h3 class="ctitle sm">🎨 الخلفية</h3>'+vThemes()+(pushOK()&&!nOn?'<button class="btn ghost" data-act="notif">🔔 فعّل الإشعارات</button>':'')+
     '<p class="sub">تُحذف الدروس تلقائياً بعد 40 يوماً لتوفير المساحة.</p><p class="sub">مجاني، بلا إعلانات وبلا غرباء. <a href="privacy.html">الخصوصية</a> · الإصدار '+ver()+'</p></div></div>'}
 function vAdm(){return '<div class="ov" data-act="ovx"><div class="sht stack" role="dialog" aria-label="دخول وليّ الأمر"><div class="sh2"><h2 class="ctitle">دخول وليّ الأمر</h2><button class="ib" data-act="close" aria-label="إغلاق">✕</button></div><p class="sub">اختر اسمك، ثم اكتب رمزك السري.</p><div class="chips">'+

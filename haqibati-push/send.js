@@ -108,7 +108,7 @@ const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = canon(v[k]); return o; }, {}) : v);
 const jsonEq = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 const cut = (v, n) => String(v == null ? '' : v).slice(0, n);
-// d: {meta, items}  c: {own, inv (سرّي يعرفه الخادم فقط، من درج صاحب القسم), co, meta, items, files:Set}  schools: {رمز: {rm:{cc:true}}} للمدارس الموثّقة
+// d: {meta, items}  c: {own, inv (سرّي يعرفه الخادم فقط، من درج صاحب القسم), co, meta, items, files:Set}  schools: {رمز: {rm:{cc:true}, cls}} للمدارس الموثّقة
 // الأستاذ صاحب القسم: meta بلا co. الأستاذ الزميل: meta.co=1 ويقدّم رمز الدعوة.
 function relayPlan(secret, d, c, now, schools) {
   const r = { puts: [], dels: [], copies: [], skip: '' };
@@ -124,7 +124,7 @@ function relayPlan(secret, d, c, now, schools) {
     const okSc = CC_RE.test(sc) && sch && !(sch.rm && sch.rm[cc]) ? sc : null;
     const m2 = { cn: cut(meta.cn, 40), tn }; if (okSc) m2.sc = okSc;
     if (!jsonEq(c.meta || null, m2)) r.puts.push([P + '/meta', m2]);
-    if (okSc) r.puts.push(['/sch/' + okSc + '/cls/' + cc, { cn: m2.cn, tn }]);
+    if (okSc && !jsonEq((sch.cls && sch.cls[cc]) || null, { cn: m2.cn, tn })) r.puts.push(['/sch/' + okSc + '/cls/' + cc, { cn: m2.cn, tn }]);
     if (CC_RE.test(sc) && !okSc && schools && schools[sc] !== undefined) r.dels.push('/sch/' + sc + '/cls/' + cc);
   } else {
     if (!c.own) { r.skip = 'class not created yet'; return r; }
@@ -277,7 +277,7 @@ async function main() {
           const s0 = { own: await getJson('/sch/' + sc + '/own'), meta: await getJson('/sch/' + sc + '/meta'), ann: (await getJson('/sch/' + sc + '/ann')) || {} };
           const p = schoolPlan(sec, d, s0, now);
           if (p.skip) { console.log('school drawer skipped:', p.skip); continue; }
-          schools[sc] = { rm: p.rm };
+          schools[sc] = { rm: p.rm, cls: (await getJson('/sch/' + sc + '/cls').catch(() => null)) || {} };
           console.log(`school ${sc}: puts=${p.puts.length} dels=${p.dels.length}`);
           await apply(p);
         } catch (e) { console.log('school drawer failed:', e.message); }

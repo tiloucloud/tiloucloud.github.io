@@ -6,9 +6,21 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 function rnd(n,a){var b=new Uint8Array(n),s='';crypto.getRandomValues(b);for(var i=0;i<n;i++)s+=a[b[i]%a.length];return s}
 var A62='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',A32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function J(p,m,b){return fetch(DB+p+'.json',{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b),cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return m&&m!=='GET'?null:r.json()})}
+// كل طلب له مهلة، فلا تبقى الصفحة على «جارٍ الإرسال…» إلى الأبد إن انقطع الاتصال
+function J(p,m,b,tmo,q){var ctl=window.AbortController?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort()},tmo||20000):0;
+  return fetch(DB+p+'.json'+(q||''),{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b),cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http '+r.status);return m&&m!=='GET'?null:r.json()},function(e){clearTimeout(tm);throw new Error(e&&e.name==='AbortError'?'timeout':'net')})}
+// الكتابة (PUT) آمنة التكرار، فنعيدها مرتين قبل أن نستسلم
+function JR(p,m,b,tmo,n){n=n||0;return J(p,m,b,tmo).catch(function(e){if(n>=2||/^http 4/.test(e.message))throw e;return new Promise(function(ok){setTimeout(ok,2000*(n+1))}).then(function(){return JR(p,m,b,tmo,n+1)})})}
+function errTxt(e){var m=e&&e.message||'';return m==='timeout'?'الاتصال بطيء جداً':m==='net'?'لا يوجد اتصال بالإنترنت':/^http 413/.test(m)?'الملف كبير جداً':/^http 4/.test(m)?'رفض الخادم الطلب ('+m.slice(5)+')':/^http 5/.test(m)?'الخادم مشغول ('+m.slice(5)+')':'خطأ غير متوقع'}
+// صندوق الصادر: درس رُفعت ملفاته ولم يُحفظ نصه بعد، يُعاد إرساله تلقائياً
+var OUT={};try{OUT=JSON.parse(ls('hqt_out'))||{}}catch(e){}
+function saveOut(){ls('hqt_out',Object.keys(OUT).length?JSON.stringify(OUT):null)}
+var flushing=false;
+function flushOut(){if(!T||flushing)return Promise.resolve();var ids=Object.keys(OUT).filter(function(id){return OUT[id].s===T.s});if(!ids.length)return Promise.resolve();flushing=true;
+  return ids.reduce(function(p,id){return p.then(function(){return JR('/t/'+T.s+'/items/'+id,'PUT',OUT[id].o).then(function(){STAT.items[id]=OUT[id].o;delete OUT[id];saveOut()})})},Promise.resolve())
+  .then(function(){flushing=false;flash('✅ أُرسل الدرس الذي كان ينتظر');load()},function(){flushing=false;redraw()})}
 function pad(n){return(n<10?'0':'')+n}
-var T=null,toast='',busy=false,STAT={mem:{},items:{},done:{},seen:{}},files=[],SUBS=['العربية','الفرنسية','الرياضيات','أخرى'];
+var T=null,toast='',busy=false,STAT={mem:{},items:{},done:{},seen:{},cls:null},files=[],SUBS=['العربية','الفرنسية','الرياضيات','أخرى'];
 try{T=JSON.parse(ls('hqt'))}catch(e){}
 var hs=(location.hash.match(/[#&]s=([A-Za-z0-9_-]{20,64})/)||[])[1];
 if(location.hash)history.replaceState(null,'',location.pathname);
@@ -24,7 +36,7 @@ function vSetup(){return '<div class="wrap">'+hd('صفحة الأستاذ')+
   '<section class="card stack"><h2 class="ctitle sm">أنا زميل في قسم قائم</h2><p class="sub">اطلب من صاحب القسم رمز القسم ورمز دعوة الزملاء. تُرسل دروس مادتك إلى القسم نفسه، ويظهر اسمك عليها.</p><form class="stack" id="fCo"><input id="coC" maxlength="6" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="رمز القسم"><input id="coI" maxlength="6" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="رمز دعوة الزملاء"><input id="coN" maxlength="30" placeholder="اسمك كما يظهر، مثلاً: الأستاذة فاطمة"><button class="btn ghost" type="submit">انضم إلى القسم</button></form></section>'+
   '<section class="card stack"><h2 class="ctitle sm">عندي قسم من قبل</h2><form class="form" id="fRec"><input id="sRec" dir="ltr" autocomplete="off" placeholder="الصق رابط الاسترجاع"><button class="btn ghost" type="submit">استرجع</button></form></section></div>'}
 
-function stat(){var its=STAT.items||{},ids=Object.keys(its).sort(function(a,b){return its[b].c-its[a].c}),kids=Object.keys(STAT.mem||{});
+function stat(){var its=Object.assign({},STAT.items||{});Object.keys(OUT).forEach(function(id){if(T&&OUT[id].s===T.s&&!its[id])its[id]=OUT[id].o});STAT.all=its;var ids=Object.keys(its).sort(function(a,b){return its[b].c-its[a].c}),kids=Object.keys(STAT.mem||{});
   return {ids:ids,kids:kids}}
 function vMain(){var st=stat(),M=STAT.mem||{},link=SITE+'#cls='+T.cc;
   var h='<div class="wrap">'+hd(T.tn+' · '+(T.cn||'')+(T.co?' (زميل)':''));
@@ -44,17 +56,20 @@ function vForm(){return '<form class="stack" id="fLs"><div class="two"><select i
   '<div class="two"><label class="btn ghost fileb">📎 ملف أو صورة<input type="file" id="lF" multiple accept="image/*,application/pdf,audio/*"></label><label class="btn ghost fileb">📷 صوّر الصفحة<input type="file" id="lC" accept="image/*" capture="environment"></label></div>'+
   '<div id="lFl">'+files.map(function(f,i){return '<p class="sub">📎 '+esc(f.name)+' <button type="button" class="lnk" data-a="rmf" data-v="'+i+'">✕</button></p>'}).join('')+'</div>'+
   '<button class="btn big" type="submit"'+(busy?' disabled':'')+'>'+(busy?'جارٍ الإرسال…':'أرسل إلى القسم')+'</button><p class="sub">يصل إلى التلاميذ خلال 5 دقائق تقريباً.</p></form>'}
-function vItem(id,st){var x=STAT.items[id],kids=st.kids,dn=STAT.done[id]||{},sn=STAT.seen[id]||{};
+function vState(id,x){if(OUT[id])return '<p style="color:var(--dang,#b3261e)">⚠️ لم يُحفظ بعد بسبب الاتصال. سأعيد المحاولة تلقائياً، فلا تغلق الصفحة. <button class="lnk" data-a="retry">أعد الآن</button></p>';
+  if(!STAT.cls)return '';if(STAT.cls[id])return '<p class="sub">✓ وصل إلى القسم</p>';
+  return Date.now()-x.c>20*60000?'<p style="color:var(--dang,#b3261e)">⚠️ لم يصل إلى القسم بعد. إن بقي هكذا فأخبر صاحب التطبيق.</p>':'<p class="sub">⏳ في الطريق إلى القسم، يصل خلال 5 دقائق تقريباً</p>'}
+function vItem(id,st){var x=STAT.all[id],kids=st.kids,dn=STAT.done[id]||{},sn=STAT.seen[id]||{};
   var nd=kids.filter(function(k){return dn[k]}).length,ns=kids.filter(function(k){return sn[k]||dn[k]}).length,no=kids.filter(function(k){return !sn[k]&&!dn[k]});
   return '<div class="card stack" style="background:var(--bg)"><b>'+(x.ty==='h'?'📝 ':'📚 ')+esc(x.t||x.txt&&String(x.txt).slice(0,50)||(x.ty==='h'?'واجب':'درس'))+'</b><small class="sub">'+esc(x.s||'')+' · '+new Date(x.c).toLocaleDateString('ar-MA')+(x.due?' · الأجل '+esc(x.due):'')+'</small>'+
-    '<p>👁️ فتحه '+ns+' من '+kids.length+' · ✅ أنهاه '+nd+'</p>'+(no.length&&kids.length?'<p class="sub">لم يفتحه: '+no.map(function(k){return esc(STAT.mem[k].n)}).join('، ')+'</p>':'')+
+    vState(id,x)+'<p>👁️ فتحه '+ns+' من '+kids.length+' · ✅ أنهاه '+nd+'</p>'+(no.length&&kids.length?'<p class="sub">لم يفتحه: '+no.map(function(k){return esc(STAT.mem[k].n)}).join('، ')+'</p>':'')+
     '<button class="lnk dang" data-a="del" data-v="'+id+'">حذف</button></div>'}
 function draw(){var f=document.activeElement,keep=f&&f.tagName&&/INPUT|TEXTAREA|SELECT/.test(f.tagName);if(keep&&document.getElementById('app').contains(f)&&!toast&&!busy&&arguments[0]!=='force')return;root.innerHTML=T?vMain():vSetup()}
 function redraw(){var vals={};['lS','lY','lT','lX','lD'].forEach(function(i){var e=document.getElementById(i);if(e)vals[i]=e.value});root.innerHTML=T?vMain():vSetup();Object.keys(vals).forEach(function(i){var e=document.getElementById(i);if(e)e.value=vals[i]})}
 draw=redraw;
 
-function load(){if(!T)return Promise.resolve();return Promise.all([J('/t/'+T.s+'/items').catch(function(){return null}),J('/c/'+T.cc+'/mem').catch(function(){return null}),J('/c/'+T.cc+'/done').catch(function(){return null}),J('/c/'+T.cc+'/seen').catch(function(){return null})]).then(function(r){
-  STAT={items:r[0]||{},mem:r[1]||{},done:r[2]||{},seen:r[3]||{}};if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))redraw()})}
+function load(){if(!T)return Promise.resolve();return Promise.all([J('/t/'+T.s+'/items').catch(function(){return undefined}),J('/c/'+T.cc+'/mem').catch(function(){return null}),J('/c/'+T.cc+'/done').catch(function(){return null}),J('/c/'+T.cc+'/seen').catch(function(){return null}),J('/c/'+T.cc+'/items','GET',undefined,20000,'?shallow=true').catch(function(){return undefined})]).then(function(r){
+  STAT={items:r[0]===undefined?STAT.items:(r[0]||{}),mem:r[1]||{},done:r[2]||{},seen:r[3]||{},cls:r[4]===undefined?STAT.cls:(r[4]||{})};if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))redraw()})}
 function create(tn,cn,sc){var s=rnd(32,A62);function pick(n){var cc=rnd(6,A32);return J('/c/'+cc+'/meta').then(function(m){return m?(n>8?Promise.reject(new Error('x')):pick(n+1)):cc})}
   return pick(0).then(function(cc){var meta={cc:cc,cn:cn,tn:tn,inv:rnd(6,A32)};if(/^[A-Z0-9]{6}$/.test(sc||''))meta.sc=sc;return J('/t/'+s+'/meta','PUT',meta).then(function(){return J('/tidx/'+s,'PUT',true)}).then(function(){J('/c/'+cc+'/meta','PUT',{cn:cn,tn:tn}).catch(function(){});T=Object.assign({s:s},meta);ls('hqt',JSON.stringify(T))})})}
 function joinCo(cc,inv,tn){return J('/c/'+cc+'/meta').then(function(m){if(!m)throw new Error('nocls');var s=rnd(32,A62),meta={cc:cc,tn:tn,co:1,inv:inv};
@@ -75,11 +90,19 @@ function addFiles(list){Array.prototype.forEach.call(list,function(f){if(f.size>
 function send(){if(busy)return;var g=function(i){var e=document.getElementById(i);return (e&&e.value||'').trim()},
   o={s:g('lS'),ty:g('lY')==='h'?'h':'l',t:g('lT').slice(0,80),txt:g('lX').slice(0,2000),c:Date.now()};if(g('lD'))o.due=g('lD');
   if(!o.t&&!o.txt&&!files.length){flash('اكتب نصاً أو أرفق ملفاً');return}
-  busy=true;redraw();var metas=[],id='i'+Date.now().toString(36)+rnd(4,A62).toLowerCase();
+  busy=true;redraw();var metas=[],id='i'+Date.now().toString(36)+rnd(4,A62).toLowerCase(),stage='f';
   files.reduce(function(p,f){return p.then(function(){return shrink(f)}).then(function(b){return readURL(b).then(function(du){var fid='f'+Date.now().toString(36)+rnd(5,A62).toLowerCase();
-    return J('/t/'+T.s+'/hqf/'+fid,'PUT',du).then(function(){metas.push({id:fid,nm:(b.name||'ملف').slice(0,80),mt:b.type||'application/octet-stream',sz:b.size})})})})},Promise.resolve())
-  .then(function(){if(metas.length)o.f=metas;return J('/t/'+T.s+'/items/'+id,'PUT',o)}).then(function(){files=[];busy=false;['lT','lX','lD'].forEach(function(i){var e=document.getElementById(i);if(e)e.value=''});STAT.items[id]=o;flash('✅ أُرسل. سيصل إلى التلاميذ خلال دقائق');load()})
-  .catch(function(){busy=false;flash('تعذّر الإرسال، تحقّق من الاتصال وأعد المحاولة')})}
+    return JR('/t/'+T.s+'/hqf/'+fid,'PUT',du,Math.min(240000,30000+du.length/15)).then(function(){metas.push({id:fid,nm:(b.name||'ملف').slice(0,80),mt:b.type||'application/octet-stream',sz:b.size})})})})},Promise.resolve())
+  .then(function(){if(metas.length)o.f=metas;stage='i';OUT[id]={s:T.s,o:o};saveOut();
+    files=[];['lT','lX','lD'].forEach(function(i){var e=document.getElementById(i);if(e)e.value=''});
+    return JR('/t/'+T.s+'/items/'+id,'PUT',o)})
+  .then(function(){delete OUT[id];saveOut();busy=false;STAT.items[id]=o;flash('✅ حُفظ الدرس. ينقله الخادم إلى التلاميذ خلال 5 دقائق');load()})
+  .catch(function(e){busy=false;
+    if(stage==='i')flash('⚠️ لم يكتمل الإرسال ('+errTxt(e)+'). الدرس محفوظ في هاتفك وسأعيد إرساله تلقائياً');
+    else flash('تعذّر رفع الملف: '+errTxt(e)+'. لم يُرسل شيء، أعد المحاولة');
+    redraw()})}
+window.addEventListener('beforeunload',function(e){if(busy){e.preventDefault();e.returnValue=''}});
+window.addEventListener('online',function(){flushOut()});
 
 document.addEventListener('submit',function(e){e.preventDefault();var id=e.target.id;
   if(id==='fCo'){var cC=document.getElementById('coC').value.trim().toUpperCase(),cI=document.getElementById('coI').value.trim().toUpperCase(),cN=document.getElementById('coN').value.trim();if(!/^[A-Z0-9]{6}$/.test(cC)||!/^[A-Z0-9]{6}$/.test(cI)||!cN){flash('أكمل الخانات الثلاث');return}
@@ -96,7 +119,8 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   if(a==='cpy'){try{navigator.clipboard.writeText(shareText());flash('نُسخ النص، الصقه حيث تشاء')}catch(z){flash('تعذّر النسخ')}}
   if(a==='rec'){var u=location.origin+location.pathname+'#s='+T.s;try{navigator.clipboard.writeText(u);flash('نُسخ الرابط. احفظه في مكان آمن')}catch(z){flash('تعذّر النسخ')}}
   if(a==='rmf'){files.splice(+v,1);redraw()}
-  if(a==='del'){if(!confirm('حذف هذا الدرس من القسم؟'))return;var x=STAT.items[v];var fl=(x&&x.f)||[];delete STAT.items[v];
+  if(a==='retry')flushOut();
+  if(a==='del'){if(!confirm('حذف هذا الدرس من القسم؟'))return;var x=STAT.all&&STAT.all[v]||STAT.items[v];var fl=(x&&x.f)||[];delete STAT.items[v];if(OUT[v]){delete OUT[v];saveOut()}
     Promise.all([J('/t/'+T.s+'/items/'+v,'DELETE')].concat(fl.map(function(f){return J('/t/'+T.s+'/hqf/'+f.id,'DELETE')}))).then(function(){flash('حُذف. يختفي عند التلاميذ خلال دقائق');load()}).catch(function(){flash('تعذّر الحذف')})}});
-setInterval(function(){if(T&&!busy)load()},60000);
-if(hs&&!T)recover(hs).then(function(){redraw();load()}).catch(function(){redraw()});else{redraw();load()}
+setInterval(function(){if(T&&!busy){flushOut();load()}},60000);
+if(hs&&!T)recover(hs).then(function(){redraw();load()}).catch(function(){redraw()});else{redraw();load();flushOut()}
