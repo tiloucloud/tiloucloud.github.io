@@ -35,7 +35,7 @@ function vStats(){if(!ST)return '<section class="card stack"><h2 class="ctitle s
   var f=ST.fam||{},c=ST.cls||{},s=ST.sch||{},w=ST.w||{},h='';
   h+='<section class="card stack"><h2 class="ctitle sm">👀 من استعمل التطبيق</h2><div class="tiles">'+
     tile(f.kidsAct1,'تلميذ نشِط اليوم')+tile(f.kidsAct7,'تلميذ نشِط هذا الأسبوع')+tile(f.adAct7,'وليّ أمر نشِط هذا الأسبوع')+tile(c.a7,'قسم أرسل أو فُتحت دروسه هذا الأسبوع')+'</div>'+
-    '<p class="sub">«نشِط» يعني أنه أرسل أو فتح أو أنهى درساً أو سأل أو كتب رسالة.</p></section>';
+    '<p class="sub">«نشِط» يعني أنه فتح التطبيق، أو أرسل أو فتح أو أنهى درساً، أو سأل، أو كتب رسالة. فتح التطبيق يُحسب منذ الإصدار 19.</p></section>';
   h+='<section class="card stack"><h2 class="ctitle sm">📅 هذا الأسبوع</h2>'+
     kv('دروس وواجبات أرسلها الأساتذة',n(w.clsL))+kv('دروس وواجبات أرسلتها العائلات',n(w.famL))+kv('مرات فتح التلاميذ لدروس الأساتذة',n(w.seen))+
     kv('دروس أنهاها التلاميذ',n(w.done))+kv('أسئلة التلاميذ',n(w.q))+kv('رسائل العائلات',n(w.msg))+kv('إعلانات المديرين',n(w.ann))+'</section>';
@@ -43,13 +43,13 @@ function vStats(){if(!ST)return '<section class="card stack"><h2 class="ctitle s
   h+=bars('🧒 ما فتحه التلاميذ أو أنهَوه',[2,3],'مرة');
   h+='<section class="card stack"><h2 class="ctitle sm">👨‍👩‍👧 العائلات</h2>'+kv('عائلات تستعمل حقيبتي',n(f.n))+kv('نشِطة اليوم',n(f.a1))+kv('نشِطة هذا الأسبوع',n(f.a7))+kv('نشِطة هذا الشهر',n(f.a30))+
     kv('تلاميذ مسجّلون في العائلات',n(f.kids))+kv('عائلات مرتبطة بقسم أستاذ',n(f.wcls))+kv('أجهزة مفعَّل فيها الإشعار',n(f.devs))+kv('أساتذة داخل العائلات',n(f.ftch))+'</section>';
-  h+='<section class="card stack"><h2 class="ctitle sm">👩‍🏫 الأساتذة والأقسام</h2>'+kv('أقسام منشأة',n(c.n))+kv('أقسام نشِطة هذا الأسبوع',n(c.a7))+kv('أقسام نشِطة هذا الشهر',n(c.a30))+
+  h+='<section class="card stack"><h2 class="ctitle sm">👩‍🏫 الأساتذة والأقسام</h2>'+kv('أقسام منشأة',n(c.n))+kv('أساتذة فتحوا صفحتهم هذا الأسبوع',n(c.t7))+kv('أقسام نشِطة هذا الأسبوع',n(c.a7))+kv('أقسام نشِطة هذا الشهر',n(c.a30))+
     kv('تلاميذ مرتبطون بالأقسام',n(c.pupils))+kv('زملاء يرسلون في أقسام غيرهم',n(c.co))+kv('أقسام تابعة لمدرسة',n(c.insch))+'</section>';
   var rc=ST.rc||[];
   h+='<section class="card stack"><h2 class="ctitle sm">الأقسام ('+n(rc.length)+')</h2>'+(rc.length?'<div class="scroll"><table class="tbl"><tr><th>القسم</th><th>التلاميذ</th><th>دروس 30 يوماً</th><th>فُتحت</th><th>أُنهيت</th><th>آخر نشاط</th></tr>'+
     rc.map(function(r){var all=r[4]*r[3];return '<tr><td><b>'+esc(r[0])+'</b><br><small class="sub">'+esc(r[1])+(r[2]?' · '+esc(r[2]):'')+'</small></td><td class="n">'+n(r[3])+'</td><td class="n">'+n(r[4])+'</td><td class="n">'+pct(r[5],all)+'</td><td class="n">'+pct(r[6],all)+'</td><td class="n">'+ago(r[7])+'</td></tr>'}).join('')+'</table></div>':'<p class="sub">لا أقسام بعد.</p>')+'</section>';
   var rs=ST.rs||[];
-  h+='<section class="card stack"><h2 class="ctitle sm">🏫 المدارس ('+n(s.n)+')</h2>'+kv('مدارس نشرت إعلاناً هذا الشهر',n(s.a30))+kv('أقسام مرتبطة بالمدارس',n(s.cls))+
+  h+='<section class="card stack"><h2 class="ctitle sm">🏫 المدارس ('+n(s.n)+')</h2>'+kv('مديرون فتحوا صفحتهم هذا الأسبوع',n(s.p7))+kv('مدارس نشرت إعلاناً هذا الشهر',n(s.a30))+kv('أقسام مرتبطة بالمدارس',n(s.cls))+
     (rs.length?'<div class="scroll"><table class="tbl"><tr><th>المدرسة</th><th>الأقسام</th><th>إعلانات 30 يوماً</th><th>آخر إعلان</th></tr>'+
     rs.map(function(r){return '<tr><td><b>'+esc(r[0])+'</b><br><small class="sub">'+esc(r[1])+'</small></td><td class="n">'+n(r[3])+'</td><td class="n">'+n(r[4])+'</td><td class="n">'+ago(r[5])+'</td></tr>'}).join('')+'</table></div>':'')+'</section>';
   return h}
