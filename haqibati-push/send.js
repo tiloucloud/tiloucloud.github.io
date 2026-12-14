@@ -104,7 +104,9 @@ function plan(hq, members, now) {
 // الأستاذ (والمدير) يكتبان في «درج» سرّي، والخادم ينقل ما فيه إلى مساحة عامة تقرؤها العائلات بالرمز.
 const CC_RE = /^[A-Z0-9]{6}$/;
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
-const jsonEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// Firebase يعيد المفاتيح مرتّبة، فنقارن بعد ترتيبها حتى لا يُعاد كتابة كل شيء في كل دورة
+const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = canon(v[k]); return o; }, {}) : v);
+const jsonEq = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 const cut = (v, n) => String(v == null ? '' : v).slice(0, n);
 // d: {meta, items}  c: {own, inv (سرّي يعرفه الخادم فقط، من درج صاحب القسم), co, meta, items, files:Set}  schools: {رمز: {rm:{cc:true}}} للمدارس الموثّقة
 // الأستاذ صاحب القسم: meta بلا co. الأستاذ الزميل: meta.co=1 ويقدّم رمز الدعوة.
