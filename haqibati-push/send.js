@@ -286,6 +286,7 @@ async function main() {
         try {
           const d = { meta: await getJson('/t/' + sec + '/meta'), items: await getJson('/t/' + sec + '/items') };
           const cc = String((d.meta && d.meta.cc) || '');
+          if (process.env.DBG) console.log('DBG tidx entry cc='+cc+' metaKeys='+Object.keys(d.meta||{}).join(',')+' items='+Object.keys(d.items||{}).length);
           if (!CC_RE.test(cc)) continue;
           drawers.push({ sec, d, cc });
           const own = await getJson('/c/' + cc + '/own');
@@ -297,6 +298,7 @@ async function main() {
           const fl = await fetch(DB + '/c/' + cc + '/f.json?shallow=true&auth=' + encodeURIComponent(SECRET)).then((x) => x.json()).catch(() => null);
           const c = { own: await getJson('/c/' + cc + '/own'), inv: invMap[cc] || '', co: await getJson('/c/' + cc + '/co'), meta: await getJson('/c/' + cc + '/meta'), items: (await getJson('/c/' + cc + '/items')) || {}, files: new Set(Object.keys(fl || {})) };
           const p = relayPlan(sec, d, c, now, schools);
+          if (process.env.DBG) { const ks=(o)=>Object.entries(o||{}).map(([k,v])=>k+'@'+new Date((v&&v.c)||0).toISOString()+'['+Object.keys(v||{}).join(',')+']'+(v&&v.o?'o':'')); console.log('DBG drawer cc='+cc+' co='+(!!d.meta.co)+' sc='+(d.meta.sc||'')+' hasInv='+!!d.meta.inv+' drawerItems='+JSON.stringify(ks(d.items))+' classItems='+JSON.stringify(ks(c.items))+' own='+!!c.own+' skip='+p.skip+' puts='+JSON.stringify(p.puts.map(x=>x[0]))+' dels='+p.dels.filter(x=>!x.startsWith('/t/')).length); }
           if (p.skip) { console.log('teacher drawer skipped:', p.skip); continue; }
           console.log(`class ${cc}: puts=${p.puts.length} copies=${p.copies.length} dels=${p.dels.length}`);
           await apply(p);
@@ -314,6 +316,7 @@ async function main() {
   if (!DRY) { if (!PRIV || !PUB) throw new Error('VAPID keys are required'); webpush.setVapidDetails(SITE, PUB, PRIV); }
   let sent = 0, gone = 0, failed = 0, deleted = 0;
   for (const { code, hq, members } of jobs) {
+    if (process.env.DBG) console.log('DBG family cls='+JSON.stringify(Object.fromEntries(Object.entries(hq.cls||{}).map(([cc,l])=>[cc,{kid:!!(l&&l.kid),kidIsKid:!!(l&&l.kid&&hq.kids&&hq.kids[l.kid]),subsForKid:Object.values(hq.subs||{}).filter(s=>s&&l&&s.m===l.kid).length,cnt:Object.keys((hq.cnt||{})[cc]||{}),clsItems:classes[cc]?Object.keys(classes[cc].items||{}):null,sc:classes[cc]&&classes[cc].meta&&classes[cc].meta.sc||''}]))));
     const { out, marks, dels } = plan(hq, members, now);
     const cp = clsPlan(hq, members, classes, now);
     out.push(...cp.out); marks.push(...cp.marks);
