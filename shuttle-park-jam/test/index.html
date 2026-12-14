@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuttle Park Jam : tu es testeur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#1e8cf0,#0c3d75);--sun:#ffc928;--red:#e8342c;--bg:light-dark(#fff8e6,#12151c);--card:light-dark(#fff,#1d222c);--ink:light-dark(#1a1d24,#f2f3f5);--mute:light-dark(#555c68,#aab1bd);--line:light-dark(#efe4c8,#2c3240)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+html[dir=rtl] body{font-family:Cairo,system-ui,sans-serif}
+h1,h2,h3{font-family:"Baloo 2",Cairo,system-ui,sans-serif;line-height:1.05;margin:0}
+html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] h3{font-family:Cairo,sans-serif;line-height:1.25}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+a.btn,button.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:16px;border:0;font:800 17px/1.2 inherit;font-family:inherit;text-decoration:none;cursor:pointer;color:#1a1d24;background:var(--sun);box-shadow:0 4px 0 #c99a00}
+a.btn:focus-visible,button.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sky);color:#fff;padding:22px 0 0;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font:800 18px "Baloo 2",Cairo,sans-serif}
+.brand img{width:40px;height:40px;border-radius:11px}
+.lang{background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:12px;min-height:44px;padding:6px 14px;font:700 15px Cairo,Nunito,sans-serif;cursor:pointer}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end;padding-top:26px}
+.hero h1{font-size:clamp(36px,6vw,54px)}
+.hero p.lead{font-size:18px;max-width:30em;margin:14px 0 22px;opacity:.95}
+.pill{display:inline-block;background:var(--sun);color:#1a1d24;font-weight:800;border-radius:99px;padding:4px 14px;margin-bottom:14px;font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0 34px;font-weight:700}
+.facts b{font:800 28px "Baloo 2",sans-serif;display:block;line-height:1}
+.phones{display:flex;gap:14px;justify-content:center;align-items:flex-end}
+.phones img{width:31%;max-width:190px;border-radius:22px 22px 0 0;border:6px solid #0d2c52;border-bottom:0;display:block;background:#0d2c52}
+.phones img:nth-child(2){width:36%;max-width:220px}
+@media(max-width:760px){.hgrid{grid-template-columns:1fr}.phones img:nth-child(3){display:none}.phones img{width:44%}.phones img:nth-child(2){width:50%}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><img src="icon.webp" alt="">Shuttle Park Jam</div>
+      <button class="lang" id="lang" type="button">العربية</button>
+    </div>
+    <div class="hgrid">
+      <div>
+        <span class="pill" data-t="pill">Test privé Google Play</span>
+        <h1 data-t="h1">Tu es sur la liste des testeurs !</h1>
+        <p class="lead" data-t="lead">Shuttle Park Jam est un jeu de réflexion : fais sortir les voitures et les bus du parking embouteillé et emmène chaque passager chez lui. Pour le publier, Google demande 12 testeurs pendant 14 jours. Ton Gmail est déjà ajouté : il ne reste que 3 petites étapes.</p>
+        <a class="btn" href="#steps" data-t="cta">Commencer</a>
+        <div class="facts">
+          <div><b>3</b><span data-t="f1">étapes simples</span></div>
+          <div><b>14</b><span data-t="f2">jours installé</span></div>
+          <div><b>0 €</b><span data-t="f3">gratuit</span></div>
+        </div>
+      </div>
+      <div class="phones">
+        <img src="shot1.webp" alt="Capture du jeu">
+        <img src="shot2.webp" alt="Capture du jeu">
+        <img src="shot3.webp" alt="Capture du jeu">
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.steps{padding:52px 0 26px}
+.steps h2{font-size:clamp(30px,4.5vw,42px);margin-bottom:8px}
+.sub{color:var(--mute);margin:0 0 26px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.step{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.num{width:46px;height:46px;border-radius:14px;background:var(--red);color:#fff;font:800 24px "Baloo 2",sans-serif;display:grid;place-items:center}
+.step h3{font-size:24px}
+.step p{margin:0;color:var(--mute)}
+.mail{font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.note{font-size:14px;color:var(--mute)}
+.step:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:700px){.list{grid-template-columns:1fr}}
+</style>
+<main class="steps wrap" id="steps">
+  <h2 data-t="sh">Comment participer</h2>
+  <p class="sub" data-t="ss">Connecte-toi sur ton téléphone Android avec le Gmail que tu m'as donné.</p>
+  <div class="list">
+    <section class="step">
+      <div class="num">1</div>
+      <h3 data-t="s3">Rejoins le test</h3>
+      <p data-t="s3p">Ouvre ce lien avec ton compte Gmail, puis appuie sur « Devenir testeur ».</p>
+      <div class="row"><a class="btn" href="https://play.google.com/apps/testing/com.tiloucloud.shuttle.park" data-t="s3b">Rejoindre le test</a></div>
+    </section>
+    <section class="step">
+      <div class="num">2</div>
+      <h3 data-t="s4">Installe et garde-le 14 jours</h3>
+      <p data-t="s4p">Télécharge le jeu sur Google Play. Ne le désinstalle pas pendant 14 jours, et joue quelques minutes de temps en temps.</p>
+      <div class="row"><a class="btn" href="https://play.google.com/store/apps/details?id=com.tiloucloud.shuttle.park" data-t="s4b">Ouvrir Google Play</a></div>
+    </section>
+    <section class="step">
+      <div class="num">3</div>
+      <h3 data-t="s5">Joue un peu, c'est tout !</h3>
+      <p data-t="s5p">Ouvre le jeu de temps en temps pendant les 14 jours. Si tu vois un bug ou une idée, écris-moi.</p>
+    </section>
+  </div>
+</main>
+
+<style>
+.faq{padding:30px 0 60px}
+.faq h2{font-size:30px;margin-bottom:14px}
+details{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:4px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center}
+details p{margin:0 0 14px;color:var(--mute)}
+footer{background:var(--sky);color:#fff;padding:26px 0;text-align:center;font-weight:700}
+footer a{color:#fff}
+</style>
+<section class="faq wrap">
+  <h2 data-t="qh">Questions</h2>
+  <details><summary data-t="q1">C'est payant ?</summary><p data-t="a1">Non, le jeu est gratuit. Il contient des publicités.</p></details>
+  <details><summary data-t="q2">Et sur iPhone ?</summary><p data-t="a2">Pas pour l'instant : le test est seulement pour Android.</p></details>
+  <details><summary data-t="q3">J'ai un message d'erreur sur le lien</summary><p data-t="a3">Vérifie que Google Play utilise le Gmail que tu m'as donné (photo de profil en haut à droite). Sinon, écris-moi à galaxystudiosupport@gmail.com.</p></details>
+  <details><summary data-t="q4">Mes données ?</summary><p data-t="a4">Le jeu ne demande aucun compte. Les détails sont dans la politique de confidentialité.</p></details>
+</section>
+<footer>
+  <div class="wrap"><span data-t="ft">Merci pour ton aide !</span> · Galaxy Adventure Studio · <a href="https://tiloucloud.github.io/shuttle-park-jam/privacy.html" data-t="pp">Confidentialité</a></div>
+</footer>
+
+<script>
+{
+  const ar={pill:"اختبار خاص على Google Play",h1:"راك فلائحة المختبرين!",lead:"Shuttle Park Jam لعبة ألغاز: أخرج السيارات والحافلات من الموقف المزدحم وأوصل كل راكب إلى بيته. باش ننشرها، Google كيطلب 12 مختبر لمدة 14 يوم. الـGmail ديالك تزاد: بقاو غير 3 خطوات صغار.",cta:"بدا",f1:"خطوات بسيطة",f2:"يوم مثبّتة",f3:"مجاناً",sh:"كيفاش تشارك",ss:"دخل فتيليفون Android ديالك بالـGmail اللي عطيتيني.",s1:"صيفط لي الـGmail ديالك",s1p:"صيفط عنوان الـGmail ديال تيليفونك إلى:",s1b:"صيفط إيميل",copy:"انسخ العنوان",s2:"تسنّى التأكيد ديالي",s2p:"غادي نزيدك فلائحة المختبرين ونجاوبك. بلا هاد الخطوة، الرابط ديال الخطوة 3 غادي يعطيك خطأ.",s3:"دخل للاختبار",s3p:"حل هاد الرابط بحساب الـGmail ديالك، ومن بعد ورك على «Devenir testeur».",s3b:"دخل للاختبار",s4:"ثبّت اللعبة وخليها 14 يوم",s4p:"نزّل اللعبة من Google Play. ما تمسحهاش لمدة 14 يوم، والعب شوية من وقت لآخر.",s4b:"حل Google Play",qh:"أسئلة",q1:"واش بالفلوس؟",a1:"لا، اللعبة مجانية. فيها إعلانات.",q2:"وفي iPhone؟",a2:"دابا لا: الاختبار غير لـAndroid.",q3:"الرابط كيعطيني خطأ",a3:"تأكد أن Google Play داخل بالـGmail اللي عطيتيني (صورة الحساب الفوق). وإلا كتب لي على galaxystudiosupport@gmail.com.",q4:"والمعطيات ديالي؟",s5:"العب شوية، هادشي كامل!",s5p:"حل اللعبة من وقت لآخر خلال 14 يوم. إلا لقيتي شي مشكل ولا فكرة، كتب لي.",a4:"اللعبة ما كتطلب حتى حساب. التفاصيل في سياسة الخصوصية.",ft:"شكراً على المساعدة!",pp:"الخصوصية"};
+  const els=[...document.querySelectorAll('[data-t]')];
+  const fr=Object.fromEntries(els.map(e=>[e.dataset.t,e.textContent]));
+  const btn=document.getElementById('lang');
+  const set=l=>{
+    const d=l==='ar'?ar:fr;
+    els.forEach(e=>{if(d[e.dataset.t])e.textContent=d[e.dataset.t]});
+    document.documentElement.lang=l; document.documentElement.dir=l==='ar'?'rtl':'ltr';
+    btn.textContent=l==='ar'?'Français':'العربية';
+    try{localStorage.setItem('spj-lang',l)}catch(e){}
+  };
+  let cur='fr'; try{cur=localStorage.getItem('spj-lang')||'fr'}catch(e){}
+  if(cur==='ar')set('ar');
+  btn.addEventListener('click',()=>{cur=cur==='ar'?'fr':'ar';set(cur)});
+  const cp=document.getElementById('copy');if(cp)
+  cp.addEventListener('click',async()=>{
+    const old=cp.textContent;
+    try{await navigator.clipboard.writeText('galaxystudiosupport@gmail.com');cp.textContent='✓'}catch(e){cp.textContent='galaxystudiosupport@gmail.com'}
+    setTimeout(()=>cp.textContent=old,1800);
+  });
+}
+</script>
+</body>
+</html>
