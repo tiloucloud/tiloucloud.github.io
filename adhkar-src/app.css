@@ -312,3 +312,5 @@ textarea{font:inherit;color:inherit;width:100%;padding:12px 14px;border:1px soli
 .fst.open .fhd{display:block}
 .fst .fx{flex:none;background:none;border:0;color:#fff;font-size:15px;padding:2px 4px;cursor:pointer;position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.fst::after,.fst .fmo{animation:none}}
+.offl{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--track);color:var(--muted);font-size:15px;text-align:center}
+.offl[hidden]{display:none}

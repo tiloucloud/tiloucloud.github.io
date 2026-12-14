@@ -29,7 +29,7 @@ if(HCODE&&HCODE!==code){if(SEED||/[#&]l=1/.test(location.hash)){switchCode(HCODE
 function switchCode(c){var o=ls('ad_code');if(o&&o!==c){ls('ad_home',null);ls('ad_mine',null);ls('ad_me',null)}code=c;ls('ad_code',c)}
 if(code&&HU){ls('ad_me',HU);if(HH&&!ls('ad_home')){ls('ad_home',HU);var mm0=jget('ad_mine',[]);if(mm0.indexOf(HU)<0){mm0.push(HU);ls('ad_mine',JSON.stringify(mm0))}}}
 if(location.hash)history.replaceState(null,'',location.pathname);
-var S=jget('ad_S_'+code,null)||{info:{name:'',start:iso(today())},members:[]},DONE=jget('ad_D_'+code,{}),PEND={};
+var S=jget('ad_S_'+code,null)||{info:{name:'',start:iso(today())},members:[]},DONE=jget('ad_D_'+code,{}),OB=jget('ad_ob',{}),obBusy=null;
 var me=ls('ad_me')||null,home=ls('ad_home')||'',linked=false,OWN='',rqMsg='',rqKind='fix',mine=jget('ad_mine',[]),unlocked=null,hidAt=0;
 var editId=null,view='home',sess=null,pIdx=0,pi=0,thOpen=false,TH=ls('ad_th')||'auto',sheet=null,welcome=!!code,celeb=null;
 var pinBuf='',pinFirst='',pinErr='',pinFails=0,pinWait=0,pinChange=false;
@@ -38,11 +38,27 @@ function applyFs(){var z=FSZ[FL];document.documentElement.style.zoom=z===1?'':St
 function mem(id){for(var i=0;i<S.members.length;i++)if(S.members[i].id===id)return S.members[i];return null}
 function cache(){ls('ad_S_'+code,JSON.stringify(S));ls('ad_D_'+code,JSON.stringify(DONE))}
 
+/* ---------- offline outbox ----------
+   every change to the family's data waits here (saved on the phone) until it reaches the server,
+   so ticks made without internet are sent once the connection is back */
+function obSave(){ls('ad_ob',JSON.stringify(OB))}
+function obq(path,method,body,or){if(!DB||!code)return;var k=code+'|'+path;delete OB[k];OB[k]={c:code,p:path,m:method,b:body==null?null:body,o:or?1:0};obSave();flush()}
+function flush(){if(obBusy)return obBusy;if(!DB||navigator.onLine===false)return Promise.resolve();var ks=Object.keys(OB),i=0;if(!ks.length)return Promise.resolve();
+  function next(){if(i>=ks.length)return Promise.resolve();var k=ks[i++],e=OB[k];if(!e)return next();var u=DB+'/k/'+e.c+e.p+'.json';
+    /* a tick adds to what the server already has, so a tick made on another phone meanwhile is kept */
+    var val=e.o?fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(v){return (+v||0)|(+e.b||0)}):Promise.resolve(e.b);
+    return val.then(function(b){return fetch(u,{method:e.m,body:b==null?undefined:JSON.stringify(b)})}).then(function(r){
+      /* drop it once sent, or if the server refuses it for good (4xx), so one bad write never blocks the rest */
+      if(r.ok||(r.status>=400&&r.status<500&&r.status!==408&&r.status!==429)){if(OB[k]===e){delete OB[k];obSave()}}return next()})}
+  obBusy=next().catch(function(){}).then(function(){obBusy=null});return obBusy}
+function netUi(){var off=navigator.onLine===false;document.querySelectorAll('.offl').forEach(function(x){x.hidden=!off})}
+window.addEventListener('online',function(){netUi();pull()});window.addEventListener('offline',netUi);
+
 /* ---------- sync ---------- */
-function api(path,method,body){if(!DB||!code)return Promise.reject();return fetch(DB+'/k/'+code+'/ad'+path+'.json',{method:method||'GET',body:body==null?undefined:JSON.stringify(body),cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
 function famVid(){var h=5381;for(var i=0;i<(code||'').length;i++)h=((h*33)^code.charCodeAt(i))>>>0;return h===1887904206}
 function gj(path){return fetch(DB+'/k/'+code+path+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
-function pull(){if(!code||!DB)return;
+function pull(){if(!code||!DB)return;flush().then(pull0)}
+function pull0(){if(!code||!DB)return;
   Promise.all([gj('/ad'),gj('/members'),gj('/khatma'),gj('/rq')]).then(function(R){
   var r=R[0]||{},km=R[1],kh=R[2]||{},ms=[],m;
   if(km&&typeof km==='object'&&Object.keys(km).length){linked=true;m=km;OWN=kh.own||(famVid()?'mmwf6wd6v':'')}
@@ -58,14 +74,16 @@ function pull(){if(!code||!DB)return;
   S={info:{name:(r.info&&r.info.name)||(linked?'أذكار عائلتنا':''),start:(r.info&&r.info.start)||iso(today()),own:OWN},members:ms};
   RQ=(linked?R[3]:r.rq)||{};
   var d=r.done||{},o={};for(var a in d){o[a]={};for(var b in d[a])o[a][b]=+d[a][b]||0}
-  for(var k in PEND){var q=PEND[k];o[q.m]=o[q.m]||{};o[q.m][q.d]=(o[q.m][q.d]||0)|q.v}
+  for(var k in OB){var e=OB[k],pp=e.p.split('/');if(e.c!==code)continue;
+    if(pp[1]==='ad'&&pp[2]==='done'&&pp.length===5){o[pp[3]]=o[pp[3]]||{};o[pp[3]][pp[4]]=e.o?((o[pp[3]][pp[4]]||0)|e.b):(+e.b||0)}
+    else if(e.m==='DELETE'&&pp[pp.length-2]==='rq')delete RQ[pp[pp.length-1]]}
   DONE=o;tmMerge(r.tm);cache();if(view==='sess'&&me&&!welcome&&code&&gate()==='open')return;render()}).catch(function(){})}
-function pushAll(){if(linked)return;var m={};S.members.forEach(function(x,i){m[x.id]={name:x.name,i:i,k:x.k||'',h:x.h||'',x:x.x||''}});api('','PATCH',{info:{name:S.info.name,start:S.info.start,own:S.info.own||OWN||''},members:m}).catch(function(){})}
-function putMember(x){if(linked){fetch(DB+'/k/'+code+'/members/'+x.id+'.json',{method:'PATCH',body:JSON.stringify({k:x.k||'',h:x.h||''})}).catch(function(){});return}api('/members/'+x.id,'PUT',{name:x.name,i:S.members.indexOf(x),k:x.k||'',h:x.h||'',x:x.x||''}).catch(function(){})}
-function delMember(id){if(linked)return;api('/members/'+id,'DELETE').catch(function(){})}
+function pushAll(){if(linked)return;var m={};S.members.forEach(function(x,i){m[x.id]={name:x.name,i:i,k:x.k||'',h:x.h||'',x:x.x||''}});obq('/ad','PATCH',{info:{name:S.info.name,start:S.info.start,own:S.info.own||OWN||''},members:m})}
+function putMember(x){if(linked){obq('/members/'+x.id,'PATCH',{k:x.k||'',h:x.h||''});return}obq('/ad/members/'+x.id,'PUT',{name:x.name,i:S.members.indexOf(x),k:x.k||'',h:x.h||'',x:x.x||''})}
+function delMember(id){if(linked)return;obq('/ad/members/'+id,'DELETE')}
 function markDone(bit){if(!me)return;var d=dayIso(0),cur=(DONE[me]&&DONE[me][d])||0,v=cur|(1<<bit);if(v===cur)return;
-  (DONE[me]=DONE[me]||{})[d]=v;var key=me+d+bit;PEND[key]={m:me,d:d,v:v};cache();
-  api('/done/'+me+'/'+d,'PUT',v).then(function(){delete PEND[key]}).catch(function(){})}
+  (DONE[me]=DONE[me]||{})[d]=v;cache();
+  obq('/ad/done/'+me+'/'+d,'PUT',v,1)}
 setInterval(function(){if(!document.hidden)pull()},30000);
 
 /* ---------- push reminders ---------- */
@@ -171,6 +189,7 @@ document.addEventListener('visibilitychange',function(){
 /* ---------- views ---------- */
 function hdr(){return '<header class="top"><div class="brand"><img class="appic" src="icon-192.png" alt=""><div><h1>أذكار العائلة</h1><p>'+esc(S.info.name)+'</p></div></div>'+
   '<button class="ib fsb" data-act="big" aria-label="حجم الخط: المستوى '+(FL+1)+' من 4. اضغط للتغيير"><b>أ</b><span class="fsd">'+[0,1,2,3].map(function(i){return '<i'+(i<=FL?' class="on"':'')+'></i>'}).join('')+'</span></button></header>'+
+  '<p class="offl" role="status"'+(navigator.onLine===false?'':' hidden')+'>📴 أنت دون اتصال. الأذكار تعمل كاملة، وسيصل تقدّمك لعائلتك عند عودة الاتصال.</p>'+
   '<p class="tnf"><span class="ab">﴿</span><span class="aw">أَلَا بِذِكْرِ اِ۬للَّهِ تَطْمَئِنُّ اُ۬لْقُلُوبُۖ</span><span class="ab">﴾</span></p>'}
 function doJoin(c,u,hh){JW=null;switchCode(c);if(u){ls('ad_me',u);if(hh&&!ls('ad_home')){ls('ad_home',u);var mm=jget('ad_mine',[]);if(mm.indexOf(u)<0){mm.push(u);ls('ad_mine',JSON.stringify(mm))}}}
   me=ls('ad_me')||null;home=ls('ad_home')||'';mine=jget('ad_mine',[]);unlocked=null;linked=false;OWN='';RQ={};
@@ -350,7 +369,7 @@ function tmMerge(srv){if(!me||!srv||!srv[me])return;var s=srv[me],h=tmHist(),ch=
   for(var d in s){if(!/^\d{4}-\d\d-\d\d$/.test(d)||!s[d])continue;for(var k in s[d]){var v=+s[d][k]||0;if(v>0&&(!h[d]||!h[d][k])){h[d]=h[d]||{};h[d][k]=v;ch=true}}}
   if(ch)ls('ad_tmh_'+me,JSON.stringify(h))}
 function tmHist(){return jget('ad_tmh_'+me,{})}
-function tmSave(ms){if(!me)return;var h=tmHist(),d=dayIso(0),k=sess+(sess==='p'?pIdx:''),sec=Math.round(ms/1000);h[d]=h[d]||{};h[d][k]=sec;api('/tm/'+me+'/'+d+'/'+k,'PUT',sec).catch(function(){});
+function tmSave(ms){if(!me)return;var h=tmHist(),d=dayIso(0),k=sess+(sess==='p'?pIdx:''),sec=Math.round(ms/1000);h[d]=h[d]||{};h[d][k]=sec;obq('/ad/tm/'+me+'/'+d+'/'+k,'PUT',sec);
   var keep={};for(var o=0;o<60;o++){var x=dayIso(o);if(h[x])keep[x]=h[x]}ls('ad_tmh_'+me,JSON.stringify(keep))}
 function progKey(){return 'ad_pg_'+me+'_'+dayIso(0)+'_'+sess+(sess==='p'?pIdx:'')}
 function vSession(){
@@ -436,12 +455,12 @@ document.addEventListener('click',function(e){
   if(a==='mlt'){mlOpen=!mlOpen;sheet='fam';render();return}
   if(a==='fbsend'){if(!fbBusy)sendFb();return}
   if(a==='fbagain'){fbSent=false;fbErr='';sheet='fam';render();return}
-  if(a==='rqdone'){delete RQ[v];fetch(DB+'/k/'+code+'/ad/rq/'+v+'.json',{method:'DELETE'}).catch(function(){});sheet='fam';render();return}
-  if(a==='rqadd'){if(!canManage())return;var rx=RQ[v],nm0=rx&&String(rx.x||'').trim().slice(0,24);if(nm0){var x0={id:rid(),name:nm0,i:S.members.length,k:'',h:''};S.members.push(x0);putMember(x0);cache()}delete RQ[v];fetch(DB+'/k/'+code+'/ad/rq/'+v+'.json',{method:'DELETE'}).catch(function(){});sheet='fam';render();return}
+  if(a==='rqdone'){delete RQ[v];obq('/ad/rq/'+v,'DELETE');sheet='fam';render();return}
+  if(a==='rqadd'){if(!canManage())return;var rx=RQ[v],nm0=rx&&String(rx.x||'').trim().slice(0,24);if(nm0){var x0={id:rid(),name:nm0,i:S.members.length,k:'',h:''};S.members.push(x0);putMember(x0);cache()}delete RQ[v];obq('/ad/rq/'+v,'DELETE');sheet='fam';render();return}
   if(a==='fstx'){ls('ad_fastx',v);render();return}
   if(a==='fsto'){fstOpen=!fstOpen;var fs=document.querySelector('.fst');if(fs)fs.classList.toggle('open',fstOpen);return}
-  if(a==='rqfix'){if(!canManage())return;var fq=RQ[v];if(fq&&fq.m&&mem(fq.m)&&/^\d{4}-\d\d-\d\d$/.test(String(fq.d))){var fd=String(fq.d),fc=(DONE[fq.m]&&DONE[fq.m][fd])||0,fv=fc|((+fq.b||0)&255);(DONE[fq.m]=DONE[fq.m]||{})[fd]=fv;cache();api('/done/'+fq.m+'/'+fd,'PUT',fv).catch(function(){})}
-    delete RQ[v];fetch(DB+'/k/'+code+'/ad/rq/'+v+'.json',{method:'DELETE'}).catch(function(){});sheet='fam';render();return}
+  if(a==='rqfix'){if(!canManage())return;var fq=RQ[v];if(fq&&fq.m&&mem(fq.m)&&/^\d{4}-\d\d-\d\d$/.test(String(fq.d))){var fd=String(fq.d),fc=(DONE[fq.m]&&DONE[fq.m][fd])||0,fv=fc|((+fq.b||0)&255);(DONE[fq.m]=DONE[fq.m]||{})[fd]=fv;cache();obq('/ad/done/'+fq.m+'/'+fd,'PUT',fv,1)}
+    delete RQ[v];obq('/ad/rq/'+v,'DELETE');sheet='fam';render();return}
   if(a==='fxd'){var k2=document.getElementById('rqText'),kv=k2?k2.value:'';fxDay=+v;fxBits=fxBits&~dget(me,fxDay);rqMsg='';sheet='fam';render();var k3=document.getElementById('rqText');if(k3)k3.value=kv;return}
   if(a==='fxb'){var k4=document.getElementById('rqText'),kw=k4?k4.value:'';fxBits^=(1<<+v);rqMsg='';sheet='fam';render();var k5=document.getElementById('rqText');if(k5)k5.value=kw;return}
   if(a==='fixgo'){rqKind='fix';rqMsg='';sheet='fam';render();var fe=document.querySelector('details.fam form[data-form=rq]');if(fe)fe.scrollIntoView({behavior:'smooth',block:'center'});return}
@@ -454,7 +473,7 @@ document.addEventListener('click',function(e){
   if(a==='enter'){welcome=false;render();window.scrollTo(0,0);return}
   if(a==='rhide'){if(!canManage())return;var hm=mem(v);if(hm){hm.x=hm.x?'':'1';putMember(hm);cache();render()}return}
   if(a==='redit'){if(!canManage())return;editId=editId===v?null:v;render();return}
-  if(a==='dtog'){if(!canManage())return;var pp=v.split('|'),eid=pp[0],ed=pp[1],eb=+pp[2],cu=(DONE[eid]&&DONE[eid][ed])||0,nv=cu^(1<<eb);(DONE[eid]=DONE[eid]||{})[ed]=nv;cache();api('/done/'+eid+'/'+ed,'PUT',nv).catch(function(){});render();return}
+  if(a==='dtog'){if(!canManage())return;var pp=v.split('|'),eid=pp[0],ed=pp[1],eb=+pp[2],cu=(DONE[eid]&&DONE[eid][ed])||0,nv=cu^(1<<eb);(DONE[eid]=DONE[eid]||{})[ed]=nv;cache();obq('/ad/done/'+eid+'/'+ed,'PUT',nv);render();return}
   if(a==='rpin'){if(!canManage())return;var pm=mem(v);if(pm&&confirm('تصفير الرمز السري لـ «'+pm.name+'»؟ سيختار رمزه من جديد عند دخوله.')){pm.k='';pm.h='';putMember(pm);cache();render()}return}
   if(a==='claim'){pinChange=true;pinBuf='';pinFirst='';pinErr='';render();window.scrollTo(0,0);return}
   if(a==='pk'){pinKey(v);return}

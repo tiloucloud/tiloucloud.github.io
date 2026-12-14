@@ -2,7 +2,7 @@ import sys, os, shutil, json
 SRC = os.path.dirname(os.path.abspath(__file__))
 DB = sys.argv[1]
 OUT = sys.argv[2] if len(sys.argv) > 2 else '/home/claude/adhkar_site'
-VER = 41
+VER = 42
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT + '/fonts')
 K = '/home/claude/tiloucloud.github.io/khatma'
 for f in os.listdir(K + '/fonts'): shutil.copy(f'{K}/fonts/{f}', f'{OUT}/fonts/{f}')
@@ -30,7 +30,7 @@ open(OUT + '/manifest.webmanifest', 'w').write(json.dumps({
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
               {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
               {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False))
-files = ['./', 'index.html', f'app.css?v={VER}', f'app.js?v={VER}', 'warsh.woff2', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'] + ['fonts/' + f for f in os.listdir(OUT + '/fonts')]
+files = ['./', 'index.html', f'app.css?v={VER}', f'app.js?v={VER}', 'warsh.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon-180.png', 'fav-32.png', 'manifest.webmanifest'] + ['fonts/' + f for f in os.listdir(OUT + '/fonts')]
 open(OUT + '/sw.js', 'w').write('''var C='ad-v%d',F=%s;
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
@@ -40,7 +40,13 @@ self.addEventListener('notificationclick',function(e){e.notification.close();var
 e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){for(var i=0;i<cs.length;i++){if(cs[i].url.indexOf(self.registration.scope)===0&&'focus' in cs[i])return cs[i].focus()}return self.clients.openWindow(u)}))});
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
 var nav=e.request.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('index.html');
-if(nav){e.respondWith(fetch(e.request).catch(function(){return caches.match(e.request,{ignoreSearch:true})}));return}
-e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request)}))});
+if(nav){e.respondWith(page(e,u));return}
+if(/[/]app[/]|[.](mp4|aab|apk)$/.test(u.pathname))return;
+e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request).then(function(res){if(res&&res.ok&&res.type==='basic'){var cp=res.clone();caches.open(C).then(function(c){c.put(e.request,cp)})}return res})}))});
+/* pages: the network gets 4 seconds, then the copy saved on the phone opens, so the app works offline and on a weak signal */
+function page(e,u){var req=e.request,net=fetch(req),cached=caches.match(req,{ignoreSearch:true}).then(function(r){return r||caches.match('./')});
+e.waitUntil(net.then(function(res){if(res&&res.ok&&res.type==='basic'){var cp=res.clone();return caches.open(C).then(function(c){return c.put(u.origin+u.pathname,cp)})}}).catch(function(){}));
+return new Promise(function(ok,no){var done=false,t=setTimeout(function(){cached.then(function(r){if(r&&!done){done=true;ok(r)}})},4000);
+net.then(function(res){clearTimeout(t);if(!done){done=true;ok(res)}},function(){clearTimeout(t);cached.then(function(r){if(done)return;done=true;r?ok(r):no(new Error('offline'))})})})}
 ''' % (VER, json.dumps(files)))
 print('built', OUT, len(js))
