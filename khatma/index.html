@@ -1746,6 +1746,7 @@ function vSheet(){
       h='<h3>سورة '+esc(Q.names[ar[0]-1])+' · الآية '+ar[1]+'</h3><p class="mq">'+esc(ar[2].split(' ').slice(0,4).join(' '))+' …</p>'+
         (focus&&focus.used?'<button class="btn" data-act="fsay" data-v="'+an+':'+ai+'">✍️ أضف هذه الآية إلى فائدتي</button>':'')+
         '<button class="btn" data-act="auay" data-v="'+an+':'+ai+'">🔊 استمع للآية · '+esc(rcCur()[1])+'</button>'+
+        '<button class="btn ghost" data-act="cpay" data-v="'+an+':'+ai+'">📋 انسخ الآية</button>'+
         '<button class="btn ghost'+(focus&&focus.used?' ghost':'')+'" data-act="bmay" data-v="'+an+':'+ai+'">'+I('mark')+(bm&&bm.n===an&&bm.i===ai?'علامتك هنا':'ضع علامتي عند هذه الآية')+'</button>'+
         '';
         (bm&&bm.n===an&&bm.i===ai?'<button class="btn quiet" data-act="bmdel">أزل العلامة</button>':'');
@@ -2165,7 +2166,7 @@ function render0(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+
     (code?vCeleb()+vNet()+vRqNote()+vSolo()+vWird()+vComp()+vFeed()+vRace()+vExtras()+vHonor()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 82</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 83</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});
@@ -2231,6 +2232,7 @@ root.addEventListener('click',function(e){
   if(act==='wmsg'){var e2=document.querySelector('.wel-msg');if(e2){var op=e2.classList.toggle('clamp');e2.setAttribute('aria-expanded',String(!op));e2.querySelector('.wm-more').textContent=op?'اقرأ الرسالة ▾':'إخفاء ▴'}return}
   if(act==='uishow'){uiSet(true);return}
   if(act==='lm'){AU.lm=!AU.lm;if(!AU.lm)auStop();updateBars();if(AU.lm){uiSet(true);showNote(isH()?'المس أي كلمة لتسمع نطقها، أو رقم الآية لتسمعها كاملة':'المس أي آية لتسمعها كاملة')}return}
+  if(act==='cpay'){var q4=v.split(':'),r4=JD[+q4[0]]&&JD[+q4[0]][+q4[1]];if(r4){var t4='﴿'+r4[2].replace(/^[\s۞]+/,'').replace(/[\s۞]*[٠-٩]+\s*$/,'').trim()+'﴾ ['+Q.names[r4[0]-1]+': '+r4[1]+']';var ok4=function(){sheet=null;render();showNote('✓ نُسخت الآية',true)},fb4=function(){var ta=document.createElement('textarea');ta.value=t4;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove();ok4()};try{navigator.clipboard.writeText(t4).then(ok4,fb4)}catch(_){fb4()}}return}
   if(act==='auay'){var q3=v.split(':');sheet=null;render();playAyah(+q3[0],+q3[1]);return}
   if(act==='austop'){auStop();return}
   if(act==='auagain'){if(AU.last){var L3=AU.last;auPlay(L3[0],L3[1],L3[2],L3[3])}return}
