@@ -1,0 +1,27 @@
+name: Pages artifact cleanup
+
+# Each GitHub Pages publish leaves a ~120 MB "github-pages" artifact that
+# counts against the 0.5 GB Actions storage quota. Delete it after deploy.
+
+on:
+  workflow_run:
+    workflows: [pages-build-deployment]
+    types: [completed]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete github-pages artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh api "repos/${{ github.repository }}/actions/artifacts?name=github-pages&per_page=100" --jq '.artifacts[].id'); do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" && echo "deleted $id"
+          done
