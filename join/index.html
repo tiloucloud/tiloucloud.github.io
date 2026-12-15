@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جرّب حقيبتي</title>
+<meta name="claude:search" content="صفحة هبوط عربية لتطبيق حقيبتي للدروس والواجبات، تدعو الأساتذة والمديرين والأولياء إلى تجربة التطبيق على Google Play. يتبع الزائر ثلاث خطوات بأزرار: ينضم إلى مجموعة Google للمختبرين، ثم يقبل التجربة، ثم يثبّت التطبيق. وتعرّف الصفحة بما يفعله الأستاذ والمدير والأولياء في التطبيق. ألوان التطبيق الخضراء مع صور من شاشاته.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marhey:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ec,#0e1f17);--card:light-dark(#ffffff,#163126);--ink:light-dark(#1f2a2e,#eef3ef);--mut:light-dark(#5b6669,#a9bcb2);
+--br:light-dark(#005a2f,#7fd8a6);--deep:#005a2f;--acc:light-dark(#d62a42,#ff6b7f);--gold:#f5a300;--line:light-dark(#e4ded2,#2a4a3b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Marhey,"IBM Plex Sans Arabic",sans-serif;line-height:1.2;margin:0}
+.rb{height:6px;background:linear-gradient(90deg,#e8334a 0 20%,#f5a300 20% 40%,#2bb673 40% 60%,#1e88e5 60% 80%,#8e44ad 80%)}
+.band{padding-block:clamp(28px,5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1120px;margin-inline:auto}
+nav{display:flex;align-items:center;gap:10px;padding:14px max(5vw,16px)}
+nav img{width:44px;height:44px;border-radius:12px}
+nav b{font-family:Marhey,sans-serif;font-size:22px;color:var(--br)}
+nav span{margin-inline-start:auto;font-size:14px;color:var(--mut)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:center}
+.pill{display:inline-block;background:var(--gold);color:#3a2600;font-weight:700;font-size:14px;padding:4px 14px;border-radius:99px;margin-bottom:14px}
+h1{font-size:clamp(34px,6vw,52px);color:var(--br)}
+.lead{font-size:clamp(17px,2.2vw,19px);color:var(--mut);margin:14px 0 22px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,26px);box-shadow:0 14px 40px -24px rgba(0,60,30,.45)}
+.ch{font-size:22px;color:var(--br);margin-bottom:12px}
+.js{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.js li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.js li>b{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#3a2600;display:flex;align-items:center;justify-content:center;font-size:19px}
+.js h3{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:18px;color:var(--ink)}
+.js p{margin:2px 0 10px;font-size:15px;color:var(--mut)}
+.hint{font-size:14px;color:var(--acc);font-weight:600;margin:8px 0 0}.hint:empty{display:none}
+.btn{font:700 17px/1.2 "IBM Plex Sans Arabic",sans-serif;min-height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 16px}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wa{background:var(--br);color:var(--bg)}.wa[aria-disabled=true]{opacity:.55}
+.sec{color:var(--br);border:2px solid var(--line)}.sec:hover{border-color:var(--br)}
+.shot{position:relative;justify-self:center;width:min(100%,330px)}
+.shot img{border-radius:30px;border:8px solid #1f2a2e;box-shadow:0 30px 60px -30px rgba(0,40,20,.6)}
+.shot .tag{position:absolute;bottom:18%;inset-inline-start:-14%;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;font-weight:700;font-size:15px;box-shadow:0 12px 30px -16px rgba(0,0,0,.4);max-width:70%}
+.shot .tag small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.who-q{font-weight:700;font-size:18px;margin:0 0 10px;color:var(--ink)}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.role{font:700 16px/1.25 "IBM Plex Sans Arabic",sans-serif;min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px}
+.role span{font-size:22px;line-height:1}
+.role:hover{border-color:var(--br)}
+.role[aria-pressed=true]{background:var(--br);border-color:var(--br);color:var(--bg)}
+.role:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rp{background:light-dark(#eaf4ee,#10261c);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.rp h3{font-size:19px;color:var(--br);margin-bottom:6px}
+.rp ul{margin:0;padding-inline-start:20px;font-size:15.5px}
+.rp li{margin:2px 0}
+.rp[hidden]{display:none}
+.why{background:var(--deep);color:#fff}
+.why h2{color:#fff;font-size:clamp(26px,4vw,38px)}
+.why p{color:#d5ecdf;max-width:62ch}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px;counter-reset:s}
+.step{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:20px}
+.step b{display:flex;width:42px;height:42px;border-radius:50%;background:var(--gold);color:#3a2600;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.step h3{font-size:20px;color:#fff;margin-bottom:6px}
+.step p{margin:0;font-size:15px}
+.step a{color:#ffd56b;font-weight:700}
+.feat h2{font-size:clamp(26px,4vw,38px);color:var(--br);margin-bottom:24px}
+.fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.f{background:var(--card);border:1.5px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.f .im{background:light-dark(#efe9dc,#10261c);padding:18px 18px 0;height:260px;overflow:hidden}
+.f .im img{border-radius:16px 16px 0 0;margin-inline:auto;box-shadow:0 8px 24px -14px rgba(0,0,0,.5)}
+.f div.t{padding:16px 18px 20px}
+.f h3{font-size:21px;color:var(--br);margin-bottom:4px}
+.f p{margin:0;color:var(--mut);font-size:15.5px}
+.trust{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.trust span{background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;font-weight:600;font-size:15px}
+.end{text-align:center}
+.end h2{font-size:clamp(28px,4.5vw,42px);color:var(--acc)}
+.end p{color:var(--mut);margin:10px auto 22px;max-width:52ch}
+.end a.btn{display:inline-flex;background:var(--br);color:var(--bg)}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:18px 16px 30px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.shot{order:2;width:min(78%,300px)}.steps,.fg{grid-template-columns:minmax(0,1fr)}.f .im{height:220px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="rb"></div>
+<nav><img src="img/icon.jpg" alt="أيقونة حقيبتي"><b>حقيبتي</b><span>دروس وواجبات</span></nav>
+
+<section class="band" style="padding-top:8px">
+ <div class="wrap hero">
+  <div>
+   <span class="pill">مجاني لمدرسة ابن سينا</span>
+   <h1>كن من أوائل من يجرّب حقيبتي</h1>
+   <p class="lead">للأستاذ والمدير والأولياء: دروس القسم وواجباته تصل إلى كل تلميذ، بأمان ودون أرقام هواتف ولا مجموعات. التطبيق في مرحلة التجربة على Google Play، انضم إلى مجموعة المختبرين بضغطة، فتصبح مختبِراً دون انتظار.</p>
+   <div class="card" id="join">
+    <p class="who-q">أنا…</p>
+    <div class="roles" role="group" aria-label="اختر صفتك">
+     <button type="button" class="role" data-r="teacher" aria-pressed="false"><span>👩‍🏫</span>أستاذ</button>
+     <button type="button" class="role" data-r="director" aria-pressed="false"><span>🏫</span>مدير</button>
+     <button type="button" class="role" data-r="parent" aria-pressed="false"><span>👨‍👩‍👧</span>وليّ أمر</button>
+    </div>
+    <div class="rp" id="rp-teacher" hidden><h3>ما ستفعله كأستاذ</h3><ul><li>ترسل الدرس أو الواجب إلى قسمك بخطوة واحدة.</li><li>ترى من فتح الدرس ومن أنهاه.</li><li>رقم هاتفك لا يظهر لأحد، ولا مراسلة مع التلاميذ.</li></ul></div>
+    <div class="rp" id="rp-director" hidden><h3>ما ستفعله كمدير</h3><ul><li>تنشر إعلاناً يصل بإشعار إلى كل الأولياء.</li><li>ترى إحصاءات كل قسم.</li><li>لا ترى أسماء الأسر ولا هواتفها.</li></ul></div>
+    <div class="rp" id="rp-parent" hidden><h3>ما ستفعله كوليّ أمر</h3><ul><li>تربط جهاز ابنك، فلا يدخل غيره.</li><li>يجد ابنك دروسه مرتبة حسب المادة، بلا إعلانات ولا غرباء.</li><li>ترى ما أنهاه وتشجّعه.</li></ul></div>
+    <h2 class="ch" id="ch">ثلاث خطوات من هاتفك</h2>
+    <ol class="js">
+     <li><b>1</b><div><h3>انضم إلى مجموعة المختبرين</h3><p>بحساب Gmail الذي تستعمله في هاتفك. اضغط «الانضمام إلى المجموعة» في الصفحة التي تُفتح.</p><a class="btn wa" id="grp" href="#join">انضم إلى المجموعة</a><p class="hint" id="gh"></p></div></li>
+     <li><b>2</b><div><h3>اقبل التجربة</h3><p>افتح رابط التجربة بالحساب نفسه واضغط «أصبح مختبِراً».</p><a class="btn sec" href="https://play.google.com/apps/testing/com.tiloucloud.haqibati" target="_blank" rel="noopener">افتح رابط التجربة</a></div></li>
+     <li><b>3</b><div><h3>ثبّت التطبيق</h3><p>من Google Play، وأبقِه مثبّتاً 14 يوماً على الأقل.</p><a class="btn sec" href="https://play.google.com/store/apps/details?id=com.tiloucloud.haqibati" target="_blank" rel="noopener">ثبّت حقيبتي</a></div></li>
+    </ol>
+   </div>
+  </div>
+  <div class="shot">
+   <img src="img/student.jpg" alt="شاشة دروس التلميذ في حقيبتي">
+   <div class="tag">عندك واجب واحد<small>يرى التلميذ دروسه فقط</small></div>
+  </div>
+ </div>
+</section>
+
+<section class="band why">
+ <div class="wrap">
+  <h2>لماذا مجموعة المختبرين؟</h2>
+  <p>قبل أن ينشر Google أي تطبيق جديد للجميع، يطلب أن يجرّبه مختبرون حقيقيون مدة 14 يوماً. رابط التجربة لا يفتح إلا لأعضاء مجموعة المختبرين، لذلك تبدأ بالانضمام إليها. لا ننتظر أحداً ليضيفك: الانضمام وحده يكفي.</p>
+  <div class="steps">
+   <div class="step"><b>!</b><h3>الحساب نفسه</h3><p>انضم واقبل التجربة بحساب Gmail المفتوح في Google Play على هاتفك، وإلا لن يظهر لك التطبيق.</p></div>
+   <div class="step"><b>!</b><h3>إن لم يُفتح الرابط</h3><p>انتظر بضع دقائق بعد الانضمام ثم أعد فتح رابط التجربة.</p></div>
+   <div class="step"><b>!</b><h3>14 يوماً</h3><p>أبقِ التطبيق مثبّتاً وافتحه من حين لآخر، فهذا ما يحسبه Google.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band feat">
+ <div class="wrap">
+  <h2>ما الذي ستجرّبه؟</h2>
+  <div class="fg">
+   <div class="f"><div class="im"><img src="img/teacher.jpg" alt="نموذج إرسال درس في صفحة الأستاذ"></div><div class="t"><h3>خطوة واحدة للأستاذ</h3><p>يكتب الدرس أو يصوّر الصفحة، ثم يضغط «أرسل إلى القسم». ورقم هاتفه يبقى خاصاً، فلا يراه أحد ولا مراسلة بينه وبين التلاميذ.</p></div></div>
+   <div class="f"><div class="im"><img src="img/status.jpg" alt="قائمة الدروس مع من فتحها ومن أنهاها"></div><div class="t"><h3>يعرف أن درسه وصل</h3><p>يرى الأستاذ أن الدرس وصل إلى القسم، ومن فتحه ومن أنهاه، دون أن يرسل رسالة واحدة.</p></div></div>
+   <div class="f"><div class="im"><img src="img/student.jpg" alt="شاشة دروس التلميذ مرتبة حسب المادة"></div><div class="t"><h3>تلميذ منظّم</h3><p>دروسه مرتبة حسب المادة، يسأل أسرته بصوته أو بخط يده، ويراجع بمؤقت واستراحة. وأسرته ترى ما أنهاه وتشجّعه.</p></div></div>
+  </div>
+  <div class="trust"><span>بلا إعلانات</span><span>بلا غرباء</span><span>لا نطلب رقم هاتف</span><span>تُمسح الدروس بعد 40 يوماً</span><span>المدير لا يرى أسماء الأسر</span></div>
+ </div>
+</section>
+
+<section class="band end">
+ <div class="wrap">
+  <h2>دروس آمنة، لتلاميذ ناجحين</h2>
+  <p>ملاحظاتك تصلنا مباشرة من زر «ملاحظاتك» داخل التطبيق. شكراً لأنك معنا من البداية.</p>
+  <a class="btn" href="#join">انضم الآن</a>
+ </div>
+</section>
+<div class="rb"></div>
+<footer>حقيبتي · دروس وواجبات</footer>
+
+<script>
+{
+// رابط مجموعة Google للمختبرين، مثل: https://groups.google.com/g/haqibati-testers
+const GROUP_URL = "https://groups.google.com/g/galaxystudio-testers";
+const a = document.getElementById('grp'), h = document.getElementById('gh');
+if (GROUP_URL) { a.href = GROUP_URL; a.target = '_blank'; a.rel = 'noopener'; }
+else { a.setAttribute('aria-disabled', 'true'); a.addEventListener('click', e => { e.preventDefault(); h.textContent = 'رابط المجموعة لم يُضف بعد. أعد فتح هذه الصفحة لاحقاً.'; }); }
+const T = {teacher:'ثلاث خطوات للأستاذ', director:'ثلاث خطوات للمدير', parent:'ثلاث خطوات لوليّ الأمر'};
+const bs = document.querySelectorAll('.role'), ch = document.getElementById('ch');
+function pick(r, scroll) {
+ if (!T[r]) return;
+ bs.forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r ? 'true' : 'false'));
+ document.querySelectorAll('.rp').forEach(p => p.hidden = p.id !== 'rp-' + r);
+ ch.textContent = T[r];
+ if (scroll) document.getElementById('join').scrollIntoView({block:'start'});
+}
+bs.forEach(b => b.addEventListener('click', () => pick(b.dataset.r)));
+pick(location.hash.slice(1), true);
+}
+</script>
+</body>
+</html>
