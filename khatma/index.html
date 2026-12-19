@@ -727,6 +727,7 @@ html.big .rpg{font-size:15px}
 .bdg2{padding:0;overflow:hidden}.bdg2 .famok{margin:12px 14px 0}
 .bg-hero{padding:16px 18px;background:radial-gradient(120% 140% at 0% 0%,#17705c,transparent 60%),linear-gradient(160deg,#0f5a4a,#0a3b31);color:#f3eedd}
 .bg-hero .ctitle{color:#fff8e6;margin:0}.bg-hero p{margin:6px 0 12px;font-size:14px;line-height:1.6;color:#f0dfae}
+.bg-hero p.bg-kh{margin:4px 0 0;font-size:13px;color:#fff8e6;opacity:.92}.bg-kh .kstar{color:#f5c84c;margin-inline-end:4px}
 .bg-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bg-st div{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(232,198,111,.3)}
 .bg-st b{font-size:20px;color:#fff8e6}.bg-st b span{font-size:13px;color:#e8c66f}.bg-st small{font-size:11.5px;color:#e8d9b0}
 .bg-sec{padding:12px 16px 4px}.bg-sec+.bg-sec{border-top:1px solid var(--line)}.bg-sec:last-child{padding-bottom:16px}
@@ -1107,13 +1108,13 @@ function inX(id){id=id||me;var x=id&&X().xp[id],m=mem(id);return !!(x&&!x.f&&m&&
 function XM(id){var m=mem(id),x=X().xp[id];return{id:m.id,name:m.name,p:Math.min(LAST,+x.p||0),x:1,g:m.g,k:m.k,h:m.h}}
 /* عضو «القراءة الحالية»: ختمته الإضافية إن كان فيها، وإلا ختمة العائلة */
 function PM(){var m=mem(me);if(!m)return null;return inX()?XM(me):m}
-function xpPut(){var x=X().xp[me];if(!x)return;x.u=1;extSave();kput('/xp/'+me,{x:x.x,p:x.p,j:x.j,dd:x.dd,n:x.n,f:x.f||0}).then(function(){delete x.u;extSave()}).catch(function(){})}
-function commitP(m){if(m&&m.x){var x=X().xp[me];if(!x)return;x.p=m.p;if(x.p>=LAST&&!x.f){x.f=1;honAdd(me,x.n);try{localStorage.removeItem('kf_xdone_'+me)}catch(e){}xfin=x.n}xpPut();render()}else{histPush(m);save()}}
+function xpPut(){var x=X().xp[me];if(!x)return;x.u=1;extSave();kput('/xp/'+me,{x:x.x,p:x.p,j:x.j,dd:x.dd,n:x.n,f:x.f||0,h:x.h||{}}).then(function(){delete x.u;extSave()}).catch(function(){})}
+function commitP(m){if(m&&m.x){var x=X().xp[me];if(!x)return;x.p=m.p;x.h=x.h||{};var td=iso(today());if(!(+x.h[td]>=x.p))x.h[td]=x.p;if(x.p>=LAST&&!x.f){x.f=1;honAdd(me,x.n);try{localStorage.removeItem('kf_xdone_'+me)}catch(e){}xfin=x.n}xpPut();render()}else{histPush(m);save()}}
 var xfin=0;
 function extMerge(r){var E=X(),before=JSON.stringify(E),lx=me&&E.xp[me];
   E.rf=r.rf||{};E.hon=r.hon||{};E.ex=r.ex&&r.ex.s?r.ex:null;E.xp=r.xp||{};
   if(lx&&lx.u){var rx=E.xp[me];if(!rx||rx.x!==lx.x||(+lx.p||0)>(+rx.p||0)||(lx.f&&!rx.f)){E.xp[me]=lx;xpPut()}}
-  else if(lx&&E.xp[me]&&E.xp[me].x===lx.x&&(+lx.p||0)>(+E.xp[me].p||0)){E.xp[me].p=lx.p;E.xp[me].u=1;xpPut()}
+  else if(lx&&E.xp[me]&&E.xp[me].x===lx.x&&(+lx.p||0)>(+E.xp[me].p||0)){E.xp[me].p=lx.p;var rh=E.xp[me].h=E.xp[me].h||{},lh=lx.h||{};for(var hd in lh)if(!(+rh[hd]>=+lh[hd]))rh[hd]=lh[hd];E.xp[me].u=1;xpPut()}
   extSave();honAuto();return JSON.stringify(E)!==before}
 /* الأكثر تأخراً ممن لم يختم */
 function lagOf(m){return targetAt(dayNo()-1)-m.p}
@@ -1510,15 +1511,19 @@ function histMerge(r){var o={},id,d;r=r||{};for(id in r)if(r[id]&&typeof r[id]==
 function histPush(m){if(!m||!code)return;var d=iso(today()),key=m.id+d,v=m.p;
   (HIST[m.id]=HIST[m.id]||{})[d]=v;HISTP[key]={m:m.id,d:d,v:v,c:code};pendSave();try{localStorage.setItem('kf_hist',JSON.stringify(HIST))}catch(e){}
   if(CFG.db)fetch(CFG.db.replace(/\/+$/,'')+'/k/'+code+'/hist/'+m.id+'/'+d+'.json',{method:'PUT',body:String(v)}).then(function(r){if(r.ok&&HISTP[key]&&HISTP[key].v===v){delete HISTP[key];pendSave()}}).catch(function(){})}
-function dateOf(dn){var t=pd(S.khatma.start);t.setDate(t.getDate()+dn-1);return iso(t)}
-function pAt(m,dn){var h=HIST[m.id]||{},d=dateOf(dn),best=-1,k;for(k in h)if(k<=d&&k>=S.khatma.start&&h[k]>best)best=h[k];
-  if(dn===dayNo())best=Math.max(best,m.p);return best}
-function dayDone(m,dn){var p=pAt(m,dn);return p>=0&&p>=targetAt(dn)}
+function hOf(m){if(m&&m.x){var x=X().xp[m.id];return x&&x.h||{}}return HIST[m.id]||{}}
+function dateOf(dn,m){var t=pd(KS(m).start);t.setDate(t.getDate()+dn-1);return iso(t)}
+/* آخر يوم يُحتسب في المداومة: اليوم، أو يوم الختم إن ختم (تتجمّد السلسلة ولا تكبر وحدها) */
+function endDn(m){var t=dayNo(m),K=KS(m),h=hOf(m),f=null,d;if(m.p<LAST)return t;for(d in h)if(d>=K.start&&+h[d]>=LAST&&(!f||d<f))f=d;
+  if(!f)return t;return Math.max(1,Math.min(t,Math.round((pd(f)-pd(K.start))/864e5)+1))}
+function pAt(m,dn){var h=hOf(m),K=KS(m),d=dateOf(dn,m),best=-1,k;for(k in h)if(k<=d&&k>=K.start&&+h[k]>best)best=+h[k];
+  if(dn===dayNo(m))best=Math.max(best,m.p);return best}
+function dayDone(m,dn){var p=pAt(m,dn);return p>=0&&p>=targetAt(dn,m)}
 /* يوم المداومة يُحتسب إن أتمّ وِرده فيه، أو عوّضه في اليوم التالي (الأهداف تراكمية) */
-function dayOk(m,dn){return dayDone(m,dn)||(dn<dayNo()&&dayDone(m,dn+1))}
-function wStreak(m){var dn=dayNo();if(dn<1)return 0;var n=0;if(!dayOk(m,dn))dn--;for(;dn>=1&&dayOk(m,dn);dn--)n++;return n}
+function dayOk(m,dn){return dayDone(m,dn)||(dn<dayNo(m)&&dayDone(m,dn+1))}
+function wStreak(m){var dn=endDn(m);if(dn<1)return 0;var n=0;if(!dayOk(m,dn))dn--;for(;dn>=1&&dayOk(m,dn);dn--)n++;return n}
 /* أعلى مداومة بلغها: النجوم المكتسبة لا تضيع */
-function wBest(m){var b=0,r=0,t=dayNo();for(var d=1;d<=t;d++){if(dayOk(m,d)){r++;if(r>b)b=r}else if(d<t)r=0}return b}
+function wBest(m){var b=0,r=0,t=endDn(m);for(var d=1;d<=t;d++){if(dayOk(m,d)){r++;if(r>b)b=r}else if(d<t)r=0}return b}
 var STL=[3,7,15,30],MSL=[[.25,'🌱','ربع الختمة'],[.5,'🌿','نصف الختمة'],[.75,'🌳','ثلاثة أرباع الختمة'],[1,'🏆','الختمة كاملة']];
 function stLevel(n){var l=0;STL.forEach(function(x,i){if(n>=x)l=i+1});return l}
 function msLevel(m){var l=0;MSL.forEach(function(x,i){if(m.p>=Math.round(LAST*x[0]))l=i+1});return l}
@@ -1535,25 +1540,25 @@ function vPrBadges(){var tot=prTotal(me),bs=prBest(me),wk=prWeek(me),nx=PTL[lvl(
     '<p class="bq">«أحبُّ العمل إلى الله الصلاةُ على وقتها» <small>متفق عليه</small></p></div>'}
 function bgMsg(st,pc,bs){if(pc>=100)return 'ختمتَ كتاب الله، جعله الله شفيعاً لك 🏆';if(st<2&&bs>=3)return 'نجومك محفوظة ⭐ أتمّ وِرد اليوم لتعود سلسلة مداومتك';if(st>=15)return 'مداومة عظيمة! أنت من أهل الهمّة 🌟';if(st>=7)return 'أسبوع كامل من المداومة، ما شاء الله ⭐';if(st>=3)return 'ثلاثة أيام متتالية… استمرّ، فالنجمة التالية قريبة ✨';if(st>=1)return 'بداية مباركة، لا تقطع السلسلة غداً 🌱';return 'كل رحلة تبدأ بصفحة… أتمّ وِرد اليوم لتضيء أول نجمة ⭐'}
 function vBadges(){
-  var m=mem(me);if(!m)return '';
-  var st=wStreak(m),bs=Math.max(st,wBest(m)),sl=stLevel(bs),ml=msLevel(m),jd=juzDone(m),cur=juzOf(Math.min(LAST,m.p+1)),fr=m.p/LAST,pc=Math.round(fr*100);
+  var m0=mem(me);if(!m0)return '';var xin=inX(),m=xin?XM(me):m0,kn=honN(me);
+  var st=wStreak(m),bs=Math.max(st,wBest(m),xin?wBest(m0):0),sl=stLevel(bs),ml=msLevel(m),jd=juzDone(m),cur=juzOf(Math.min(LAST,m.p+1)),fr=m.p/LAST,pc=Math.round(fr*100);
   var ms=MSL.map(function(x,i){var on=i<ml,g=Math.min(1,fr/x[0]);return '<li class="'+(on?'on':i===ml?'nx':'')+'"><span class="md" style="--g:'+(on?100:Math.round(g*100))+'%"><b>'+x[1]+'</b></span><small>'+x[2]+'</small>'+(on?'':'<em class="num">'+Math.round(g*100)+'%</em>')+'</li>'}).join('');
   var jz='';for(var j=1;j<=30;j++)jz+='<i class="'+(j<=jd?'on':(j===cur&&m.p<LAST?'cur':''))+'"><span class="num">'+j+'</span></i>';
   var nextSt=STL[sl],stTxt=st?'أتممتَ وِردك '+st+' '+(st===1?'يوماً':st===2?'يومين':st<=10?'أيام':'يوماً')+' متتالية'+(nextSt&&st>=bs?'، بقي '+(nextSt-st)+' للنجمة التالية':''):'أتمّ وِرد اليوم لتبدأ سلسلة المداومة';
   if(bs>st)stTxt+='<br>⭐ نجومك محفوظة: أعلى مداومة لك '+bs+' '+(bs<=10&&bs>2?'أيام':'يوماً')+'. وإن فاتك يوم فعوّضه غداً لتبقى سلسلتك.';
   return '<section class="card bdg bdg2">'+
     (famDone()?'<p class="famok">🌟 العائلة كلها أتمّت وِرد اليوم، بارك الله فيكم</p>':'')+
-    '<div class="bg-hero"><h2 class="ctitle">علاماتي</h2><p>'+bgMsg(st,pc,bs)+'</p><div class="bg-st">'+
-      '<div><b class="num">🔥 '+st+'</b><small>يوم مداومة</small></div><div><b class="num">'+jd+'<span>/30</span></b><small>جزءاً أتممتَ</small></div><div><b class="num">'+pc+'%</b><small>من ختمتك</small></div></div></div>'+
+    '<div class="bg-hero"><h2 class="ctitle">علاماتي</h2>'+(kn?'<p class="bg-kh">'+stars(me)+' أتممتَ '+khN(kn)+(xin?' · أنت الآن في الختمة '+ordK(X().xp[me].n):'')+'</p>':'')+'<p>'+bgMsg(st,pc,bs)+'</p><div class="bg-st">'+
+      '<div><b class="num">🔥 '+st+'</b><small>يوم مداومة</small></div><div><b class="num">'+jd+'<span>/30</span></b><small>جزءاً أتممتَ</small></div><div><b class="num">'+pc+'%</b><small>'+(xin?'من الختمة '+ordK(X().xp[me].n):'من ختمتك')+'</small></div></div></div>'+
     '<div class="bg-sec"><h3>⭐ نجوم المداومة</h3>'+trk(bs,STL,'⭐',dN)+'<p class="bt">'+stTxt+'</p><p class="bq">«أحبُّ الأعمال إلى الله أدومُها وإن قلّ» <small>متفق عليه</small></p></div>'+
     (guards(m).length?vPrBadges():'')+
-    '<div class="bg-sec"><h3>🏆 مراحل الختمة</h3><ul class="mdl">'+ms+'</ul></div>'+
+    '<div class="bg-sec"><h3>🏆 مراحل الختمة'+(xin?' '+ordK(X().xp[me].n):'')+'</h3><ul class="mdl">'+ms+'</ul></div>'+
     '<div class="bg-sec"><h3>📖 الأجزاء <small class="num">'+jd+' من 30</small></h3><div class="jz">'+jz+'</div></div></section>';
 }
-var BKEY=function(){return 'kf_bdg_'+S.khatma.start+'_'+(S.khatma.r||0)+'_'+(me||'')};
-function checkBadges(){var m=mem(me);if(!m||sheet||reading||welcome)return;
+var BKEY=function(){return 'kf_bdg_'+S.khatma.start+'_'+(S.khatma.r||0)+'_'+(me||'')+(inX()?'_'+X().xp[me].x:'')};
+function checkBadges(){var m0=mem(me);if(!m0||sheet||reading||welcome)return;var m=inX()?XM(me):m0;
   var seen={};try{seen=JSON.parse(localStorage.getItem(BKEY())||'{}')||{}}catch(e){}
-  var st=wStreak(m),sl=stLevel(Math.max(st,wBest(m))),ml=msLevel(m),ps=mem(me)?prStreak(me):0,news=null,pg=guards(m).length,pl=pg?lvl(prBest(me),PSL):0,pt=pg?lvl(prTotal(me),PTL):0;
+  var st=wStreak(m),sl=stLevel(Math.max(st,wBest(m))),ml=msLevel(m),ps=mem(me)?prStreak(me):0,news=null,pg=guards(m0).length,pl=pg?lvl(prBest(me),PSL):0,pt=pg?lvl(prTotal(me),PTL):0;
   if(seen.pl===undefined){seen.pl=pl;seen.pt=pt}
   if(seen.s===undefined&&seen.m===undefined){seen={s:sl,m:ml,ps:ps>=7?1:0,pl:pl,pt:pt};try{localStorage.setItem(BKEY(),JSON.stringify(seen))}catch(e){}return}
   if(ml>(seen.m||0))news={i:MSL[ml-1][1],t:'بلغتَ '+MSL[ml-1][2],q:ml===4?'ختمتَ كتاب الله، تقبّل الله منك وجعله شفيعاً لك.':'«خيركم من تعلّم القرآن وعلّمه» (رواه البخاري)'};
@@ -2166,7 +2171,7 @@ function render0(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+
     (code?vCeleb()+vNet()+vRqNote()+vSolo()+vWird()+vComp()+vFeed()+vRace()+vExtras()+vHonor()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 83</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 84</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});
