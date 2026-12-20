@@ -998,19 +998,51 @@ function diff(a,b){
   return n?d:null;
 }
 function cache(){try{localStorage.setItem('kf_site',JSON.stringify(S))}catch(e){}}
+// Only Khatma fields. A family also contains other apps' files and subscriptions.
+// Every field that sync() uses from the server must be in one of these two lists.
+var KF_FAST=['khatma','members','fs','rq','xp'],KF_SLOW=['pr','hist','rf','hon','ex'],SLOWAT=0,SLOWC='',LSY=0;
+function readKhatma(base, fields){
+  var root=base.slice(0,-5), result={};
+  return Promise.all(fields.map(function(key){
+    return fetch(root+'/'+key+'.json',{cache:'no-store'}).then(function(response){
+      if(!response.ok)throw Error('Khatma read '+response.status);
+      return response.json();
+    }).then(function(value){result[key]=value});
+  })).then(function(){return result});
+}
 function sync(){
   if(!code||!CFG.db||syncing)return;
-  syncing=true;
+  syncing=true;LSY=Date.now();
+  var familyURL=url();
   var e0=edits,d=prev?diff(prev,toR()):null,sent=null,was=online;
   /* never let a stale phone move someone's progress backwards: reading adds pages, so take the larger of local and server */
   var pk=d?Object.keys(d).filter(function(k){return /^members\/[^/]+\/p$/.test(k)}):[];
-  var pre=pk.length?fetch(url(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(r0){
+  var pre=pk.length?readKhatma(familyURL,['members','khatma']).then(function(r0){
+    if(url()!==familyURL)throw Error('Family changed');
     if(!r0||!r0.members)return;
+    /* a new khatma (or the owner resetting someone) must not receive pages read in the old one: hold those pages and let the read below decide */
+    var kk=function(k){return k?k.start+'|'+(k.r||0):''},moved=r0.khatma&&prev.khatma&&kk(r0.khatma)!==kk(prev.khatma);
     pk.forEach(function(k){var id=k.split('/')[1],rm=r0.members[id],pv=prev.members[id];
-      if(rm&&pv&&(+d[k]||0)>(+pv.p||0)&&(+rm.p||0)>(+d[k]||0)){d[k]=+rm.p;S.members.forEach(function(m){if(m.id===id)m.p=Math.min(LAST,+rm.p)});edits++}})
-  }).catch(function(){}):Promise.resolve();
-  var p=pre.then(function(){if(!d)return;sent=JSON.stringify(toR());return fetch(url(),{method:'PATCH',body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw 0;prev=JSON.parse(sent)})});
-  p.then(function(){return fetch(url(),{cache:'no-store'})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(r){
+      if(moved||(rm&&pv&&(+rm.p||0)<(+pv.p||0))){delete d[k];return}
+      if(rm&&pv&&(+d[k]||0)>(+pv.p||0)&&(+rm.p||0)>(+d[k]||0)){d[k]=+rm.p;S.members.forEach(function(m){if(m.id===id)m.p=Math.min(LAST,+rm.p)});edits++}});
+    if(!Object.keys(d).length)d=null;
+  }):Promise.resolve();
+  var p=pre.then(function(){if(url()!==familyURL)throw Error('Family changed');if(!d)return;sent=JSON.stringify(toR());return fetch(url(),{method:'PATCH',body:JSON.stringify(d)}).then(function(r){if(!r.ok||url()!==familyURL)throw 0;prev=JSON.parse(sent)})});
+  /* fields that change often are read every time; those that grow over time (history, prayers, honor board, companions, extra khatma) every 5 minutes or on return to the app */
+  var slow=!SLOWAT||Date.now()-SLOWAT>300000||SLOWC!==familyURL;
+  p.then(function(){
+    return readKhatma(familyURL,slow?KF_FAST.concat(KF_SLOW):KF_FAST);
+  }).then(function(r){
+    if(url()!==familyURL)throw Error('Family changed');
+    /* separate reads are not one snapshot: if the khatma looks changed, or this phone is ahead of the server, read the khatma again and retry if it moved in between (restart during the read) */
+    var lm0=me?mem(me):null,sp0=r&&r.members&&me&&r.members[me]?+r.members[me].p||0:0;
+    if(r&&r.khatma&&(JSON.stringify(r.khatma)!==JSON.stringify(S.khatma)||(lm0&&lm0.p>sp0)))return readKhatma(familyURL,['khatma']).then(function(k2){
+      if(JSON.stringify(k2.khatma)!==JSON.stringify(r.khatma)){var e=Error('Khatma moved');e.retry=1;throw e}return r});
+    return r;
+  }).then(function(r){
+    if(url()!==familyURL)throw Error('Family changed');
+    if(slow){SLOWAT=Date.now();SLOWC=familyURL}
+    else{var E0=X();r.rf=E0.rf;r.hon=E0.hon;r.ex=E0.ex}
     online=true;flushPend();
     if(!r||!r.members){
       if(seed&&seed.members){S={v:3,khatma:seed.khatma,members:seed.members};seed=null}
@@ -1022,14 +1054,14 @@ function sync(){
     S=fromR(r);prev=toR();
     /* pages read offline before the app was closed: keep the larger of this phone and the server, unless the khatma was restarted */
     var sm=me?mem(me):null;if(sm&&lp>sm.p&&lk===S.khatma.start+'|'+(S.khatma.r||0)){sm.p=Math.min(LAST,lp);histPush(sm);edits++}
-    cache();prMerge(r.pr);histMerge(r.hist);fsMerge(r.fs);var rqc=rqMerge(r.rq);if(extMerge(r))rqc=true;
+    cache();if(slow){prMerge(r.pr);histMerge(r.hist)}fsMerge(r.fs);var rqc=rqMerge(r.rq);if(extMerge(r))rqc=true;
     if(pendAdd&&pendAdd.length){
       if(amOwner()&&owner()){var pas=pendAdd;pendAdd=null;var did=[],had=[];pas.forEach(function(pa,i){var ex=null;S.members.forEach(function(x){if(x.name===pa.n)ex=x});if(ex){if(pa.p>ex.p){ex.p=Math.min(pa.p,LAST);did.push(pa.n+' ← '+ex.p)}else had.push(pa.n)}else{S.members.push({id:'m'+Date.now().toString(36)+i,name:pa.n,p:Math.min(pa.p,LAST)});did.push(pa.n)}});edits++;cache();showNote(did.length?('✅ تمّ: '+did.join('، ')+(had.length?' (موجودون أصلاً: '+had.join('، ')+')':'')):('الأسماء موجودة أصلاً في القائمة: '+had.join('، ')),true);
         return fetch(url(),{method:'PATCH',body:JSON.stringify(diff(prev,toR())||{})}).then(function(){prev=toR();render()})}
       else{var oo=mem(owner());showNote('لم تتم الإضافة: هذا الرابط لا يعمل إلا على هاتف صاحب الختمة'+(oo?' وهو '+oo.name:'')+'. اختر اسمه '+(me?'(الاسم الحالي على هذا الهاتف: '+((mem(me)||{}).name||'؟')+') ':'')+'ثم افتح الرابط من جديد.',false);pendAdd=null}
     }
     if((JSON.stringify(S)!==before||rqc)&&!sheet)render();
-  }).catch(function(){online=false}).then(function(){syncing=false;SYT=1;if(was!==online&&!sheet&&!reading)render();if(prev&&diff(prev,toR())&&online)setTimeout(sync,500)});
+  }).catch(function(e){if(e&&e.retry){setTimeout(sync,1500);return}online=false}).then(function(){syncing=false;SYT=1;if(was!==online&&!sheet&&!reading)render();if(prev&&diff(prev,toR())&&online)setTimeout(sync,500)});
 }
 function save(){edits++;render();cache();sync()}
 /* prayer ticks and daily progress saved while offline are sent once the server answers again */
@@ -2171,7 +2203,7 @@ function render0(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+
     (code?vCeleb()+vNet()+vRqNote()+vSolo()+vWird()+vComp()+vFeed()+vRace()+vExtras()+vHonor()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 84</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 85</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});
@@ -2309,7 +2341,7 @@ root.addEventListener('submit',function(e){
   }else if(f==='gopg'){
     var g=parseInt(document.getElementById('goPage').value,10);if(g>=1&&g<=LAST)goPage(g);
   }else if(f==='newk'){
-    S.khatma={name:document.getElementById('kName').value.trim()||'ختمة العائلة',start:document.getElementById('kStart').value||iso(today()),days:+document.getElementById('kDays').value,own:S.khatma.own,rw:S.khatma.rw||'w'};if(!S.khatma.own)delete S.khatma.own;
+    S.khatma={name:document.getElementById('kName').value.trim()||'ختمة العائلة',start:document.getElementById('kStart').value||iso(today()),days:+document.getElementById('kDays').value,r:(+S.khatma.r||0)+1,own:S.khatma.own,rw:S.khatma.rw||'w'};if(!S.khatma.own)delete S.khatma.own;
     S.members.forEach(function(m){m.p=0});sheet=null;save();
     /* ختمة جديدة: تُمسح الرفقة ولوحة الشرف والختمات الإضافية */
     var E=X();['rf','hon','xp'].forEach(function(t){Object.keys(E[t]||{}).forEach(function(k){kput('/'+t+'/'+k,null).catch(function(){})})});if(E.ex)kput('/ex',null).catch(function(){});EXT={rf:{},hon:{},ex:null,xp:{}};extSave();
@@ -2317,8 +2349,9 @@ root.addEventListener('submit',function(e){
 });
 
 migrate();render();sync();
-setInterval(function(){if(!document.hidden)sync()},30000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
+/* every 30 s; every 60 s while the mushaf is open (pages read are still saved at once) */
+setInterval(function(){if(!document.hidden&&(!reading||Date.now()-LSY>55000))sync()},30000);
+var HIDAT=0;document.addEventListener('visibilitychange',function(){if(document.hidden){HIDAT=Date.now();return}if(HIDAT&&Date.now()-HIDAT>60000)SLOWAT=0;sync()});
 window.addEventListener('online',sync);
 if('serviceWorker' in navigator){
   var hadSW=!!navigator.serviceWorker.controller,reloaded=false;
