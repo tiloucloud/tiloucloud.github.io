@@ -131,6 +131,28 @@ async function listCodes() {
   return [...codes].filter((c) => /^[A-Za-z0-9_-]{12,64}$/.test(c));
 }
 
+// Never read a whole family here: it may include large attachments from sibling apps.
+async function readForSlot(code, slot) {
+  const read = async key => {
+    const r = await fetch(DB + '/k/' + code + '/' + key + '.json');
+    if (!r.ok) throw new Error('read ' + r.status);
+    return r.json();
+  };
+  const khatma = await read('khatma');
+  if (!khatma) return null;
+  const data = { khatma };
+  if (slot === 'fs') {
+    data.fs = await read('fs');
+    if (!data.fs) return null;
+    data.fsn = await read('fsn');
+    // The first pass must still initialise the marker.
+    if (!+data.fsn) return data;
+  }
+  data.subs = await read('subs');
+  if (data.subs && slot !== 'kahf' && slot !== 'night') data.members = await read('members');
+  return data;
+}
+
 async function main() {
   const msgs = JSON.parse(fs.readFileSync(path.join(__dirname, 'msgs.json'), 'utf8'));
   const slot = slotNow(), now = new Date();
@@ -145,9 +167,13 @@ async function main() {
     if (!DB) throw new Error('DB is required');
     jobs = [];
     for (const c of await listCodes()) {
-      const r = await fetch(DB + '/k/' + c + '.json');
-      if (!r.ok) { console.log('read failed for one khatma:', r.status); continue; }
-      jobs.push({ code: c, data: await r.json() });
+      try {
+        const data = await readForSlot(c, slot);
+        if (data) jobs.push({ code: c, data });
+      } catch {
+        console.warn('Skipped a family after a read failure');
+        process.exitCode = 1;
+      }
     }
   }
   if (!DRY) { if (!PRIV || !PUB) throw new Error('VAPID keys are required'); webpush.setVapidDetails(SITE, PUB, PRIV); }

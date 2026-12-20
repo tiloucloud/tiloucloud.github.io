@@ -227,7 +227,15 @@ function feedbackPlan(jobs) {
   return { dev, moves };
 }
 
-const wr = (path, method, v) => fetch(DB + path + '.json' + auth(), { method, body: v === undefined ? undefined : JSON.stringify(v) }).then(async (r) => { await r.text().catch(() => {}); return r.ok; }).catch(() => false);
+// One run reads a class or school once and reuses it. Any write through wr() forgets the
+// cached paths it touches, so data written earlier in the same run is read again fresh.
+const memo = new Map();
+const forget = (path) => { for (const k of memo.keys()) if (k === path || k.startsWith(path + '/') || path.startsWith(k + '/')) memo.delete(k); };
+const cget = (path) => {
+  if (!memo.has(path)) memo.set(path, getJson(path).catch((e) => { memo.delete(path); throw e; }));
+  return memo.get(path);
+};
+const wr = (path, method, v) => { forget(path); return fetch(DB + path + '.json' + auth(), { method, body: v === undefined ? undefined : JSON.stringify(v) }).then(async (r) => { await r.text().catch(() => {}); return r.ok; }).catch(() => false); };
 
 async function getJson(path) {
   const r = await fetch(DB + path + '.json' + auth());
@@ -274,10 +282,10 @@ async function main() {
           const d = { meta: await getJson('/sd/' + sec + '/meta'), ann: await getJson('/sd/' + sec + '/ann'), rm: await getJson('/sd/' + sec + '/rm') };
           const sc = String((d.meta && d.meta.sc) || '');
           if (!CC_RE.test(sc)) continue;
-          const s0 = { own: await getJson('/sch/' + sc + '/own'), meta: await getJson('/sch/' + sc + '/meta'), ann: (await getJson('/sch/' + sc + '/ann')) || {} };
+          const s0 = { own: await cget('/sch/' + sc + '/own'), meta: await cget('/sch/' + sc + '/meta'), ann: (await cget('/sch/' + sc + '/ann')) || {} };
           const p = schoolPlan(sec, d, s0, now);
           if (p.skip) { console.log('school drawer skipped:', p.skip); continue; }
-          schools[sc] = { rm: p.rm, cls: (await getJson('/sch/' + sc + '/cls').catch(() => null)) || {} };
+          schools[sc] = { rm: p.rm, cls: (await cget('/sch/' + sc + '/cls').catch(() => null)) || {} };
           console.log(`school ${sc}: puts=${p.puts.length} dels=${p.dels.length}`);
           await apply(p);
         } catch (e) { console.log('school drawer failed:', e.message); }
@@ -290,14 +298,14 @@ async function main() {
           const cc = String((d.meta && d.meta.cc) || '');
           if (!CC_RE.test(cc)) continue;
           drawers.push({ sec, d, cc });
-          const own = await getJson('/c/' + cc + '/own');
+          const own = await cget('/c/' + cc + '/own');
           if (!d.meta.co && (!own || own === sha(sec)) && CC_RE.test(String(d.meta.inv || ''))) invMap[cc] = d.meta.inv;
         } catch (e) { console.log('teacher drawer failed:', e.message); }
       }
       for (const { sec, d, cc } of drawers) {
         try {
           const fl = await fetch(DB + '/c/' + cc + '/f.json?shallow=true&auth=' + encodeURIComponent(SECRET)).then((x) => x.json()).catch(() => null);
-          const c = { own: await getJson('/c/' + cc + '/own'), inv: invMap[cc] || '', co: await getJson('/c/' + cc + '/co'), meta: await getJson('/c/' + cc + '/meta'), items: (await getJson('/c/' + cc + '/items')) || {}, files: new Set(Object.keys(fl || {})) };
+          const c = { own: await cget('/c/' + cc + '/own'), inv: invMap[cc] || '', co: await cget('/c/' + cc + '/co'), meta: await cget('/c/' + cc + '/meta'), items: (await cget('/c/' + cc + '/items')) || {}, files: new Set(Object.keys(fl || {})) };
           const p = relayPlan(sec, d, c, now, schools);
           if (p.skip) { console.log('teacher drawer skipped:', p.skip); continue; }
           console.log(`class ${cc}: puts=${p.puts.length} copies=${p.copies.length} dels=${p.dels.length}`);
@@ -307,9 +315,9 @@ async function main() {
       // 3) ما تحتاجه العائلات للإشعارات
       const want = new Set(); for (const j of jobs) for (const cc of Object.keys(j.hq.cls || {})) if (CC_RE.test(cc)) want.add(cc);
       for (const cc of want) {
-        classes[cc] = { meta: await getJson('/c/' + cc + '/meta').catch(() => null), items: (await getJson('/c/' + cc + '/items').catch(() => null)) || {} };
+        classes[cc] = { meta: await cget('/c/' + cc + '/meta').catch(() => null), items: (await cget('/c/' + cc + '/items').catch(() => null)) || {} };
         const sc = classes[cc].meta && classes[cc].meta.sc;
-        if (sc && CC_RE.test(sc) && !annBy[sc]) annBy[sc] = (await getJson('/sch/' + sc + '/ann').catch(() => null)) || {};
+        if (sc && CC_RE.test(sc) && !annBy[sc]) annBy[sc] = (await cget('/sch/' + sc + '/ann').catch(() => null)) || {};
       }
     } catch (e) { console.log('class relay failed:', e.message); }
   }
