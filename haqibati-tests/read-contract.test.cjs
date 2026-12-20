@@ -56,7 +56,8 @@ test('all Khatma read paths complete a cold sync without writes',async()=>{
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(env.online,true);
   assert.equal(env.S.members[0].p,17);
-  assert.equal(io.requests.length,10);
+  // ten fields, plus one re-read of the khatma because it differs from the (empty) local copy
+  assert.equal(io.requests.length,11);
   assert.ok(io.requests.every(x=>x.ok&&x.key.startsWith(prefix+'/')));
 });
 for(const role of ['school','teacher']){

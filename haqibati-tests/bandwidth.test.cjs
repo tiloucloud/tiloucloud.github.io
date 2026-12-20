@@ -60,9 +60,12 @@ test('initial council pass preserves marker initialisation', async () => {
 });
 test('client reads only Khatma fields, including v84 history',async () => {
   const {context,keys}=fixture();
-  const fields=JSON.parse(html.match(/return readKhatma\(familyURL,(\[.*?\])\)/)[1].replaceAll("'",'"'));
-  const result=await context.readKhatma(base+'.json',fields);
-  assert.deepEqual(keys,['khatma','members','pr','hist','fs','rq','rf','hon','ex','xp']);
+  const list=name=>JSON.parse(html.match(new RegExp(name+'=(\\[.*?\\])'))[1].replaceAll("'",'"'));
+  const fast=list('KF_FAST'),slow=list('KF_SLOW');
+  // the first read of a session (and every 5 minutes) asks for both lists; together they are the ten Khatma fields
+  assert.ok(html.includes('readKhatma(familyURL,slow?KF_FAST.concat(KF_SLOW):KF_FAST)'));
+  const result=await context.readKhatma(base+'.json',fast.concat(slow));
+  assert.deepEqual([...keys].sort(),['khatma','members','pr','hist','fs','rq','rf','hon','ex','xp'].sort());
   for(const key of keys) assert.deepEqual(result[key],family[key]);
   assert.ok(JSON.stringify(result).length < 1024);
   assert.ok(!html.includes("fetch(url(),{cache:"));
@@ -87,11 +90,12 @@ test('progress preflight failure leaves pending edits offline without a write',a
   const {context,keys}=fixture(family,'members');
   Object.assign(context,{code:'test',CFG:{db:'https://example.invalid'},syncing:false,
     edits:1,prev:{members:{a:{p:1}}},online:true,sheet:true,reading:false,
-    url:()=>base+'.json',diff:()=>({'members/a/p':9}),toR:()=>({})});
+    url:()=>base+'.json',diff:()=>({'members/a/p':9}),toR:()=>({}),
+    KF_FAST:['khatma','members','fs','rq','xp'],KF_SLOW:['pr','hist','rf','hon','ex'],SLOWAT:0,SLOWC:'',LSY:0});
   vm.runInNewContext(html.slice(html.indexOf('function sync(){'),html.indexOf('function save(){',html.indexOf('function sync(){'))),context);
   context.sync();
   await new Promise(resolve=>setImmediate(resolve));
-  assert.deepEqual(keys,['members']);
+  assert.deepEqual(keys,['members','khatma']);
   assert.equal(context.online,false);
   assert.equal(context.syncing,false);
   assert.equal(context.prev.members.a.p,1);
