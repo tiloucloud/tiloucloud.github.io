@@ -53,7 +53,8 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
  if(a==='dan'){if(!confirm('حذف هذا الإعلان؟'))return;J('/sd/'+S.s+'/ann/'+v,'DELETE').then(function(){delete D.ann[v];flash('حُذف');load()}).catch(function(){flash('تعذّر الحذف')})}
  if(a==='rm'){if(!confirm('إخراج هذا القسم؟ يختفي من لوحتك ولا تصله إعلاناتك.'))return;J('/sd/'+S.s+'/rm/'+v,'PUT',true).then(function(){delete D.cls[v];D.rm[v]=true;flash('أُخرج القسم');redraw()}).catch(function(){flash('تعذّر الإخراج')})}
  if(a==='back'){J('/sd/'+S.s+'/rm/'+v,'DELETE').then(function(){delete D.rm[v];flash('أُعيد، يظهر خلال دقائق');load()}).catch(function(){flash('تعذّر')})}});
-setInterval(function(){if(S)load()},60000);
+setInterval(function(){if(S&&!document.hidden)load()},60000);
+document.addEventListener('visibilitychange',function(){if(S&&!document.hidden)load()});
 if(hs&&!S)recover(hs).then(function(){redraw();load()}).catch(function(){redraw()});else{redraw();load()}
 /* نبضة استعمال مرة في اليوم: وقت آخر فتح فقط، لتعرف لوحة صاحب التطبيق عدد المستعملين */
 (function(){var d=new Date().toISOString().slice(0,10);if(S&&ls('hqs_la')!==d)J('/sd/'+S.s+'/la','PUT',Date.now()).then(function(){ls('hqs_la',d)}).catch(function(){})})();

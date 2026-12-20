@@ -42,7 +42,7 @@ function create(sn,pn){var s=rnd(32,A62),sc=rnd(6,A32);return J('/sch/'+sc+'/own
 function recover(s){return J('/sd/'+s+'/meta').then(function(m){if(!m||!m.sc)throw new Error('none');S=Object.assign({s:s},m);ls('hqs',JSON.stringify(S))})}
 document.addEventListener('submit',function(e){e.preventDefault();var id=e.target.id;
   if(id==='fFb'){var ft=document.getElementById('fbIn').value.trim().slice(0,1500);if(!ft)return;var fid='f'+Date.now().toString(36)+rnd(4,A62);
-    J('/sd/'+S.s+'/fbo/'+fid,'PUT',{t:ft,by:S.pn,fam:S.sn||'',c:Date.now(),v:'19'}).then(function(){document.getElementById('fbIn').value='';flash('شكراً! وصلت ملاحظتك 💚')}).catch(function(){flash('تعذّر الإرسال، تحقّق من الاتصال')});return}
+    J('/sd/'+S.s+'/fbo/'+fid,'PUT',{t:ft,by:S.pn,fam:S.sn||'',c:Date.now(),v:'20'}).then(function(){document.getElementById('fbIn').value='';flash('شكراً! وصلت ملاحظتك 💚')}).catch(function(){flash('تعذّر الإرسال، تحقّق من الاتصال')});return}
  if(id==='fSet'){var sn=document.getElementById('sSn').value.trim(),pn=document.getElementById('sPn').value.trim();if(!sn||!pn)return;create(sn,pn).then(function(){redraw();load()}).catch(function(){flash('تعذّر الإنشاء، تحقّق من الاتصال')})}
  if(id==='fRec'){var m=(document.getElementById('sRec').value.match(/[A-Za-z0-9_-]{20,64}/g)||[]).pop();if(!m){flash('الرابط غير صحيح');return}recover(m).then(function(){redraw();load()}).catch(function(){flash('لم نجد مدرسة بهذا الرابط')})}
  if(id==='fAn'){var x=document.getElementById('aX').value.trim(),t=document.getElementById('aT').value.trim();if(!x)return;var aid='a'+Date.now().toString(36)+rnd(3,A62).toLowerCase(),o={t:t.slice(0,80),txt:x.slice(0,1500),c:Date.now()};
@@ -53,7 +53,8 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
  if(a==='dan'){if(!confirm('حذف هذا الإعلان؟'))return;J('/sd/'+S.s+'/ann/'+v,'DELETE').then(function(){delete D.ann[v];flash('حُذف');load()}).catch(function(){flash('تعذّر الحذف')})}
  if(a==='rm'){if(!confirm('إخراج هذا القسم؟ يختفي من لوحتك ولا تصله إعلاناتك.'))return;J('/sd/'+S.s+'/rm/'+v,'PUT',true).then(function(){delete D.cls[v];D.rm[v]=true;flash('أُخرج القسم');redraw()}).catch(function(){flash('تعذّر الإخراج')})}
  if(a==='back'){J('/sd/'+S.s+'/rm/'+v,'DELETE').then(function(){delete D.rm[v];flash('أُعيد، يظهر خلال دقائق');load()}).catch(function(){flash('تعذّر')})}});
-setInterval(function(){if(S)load()},60000);
+setInterval(function(){if(S&&!document.hidden)load()},60000);
+document.addEventListener('visibilitychange',function(){if(S&&!document.hidden)load()});
 if(hs&&!S)recover(hs).then(function(){redraw();load()}).catch(function(){redraw()});else{redraw();load()}
 /* نبضة استعمال مرة في اليوم: وقت آخر فتح فقط، لتعرف لوحة صاحب التطبيق عدد المستعملين */
 (function(){var d=new Date().toISOString().slice(0,10);if(S&&ls('hqs_la')!==d)J('/sd/'+S.s+'/la','PUT',Date.now()).then(function(){ls('hqs_la',d)}).catch(function(){})})();

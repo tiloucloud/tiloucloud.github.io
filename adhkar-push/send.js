@@ -78,6 +78,7 @@ async function main() {
       const r = await fetch(DB + '/k/' + c + '/ad.json');
       if (!r.ok) { console.log('read failed for one family:', r.status); continue; }
       const ad = (await r.json()) || {};
+      if (!ad.subs || !Object.keys(ad.subs).length) continue;
       if (!ad.members) { // linked to the khatma family: same members
         const mr = await fetch(DB + '/k/' + c + '/members.json');
         if (mr.ok) ad.members = (await mr.json()) || undefined;

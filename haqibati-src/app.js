@@ -65,9 +65,9 @@ function famVid(){var h=5381;for(var i=0;i<(code||'').length;i++)h=((h*33)^code.
 function wr(p,method,body){pending++;return fetch(url(p),{method:method,body:body==null?undefined:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r.status}).catch(function(e){flash('تعذّر الحفظ، تحقّق من الاتصال');throw e}).then(function(){pending--},function(e){pending--;throw e})}
 function wq(p,m,b){wr(p,m,b).catch(function(){})}
 function pull(){if(!code||!DB)return;
-  Promise.all([gj('/members'),gj('/khatma/own'),gj('/khatma/name'),gj('/hq')]).then(function(R){
+  Promise.all([gj('/members'),gj('/khatma/own'),gj('/hq')]).then(function(R){
     if(pending)return;
-    var h=R[3]||{},ms=[],km=R[0]||{},lm=h.mem||{},id,x;
+    var h=R[2]||{},ms=[],km=R[0]||{},lm=h.mem||{},id,x;
     for(id in km){x=km[id];if(x&&x.name)ms.push({id:id,name:String(x.name),i:+x.i||0,k:x.k||'',h:x.h?'1':'',x:x.x?'1':''})}
     for(id in lm){x=lm[id];if(x&&x.name&&!km[id])ms.push({id:id,name:String(x.name),i:1000+(+x.i||0),k:x.k||'',h:x.h?'1':'',x:x.x?'1':'',l:1})}
     ms.sort(function(a,b){return a.i-b.i});
@@ -86,13 +86,18 @@ function putMember(x){fetch(url(mPath(x)),{method:'PATCH',body:JSON.stringify({k
 /* ---------- قسم الأستاذ: دروسه تُقرأ من c/<رمز> وتُعرض مع دروس العائلة ---------- */
 var CKN=null,ANN={},SCS={};
 function pullAnn(){var ks=Object.keys(SCS);if(!ks.length)return Promise.resolve();
-  return Promise.all(ks.map(function(sc){return fetch(DB+'/sch/'+sc+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})).then(function(R){
+  return Promise.all(ks.map(function(sc){var root=DB+'/sch/'+sc;
+    function read(key){return fetch(root+'/'+key+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+    return read('ann').then(function(ann){
+      if(!ann)return null;
+      return read('meta/sn').then(function(sn){return {ann:ann,meta:{sn:sn}}});
+    })})).then(function(R){
     R.forEach(function(r,i){if(!r)return;var a=r.ann||{};Object.keys(a).forEach(function(id){if(a[id]&&a[id].c)ANN[ks[i]+id]={t:a[id].t||'',txt:a[id].txt||'',c:a[id].c,sn:(r.meta&&r.meta.sn)||''}})})})}
 function annBox(){var lim=Date.now()-14*86400e3,A=Object.keys(ANN).map(function(k){return ANN[k]}).filter(function(x){return x.c>lim}).sort(function(a,b){return b.c-a.c}).slice(0,3);
   return A.map(function(x){return '<section class="card stack note"><b>📢 '+esc(x.sn?'من إدارة '+x.sn:'إعلان من إدارة المدرسة')+(x.t?' · '+esc(x.t):'')+'</b><p>'+esc(x.txt).replace(/\n/g,'<br>')+'</p><small class="sub">'+ago(x.c)+'</small></section>'}).join('')}
 function gc(c,p){return fetch(DB+'/c/'+c+p+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
 function shortN(n){var p=String(n||'').trim().split(/\s+/);return p[0]+(p[1]?' '+p[1].slice(0,1)+'.':'')}
-function pullCls(){var C=H.cls||{},ks=Object.keys(C).filter(function(c){return /^[A-Z0-9]{6}$/.test(c)});if(!ks.length){CKN={};return Promise.resolve()}
+function pullCls(){SCS={};ANN={};var C=H.cls||{},ks=Object.keys(C).filter(function(c){return /^[A-Z0-9]{6}$/.test(c)});if(!ks.length){CKN={};return Promise.resolve()}
   return Promise.all(ks.map(function(c){return Promise.all([gc(c,'/meta'),gc(c,'/items'),gc(c,'/done')])})).then(function(R){
     var nk={},fresh=false;H.items=H.items||{};ANN={};
     ks.forEach(function(c,i){var meta=R[i][0],it=R[i][1]||{},dn=R[i][2]||{},kd=C[c].kid;if(!meta)return;C[c].cn=meta.cn||'';C[c].tn=meta.tn||'';if(meta.sc&&/^[A-Z0-9]{6}$/.test(meta.sc))SCS[meta.sc]=1;

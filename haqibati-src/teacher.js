@@ -126,7 +126,8 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   if(a==='retry')flushOut();
   if(a==='del'){if(!confirm('حذف هذا الدرس من القسم؟'))return;var x=STAT.all&&STAT.all[v]||STAT.items[v];var fl=(x&&x.f)||[];delete STAT.items[v];if(OUT[v]){delete OUT[v];saveOut()}
     Promise.all([J('/t/'+T.s+'/items/'+v,'DELETE')].concat(fl.map(function(f){return J('/t/'+T.s+'/hqf/'+f.id,'DELETE')}))).then(function(){flash('حُذف. يختفي عند التلاميذ خلال دقائق');load()}).catch(function(){flash('تعذّر الحذف')})}});
-setInterval(function(){if(T&&!busy){flushOut();load()}},60000);
+setInterval(function(){if(T&&!busy){flushOut();if(!document.hidden)load()}},60000);
+document.addEventListener('visibilitychange',function(){if(T&&!busy&&!document.hidden)load()});
 if(hs&&!T)recover(hs).then(function(){redraw();load()}).catch(function(){redraw()});else{redraw();load();flushOut()}
 /* نبضة استعمال مرة في اليوم: وقت آخر فتح فقط، لتعرف لوحة صاحب التطبيق عدد المستعملين */
 (function(){var d=new Date().toISOString().slice(0,10);if(T&&ls('hqt_la')!==d)J('/t/'+T.s+'/la','PUT',Date.now()).then(function(){ls('hqt_la',d)}).catch(function(){})})();
