@@ -83,7 +83,9 @@ section.s{padding-block:clamp(52px,8vw,92px)}
 
 /* video */
 .vid{max-width:820px;margin:auto;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:var(--em);box-shadow:0 24px 50px -24px rgba(6,42,34,.6)}
+.vid.tall{max-width:340px;aspect-ratio:9/16}
 .vid iframe{width:100%;height:100%;border:0;display:block}
+.hd .yt{margin-top:6px}.hd .yt a{color:var(--pr);font-weight:700}
 .vid .ph0{height:100%;display:grid;place-items:center;align-content:center;gap:10px;color:#DCEBE4;text-align:center;padding:20px;background:radial-gradient(80% 90% at 50% 30%,var(--em2),var(--em3))}
 .vid .ph0 i{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:rgba(232,198,111,.18);border:2px solid var(--goldl)}
 .vid .ph0 svg{width:30px;height:30px;fill:var(--goldl);margin-inline-start:-4px}
@@ -241,7 +243,8 @@ input[type=email]:focus{outline:none;border-color:var(--gold)}
     <div class="w">
       <div class="hd">
         <h2>شاهد التطبيق في دقيقة</h2>
-        <p>جولة قصيرة: درس، ثم أمثلة مسموعة، ثم تمرين، ثم تحدّي العائلة.</p>
+        <p>فيديو قصير يعرّفك بالتطبيق قبل أن تنضم.</p>
+        <p class="yt"><a href="https://youtube.com/shorts/M2B6CFKonsU" target="_blank" rel="noopener">شاهده على يوتيوب</a></p>
       </div>
       <div class="vid" id="vid"></div>
     </div>
@@ -391,7 +394,8 @@ input[type=email]:focus{outline:none;border-color:var(--gold)}
 <script>
 {
   // Settings: paste the YouTube video id here once the video is published (the part after v= or youtu.be/).
-  const VIDEO_ID = '';
+  const VIDEO_ID = 'M2B6CFKonsU';
+  const VIDEO_VERTICAL = true; // YouTube Short (9:16)
   const PKG = 'com.tiloucloud.tajweed';
   const PAGE = 'https://tiloucloud.github.io/tajweed-app/';
   const WA = '212676190054';
@@ -408,6 +412,7 @@ input[type=email]:focus{outline:none;border-color:var(--gold)}
   // Video slot: hidden on the live page until a video id is set; a placeholder shows in the preview.
   if (VIDEO_ID) {
     $('video').hidden = false;
+    if (VIDEO_VERTICAL) $('vid').classList.add('tall');
     $('vid').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(VIDEO_ID) + '?rel=0" title="فيديو تجويد العائلة" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
   } else if (!LIVE) {
     $('video').hidden = false;
