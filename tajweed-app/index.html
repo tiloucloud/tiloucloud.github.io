@@ -364,6 +364,7 @@ input[type=email]:focus{outline:none;border-color:var(--gold)}
       <label for="jE">بريدك Gmail</label>
       <input id="jE" name="email" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="exemple@gmail.com" required>
       <p class="err" id="jErr" role="alert"></p>
+      <p class="small" id="jPrev" hidden></p>
       <button type="submit" class="btn em wide" id="jGo">أرسل بريدي</button>
       <div class="or">أو</div>
       <a class="btn wa wide" id="jWa0" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8.5 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/></svg>أرسله عبر واتساب</a>
@@ -381,6 +382,14 @@ input[type=email]:focus{outline:none;border-color:var(--gold)}
       <p class="pv">معاينة فقط: لم يُرسل البريد. الإرسال يعمل بعد نشر الصفحة.</p>
       <button type="button" class="btn wide" id="jDone">حسنا، فهمت</button>
       <button type="button" class="lnk" id="jBack">البريد مكتوب خطأ؟ أعد الكتابة</button>
+    </div>
+    <div id="jAgain" hidden>
+      <p class="okm">✓ أنت مسجّل من قبل</p>
+      <p><bdi dir="ltr" id="jMail2"></bdi></p>
+      <p>أرسلت هذا البريد من هذا الجهاز من قبل، فلا حاجة لإرساله مرة أخرى. نضيفك إلى لائحة المختبرين ونخبرك.</p>
+      <p class="small">إذا وصلتك رسالتنا بإضافتك، افتح صفحة الاختبار وتابع من الخطوة 3.</p>
+      <a class="btn em wide" id="jTest" href="https://play.google.com/apps/testing/com.tiloucloud.tajweed" target="_blank" rel="noopener" data-step="3">افتح صفحة الاختبار</a>
+      <button type="button" class="lnk" id="jOther">أريد تسجيل بريد آخر</button>
     </div>
     <div id="jNo" hidden>
       <p class="err">لم يُرسل البريد، ربما بسبب الإنترنت.</p>
@@ -495,10 +504,31 @@ input[type=email]:focus{outline:none;border-color:var(--gold)}
 
   // Join dialog.
   const dlg = $('join'), E = $('jE'), err = $('jErr');
-  const show = k => ['jAsk', 'jYes', 'jNo'].forEach(id => { $(id).hidden = id !== k; });
+  const show = k => ['jAsk', 'jYes', 'jAgain', 'jNo'].forEach(id => { $(id).hidden = id !== k; });
+  // Emails already sent from this browser, so a returning visitor is not sent again.
+  const sentList = () => {
+    let l = [];
+    try { l = JSON.parse(get('emails') || '[]'); } catch (x) {}
+    if (!Array.isArray(l)) l = [];
+    const old = get('email');
+    if (get('sent') && old && l.indexOf(old) < 0) l.push(old);
+    return l;
+  };
+  const isMail = em => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em);
+  const remember = em => {
+    if (!isMail(em)) { set('sent', '1'); return; }
+    const l = sentList();
+    if (l.indexOf(em) < 0) l.push(em);
+    set('emails', JSON.stringify(l.slice(-10)));
+    set('email', em);
+    set('sent', '1');
+  };
   function openJoin() {
     show('jAsk'); err.textContent = '';
     if (!E.value && get('email')) E.value = get('email');
+    const prev = sentList();
+    $('jPrev').hidden = !prev.length;
+    $('jPrev').textContent = prev.length ? 'أرسلت بريدك من هذا الجهاز من قبل: ' + prev[prev.length - 1] : '';
     $('jWa0').href = waLink(E.value.trim());
     try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
     setTimeout(() => E.focus(), 60);
@@ -508,30 +538,35 @@ input[type=email]:focus{outline:none;border-color:var(--gold)}
     openJoin();
   }));
   E.addEventListener('input', () => { $('jWa0').href = waLink(E.value.trim()); });
-  $('jWa0').addEventListener('click', () => { const em = E.value.trim().toLowerCase(); if (em) set('email', em); set('sent', '1'); setTimeout(paint, 400); });
-  $('jWa').addEventListener('click', () => { set('sent', '1'); setTimeout(paint, 400); });
+  $('jWa0').addEventListener('click', () => { remember(E.value.trim().toLowerCase()); setTimeout(paint, 400); });
+  $('jWa').addEventListener('click', () => { remember(E.value.trim().toLowerCase()); setTimeout(paint, 400); });
+  $('jOther').addEventListener('click', () => { show('jAsk'); E.value = ''; $('jPrev').hidden = true; E.focus(); });
+  $('jTest').addEventListener('click', () => { set('opened', '1'); dlg.close(); setTimeout(paint, 400); });
   $('jX').addEventListener('click', () => dlg.close());
   $('jDone').addEventListener('click', () => { dlg.close(); $('s2').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   $('jBack').addEventListener('click', () => { show('jAsk'); E.focus(); });
   $('jRetry').addEventListener('click', () => { show('jAsk'); E.focus(); });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  let busy = false;
   $('jF').addEventListener('submit', async e => {
     e.preventDefault();
+    if (busy) return;
     const em = E.value.trim().toLowerCase(), b = $('jGo');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { err.textContent = 'اكتب بريدا صحيحا، مثلا exemple@gmail.com'; E.focus(); return; }
+    if (!isMail(em)) { err.textContent = 'اكتب بريدا صحيحا، مثلا exemple@gmail.com'; E.focus(); return; }
     err.textContent = '';
+    if (sentList().indexOf(em) >= 0) { $('jMail2').textContent = em; show('jAgain'); return; }
     $('jMail').textContent = em;
     $('jWa').href = waLink(em);
-    const ok = () => { set('sent', '1'); set('email', em); show('jYes'); paint(); };
+    const ok = () => { remember(em); show('jYes'); paint(); };
     if (!LIVE) { ok(); return; }
-    b.disabled = true; b.textContent = 'جارٍ الإرسال…';
+    busy = true; b.disabled = true; b.textContent = 'جارٍ الإرسال…';
     try {
       const r = await fetch(FORM, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ _subject: 'تجويد العائلة: مختبر جديد', _template: 'table', _captcha: 'false', app: 'Tajweed (' + PKG + ')', email: em, android: android ? 'yes' : 'no', page: PAGE }) });
       if (!r.ok) throw new Error(r.status);
       ok();
     } catch (x) { show('jNo'); }
-    finally { b.disabled = false; b.textContent = 'أرسل بريدي'; }
+    finally { busy = false; b.disabled = false; b.textContent = 'أرسل بريدي'; }
   });
 
   // Sticky bar after the hero scrolls away.
