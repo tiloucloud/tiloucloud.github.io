@@ -325,7 +325,7 @@ a.btn{text-decoration:none}
 .celeb-top p{color:rgba(243,238,221,.85)}
 .celeb .msg{white-space:pre-line}
 .ayah2{font-family:var(--mushaf);font-size:24px;line-height:2;color:var(--gold);text-align:center}
-.notif .bell{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--em-bg);color:var(--gold-l)}
+.notif .wtrow{white-space:nowrap;display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;font-weight:600}.notif .wtrow input{font:inherit;padding:4px 8px;border:1px solid var(--line,#ccc);border-radius:9px;background:transparent;color:inherit}.notif .nbtns{display:flex;flex-direction:column;gap:6px}.notif .bell{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--em-bg);color:var(--gold-l)}
 
 /* ===== page-by-page mushaf ===== */
 body.reading{overflow:hidden;overscroll-behavior:none}
@@ -1642,14 +1642,16 @@ function vDone(){
     '<a class="btn wa" href="'+esc(wa(t))+'" target="_blank" rel="noopener">'+I('chat')+'شارك الفرحة مع العائلة</a><button class="btn quiet" data-act="donex">الحمد لله</button></div></div>';
 }
 function pushOK(){return code&&('serviceWorker' in navigator)&&('PushManager' in window)&&window.Notification}
+/* الأوقات الثابتة بتوقيت الهاتف، كما يرسلها الخادم (DEF في khatma-push/send.js) */
+function ntimes(){return 'الصباح 7:30 · وِردك '+(wtGet()||'17:30')+' · المساء 21:00 إن لم تقرأ · الملك والواقعة 22:15 · الكهف الجمعة 9:00 · ليلة الصيام 20:00'}
 function vNotif(){
   if(!pushOK()){
     var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
     return code&&ios?'<section class="inst notif"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>تنبيهات الوِرد على آيفون</b><small>أضف التطبيق إلى الشاشة الرئيسية أولاً (زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»)، ثم افتحه من هناك وفعّل التنبيهات.</small></span></section>':'';
   }
-  if(notifOn)return '<section class="inst notif on"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>التنبيهات مفعّلة</b><small>'+(ntest?esc(ntest):'رسالة كل صباح، وتذكير مساءً إن لم تقرأ، وتنبيه ليلة الصيام')+'</small></span><button class="btn sm quiet" data-act="ntest">جرّب الصوت</button></section>';
+  if(notifOn)return '<section class="inst notif on"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>التنبيهات مفعّلة</b><small>'+(ntest?esc(ntest):ntimes())+'</small><label class="wtrow">⏰ وقت وِردي <input id="wtIn" type="time" dir="ltr" value="'+esc(wtGet()||'17:30')+'"></label></span><span class="nbtns"><button class="btn sm quiet" data-act="ntest">جرّب الصوت</button><button class="btn sm quiet" data-act="open" data-v="tone">بدّل النغمة</button></span></section>';
   var den=Notification.permission==='denied';
-  return '<section class="inst notif"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>تنبيهات الوِرد</b><small>'+(den?'التنبيهات محظورة: فعّلها من إعدادات المتصفح لهذا الموقع':nerr?esc(nerr):'رسالة كل صباح، وتذكير مساءً إن لم تقرأ، وتنبيه ليلة الصيام')+'</small></span>'+
+  return '<section class="inst notif"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>تنبيهات الوِرد</b><small>'+(den?'التنبيهات محظورة: فعّلها من إعدادات المتصفح لهذا الموقع':nerr?esc(nerr):ntimes())+'</small></span>'+
     (den?'':'<button class="btn sm" data-act="notify"'+(nbusy?' disabled':'')+'>'+(nbusy?'لحظة…':'فعّل')+'</button>')+'</section>';
 }
 function b64u(s){var p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
@@ -1659,7 +1661,8 @@ function subUrl(k){return CFG.db.replace(/\/+$/,'')+'/k/'+code+'/subs/'+k+'.json
 // so a phone whose subscription expired, changed or was removed by the sender comes back by itself.
 function saveSub(sub){
   var j=sub.toJSON(),k=hkey(j.endpoint),base=CFG.db.replace(/\/+$/,'')+'/k/'+code+'/subs/';
-  return fetch(base+k+'.json',{method:'PUT',body:JSON.stringify({e:j.endpoint,k:j.keys,m:me||'',t:Date.now()})}).then(function(r){
+  var rec={e:j.endpoint,k:j.keys,m:me||'',t:Date.now(),o:new Date().getTimezoneOffset()},w=wtUtc(wtGet());rec.w=w; // w null = standard time 17:30
+  return fetch(base+k+'.json',{method:'PATCH',body:JSON.stringify(rec)}).then(function(r){
     if(!r.ok)throw new Error('تعذّر الحفظ، تحقق من الاتصال.');
     var old=null;try{old=localStorage.getItem('kf_sub');localStorage.setItem('kf_sub',k)}catch(_){}
     if(old&&old!==k)fetch(base+old+'.json',{method:'DELETE'}).catch(function(){});
@@ -1688,18 +1691,34 @@ function testNotif(reg,t,b){
     return r.showNotification(t,{body:b,icon:'icon2-192.png',badge:'icon2-192.png',dir:'rtl',lang:'ar',tag:'khatma-test',renotify:true,vibrate:[250,120,250],silent:false,data:{url:'./'}});
   });
 }
+// Keeps notifications on. Never turns them off because this window lacks the permission:
+// the same site opened in Chrome instead of the app has its own permission, and the phone
+// still gets the notifications. Heals a lost local mark or an expired subscription.
+var CSAT=0;
 function checkSub(){
   if(!pushOK()||!CFG.db)return;
+  CSAT=Date.now();
+  if(Notification.permission!=='granted'){if(notifOn){notifOn=false;render()}return}
   var had=null;try{had=localStorage.getItem('kf_sub')}catch(e){}
-  if(!had)return;
-  if(Notification.permission!=='granted'){try{localStorage.removeItem('kf_sub')}catch(e){}notifOn=false;render();return}
   navigator.serviceWorker.ready.then(function(reg){
-    return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)})});
+    return reg.pushManager.getSubscription().then(function(s){return s||(had?reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)}):null)});
   }).then(function(sub){
+    if(!sub)return;
     if(!notifOn){notifOn=true;render()}
     return saveSub(sub).catch(function(){}); // offline: try again next time
-  },function(){try{localStorage.removeItem('kf_sub')}catch(e){}notifOn=false;render()});
+  },function(){if(notifOn){notifOn=false;render()}});
 }
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-CSAT>30*60e3)checkSub()});
+/* وقت الوِرد: يُحفظ بتوقيت الهاتف ويُرسل إلى الخادم بالدقائق من منتصف الليل بتوقيت غرينتش */
+function wtGet(){try{return localStorage.getItem('kf_wt')||''}catch(e){return ''}}
+function wtUtc(v){var m=/^(\d\d):(\d\d)$/.exec(v||'');if(!m)return null;return ((+m[1]*60+ +m[2]+new Date().getTimezoneOffset())%1440+1440)%1440}
+document.addEventListener('change',function(e){
+  if(!e.target||e.target.id!=='wtIn')return;
+  var v=e.target.value||'';try{v?localStorage.setItem('kf_wt',v):localStorage.removeItem('kf_wt')}catch(_){}
+  var k=null;try{k=localStorage.getItem('kf_sub')}catch(_){}
+  if(k&&code&&CFG.db)fetch(CFG.db.replace(/\/+$/,'')+'/k/'+code+'/subs/'+k+'/w.json',{method:v?'PUT':'DELETE',body:v?String(wtUtc(v)):undefined}).catch(function(){});
+  ntest=v?'سيصلك تنبيه كل يوم في '+v+' بإذن الله: هل قرأت وِردك؟':'';render();
+});
 function syncSubMember(){checkSub()}
 function fbUrl(id){return CFG.db.replace(/\/+$/,'')+'/k/'+code+'/fb'+(id?'/'+id:'')+'.json'}
 function vBeta(){
@@ -1832,6 +1851,13 @@ function vSheet(){
     h='<h3>📥 الاستماع دون إنترنت</h3><p class="sub">القارئ: '+esc(rcCur()[1])+' · حمّل ما تحتاجه جزءاً جزءاً، فتسمع الآيات دون اتصال. الجزء يقارب '+(rcCur()[0].indexOf('64kbps')>0?'10–15':'20–30')+' ميغابايت؛ استعمل الويفي.</p>'+
       (isH()?'<p class="sub">سماع الكلمة المفردة يبقى عبر الإنترنت، ودونه تُسمَع الآية.</p>':'')+dlBox();
   }else if(k==='ass'){h=vAss();
+  }else if(k==='tone'){
+    var twa=/android-app:\/\//.test(document.referrer||'')||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches&&/Android/.test(navigator.userAgent));
+    h='<h3>🔔 نغمة التنبيهات</h3><p class="sub">الهاتف هو الذي يختار صوت التنبيه، لا التطبيق. اختر النغمة التي تحبها مرة واحدة من إعدادات الهاتف:</p>'+
+      '<div class="fsv"><b>تطبيق ختمة العائلة على أندرويد'+(twa?' (هذا الهاتف)':'')+'</b><p>الإعدادات ← التطبيقات ← ختمة العائلة ← الإشعارات ← اضغط على نوع الإشعار ← الصوت، واختر النغمة.<br>أو اضغط مطوّلاً على أي تنبيه من الختمة، ثم ⚙️ ← الصوت.</p></div>'+
+      '<div class="fsv"><b>الموقع في متصفح كروم على أندرويد</b><p>الإعدادات ← التطبيقات ← Chrome ← الإشعارات ← المواقع ← tiloucloud.github.io ← الصوت.</p></div>'+
+      '<div class="fsv"><b>آيفون والحاسوب</b><p>يُستعمل صوت التنبيه العام للجهاز، ويُغيَّر من إعدادات الأصوات فيه.</p></div>'+
+      '<button class="btn" data-act="ntest">جرّب الصوت الآن</button>';
   }else if(k==='fast'){var fn=fastNote();
     h='<h3>🌙 صيام التطوّع</h3>'+(fn?'<p class="msg">'+esc(fn.t)+'.</p>':'')+
       '<div class="fsv"><b>الاثنين والخميس</b><p>«تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأُحِبُّ أن يُعرَضَ عملي وأنا صائم» <small>رواه الترمذي وحسّنه</small></p></div>'+
@@ -2236,7 +2262,7 @@ function render0(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+
     (code?vCeleb()+vNet()+vRqNote()+vSolo()+vWird()+vComp()+vFeed()+vRace()+vExtras()+vHonor()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 87</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 88</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});

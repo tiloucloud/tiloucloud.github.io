@@ -18,6 +18,9 @@ jobs:
   send:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -38,3 +41,13 @@ jobs:
           DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
           DRY_RUN: ${{ github.event.inputs.dry == 'yes' && '1' || '' }}
         run: node send.js
+      # This workflow is started every 2 minutes from outside, while GitHub's own schedule
+      # comes hours late. Use it to start the Khatma notifications once every 15 minutes,
+      # so wird-time, morning, evening and fasting reminders go out on time.
+      - name: Start Khatma notifications every 15 minutes
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          m=$(date -u +%-M)
+          if [ $((m % 15)) -lt 2 ]; then gh workflow run khatma-notify.yml --repo "$GITHUB_REPOSITORY" -f slot=auto || echo "could not start khatma-notify"; fi

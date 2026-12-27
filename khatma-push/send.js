@@ -115,8 +115,46 @@ function buildFs(data, since, now) {
   return out;
 }
 
+// A different verse or hadith each day, and not the same one for everyone in the family.
+function pick(list, dn, id) {
+  let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return list[(dn + h) % list.length];
+}
+// Personal reminder at the time each person chose for their wird ("وقت وِردي" in the app):
+// s.w = minutes after midnight UTC. Sent once a day (s.lw = date), within 45 minutes after
+// that time, whether today's portion is read or not, with a verse or hadith.
+const hasW = (s) => s && s.w !== undefined && s.w !== null && s.w !== '' && Number.isFinite(+s.w);
+function wirdDue(s, now, today) {
+  if (!hasW(s) || s.lw === today) return false;
+  const m = now.getUTCHours() * 60 + now.getUTCMinutes();
+  return ((m - (+s.w)) % 1440 + 1440) % 1440 < 45;
+}
+function buildWird(data, msgs, now) {
+  const k = data.khatma, members = data.members || {}, subs = data.subs || {}, today = now.toISOString().slice(0, 10);
+  const days = k.days, dn = dayNo(k, now), out = [];
+  if (dn < 1 || dn > days) return { dn, out };
+  const target = (x) => Math.min(LAST, Math.ceil(LAST * Math.max(0, x) / days));
+  for (const [id, s] of Object.entries(subs)) {
+    if (!s || !s.e || !s.k) continue;
+    const m = members[s.m] || null, p = m ? (+m.p || 0) : 0;
+    if (m && p >= LAST) continue;
+    const need = target(dn) - p, name = m ? m.name : '', verse = pick(msgs.wird, dn, id);
+    let title, body;
+    if (m && need <= 0) {
+      title = '🌿 ما شاء الله، أتممت وِرد اليوم';
+      body = (name ? 'بارك الله فيك يا ' + name + '، قرأت وِرد اليوم ' + dn + ' من «' + k.name + '».\n' : '') + verse + '\nوإن زدت صفحة فهي خير تقدّمه لغدك.';
+    } else {
+      title = '📖 حان وقت وِردك' + (name ? ' يا ' + name : '');
+      body = (m ? 'بقي لك ' + pages(need) + ' لتُتمّ وِرد اليوم ' + dn + ' من «' + k.name + '».' : 'وِرد اليوم ' + dn + ' من «' + k.name + '» ينتظرك.') + '\n' + verse;
+    }
+    out.push({ id, sub: { endpoint: s.e, keys: s.k }, payload: { title, body, tag: 'khatma-wird', url: SITE } });
+  }
+  return { dn, out };
+}
+
 function buildMessages(data, msgs, slot, now) {
   if (slot === 'fast') return buildFast(data, msgs, now);
+  if (slot === 'wird') return buildWird(data, msgs, now);
   if (slot === 'kahf' || slot === 'night') return buildSunan(data, msgs, slot, now);
   const k = data.khatma, members = data.members || {}, subs = data.subs || {};
   const days = k.days, daily = Math.ceil(LAST / days), dn = dayNo(k, now);
@@ -142,7 +180,7 @@ function buildMessages(data, msgs, slot, now) {
       if (need <= 0) continue; // already read today's portion
       title = 'لم تُتمّ وِرد اليوم بعد';
       body = 'يا ' + m.name + '، بقي لك ' + pages(need) + ' لتُتمّ وِرد اليوم ' + dn + ' من «' + k.name + '».\n' +
-        'اقرأها قبل أن تنام، فـ«أحب الأعمال إلى الله أدومها وإن قل».\nولا تنسَ صلاة العشاء 🕌';
+        pick(msgs.wird, dn, id) + '\nاقرأها قبل أن تنام، ولا تنسَ صلاة العشاء 🕌';
     }
     out.push({ id, sub: { endpoint: s.e, keys: s.k }, payload: { title, body, tag: 'khatma-' + slot, url: SITE } });
   }
@@ -155,7 +193,7 @@ function buildMessages(data, msgs, slot, now) {
 const WIN = {
   am: [6 * 60 + 30, 10 * 60 + 30],     // morning message
   kahf: [7 * 60, 13 * 60],             // Friday only
-  fast: [17 * 60, 19 * 60 + 30],       // fasting tomorrow (only when tomorrow is a fasting day)
+  fast: [17 * 60, 21 * 60],            // fasting tomorrow (only when tomorrow is a fasting day)
   pm: [18 * 60 + 30, 21 * 60],         // evening reminder
   night: [21 * 60, 23 * 60],           // al-Mulk and al-Waqi'a
 };
@@ -169,6 +207,32 @@ function dueSlots(now, pn) {
   return out;
 }
 const fsOpen = (now) => now.getUTCHours() >= 7 && now.getUTCHours() < 22;
+
+// Standard local times (minutes after midnight on the phone's own clock). The app sends
+// each phone's time zone (s.o = getTimezoneOffset); phones that have not sent it yet are
+// taken as Morocco (UTC+1). The wird time can be changed in the app (s.w, minutes UTC).
+const DEF = { am: 7 * 60 + 30, kahf: 9 * 60, wird: 17 * 60 + 30, fast: 20 * 60, pm: 21 * 60, night: 22 * 60 + 15 };
+const DEF_OFFSET = -60;
+function planLocal(subs, now) {
+  const groups = new Map();
+  for (const [id, s] of Object.entries(subs || {})) {
+    if (!s || !s.e || !s.k) continue;
+    const o = Number.isFinite(+s.o) && s.o !== null && s.o !== '' ? +s.o : DEF_OFFSET;
+    const local = new Date(now.getTime() - o * 60000), lm = local.getUTCHours() * 60 + local.getUTCMinutes();
+    const ldate = local.toISOString().slice(0, 10), sent = s.ls || {};
+    for (const slot of Object.keys(DEF)) {
+      if (slot === 'kahf' && local.getUTCDay() !== 5) continue;
+      if (slot === 'fast' && !fastWhat(tomorrow(local))) continue;
+      const t = slot === 'wird' && hasW(s) ? ((+s.w - o) % 1440 + 1440) % 1440 : DEF[slot];
+      if (((lm - t) % 1440 + 1440) % 1440 >= 45 || sent[slot] === ldate) continue;
+      const key = slot + '|' + o;
+      if (!groups.has(key)) groups.set(key, { slot, local, subs: {} });
+      groups.get(key).subs[id] = s;
+    }
+  }
+  const order = Object.keys(DEF);
+  return [...groups.values()].sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
+}
 
 // Every khatma that turned on notifications registers itself under /pidx.
 // That list is private (rules deny reads), so it is read with the database
@@ -217,7 +281,7 @@ async function readKey(code, key) {
 }
 
 // What one slot sends to one family. Returns false when nothing was attempted.
-async function runSlot(code, data, msgs, slot, now, st) {
+async function runSlot(code, data, msgs, slot, now, st, mark) {
   let dn = 0, out;
   if (slot === 'fs') {
     if (!data.fs) return false;
@@ -225,10 +289,16 @@ async function runSlot(code, data, msgs, slot, now, st) {
     out = since ? buildFs(data, since, now) : []; // first run only sets the marker, so old sessions are not announced
     if (live()) await fetch(DB + '/k/' + code + '/fsn.json' + authQ(), { method: 'PUT', body: String(now.getTime()) }).catch(() => {});
   } else ({ dn, out } = buildMessages(data, msgs, slot, now));
+  if (mark) for (const o of out) o.mark = 'subs/' + o.id + '/ls/' + slot;
+  if (!out.length && slot !== 'fs') return false;
   st.fams++;
   console.log(`khatma #${st.fams}: slot=${slot} day=${dn} subscriptions=${Object.keys(data.subs || {}).length} to_send=${out.length}`);
   if (DRY) { for (const o of out) console.log('---', o.id, '\n' + o.payload.title + '\n' + o.payload.body); return true; }
   for (const o of out) {
+    if (o.mark && live()) {
+      const r = await fetch(DB + '/k/' + code + '/' + o.mark + '.json' + authQ(), { method: 'PUT', body: JSON.stringify(now.toISOString().slice(0, 10)) }).catch(() => null);
+      if (!r || !r.ok) { console.log('could not record a reminder as sent; not sending it'); continue; }
+    }
     try {
       // high urgency: phones in battery saving (Doze) get it now instead of hours later
       await webpush.sendNotification(o.sub, JSON.stringify(o.payload), { TTL: 4 * 3600, urgency: 'high' });
@@ -281,27 +351,20 @@ async function main() {
         if (data && data.khatma) await runSlot(code, data, msgs, slot, now, st);
         continue;
       }
-      // slot=auto
+      // slot=auto: every phone gets each reminder at its own local time (DEF, or the wird
+      // time the person chose), once a day, within 45 minutes after that time.
       const data = job.file ? job.data : { khatma: await readKey(code, 'khatma') };
       if (!data.khatma) continue;
-      if (!job.file) data.pn = await readKey(code, 'pn');
-      const due = dueSlots(now, data.pn);
       const wantFs = fsOpen(now);
-      if (!due.length && !wantFs) continue;
       if (!job.file) {
         if (wantFs) { data.fs = await readKey(code, 'fs'); data.fsn = await readKey(code, 'fsn'); }
         data.subs = await readKey(code, 'subs');
-        if (due.some((x) => x === 'am' || x === 'pm') || (wantFs && data.fs)) data.members = await readKey(code, 'members');
       }
       await dropStubs(code, data);
-      for (const s of due) {
-        // mark first: a run that cannot record "sent today" must not send, or every later run would send again
-        if (live()) {
-          const r = await fetch(DB + '/k/' + code + '/pn/' + s + '.json' + authQ(), { method: 'PUT', body: JSON.stringify(now.toISOString().slice(0, 10)) }).catch(() => null);
-          if (!r || !r.ok) { console.log(`slot=${s}: could not record it as sent (${r ? r.status : 'network'}); not sending`); process.exitCode = 1; continue; }
-        }
-        await runSlot(code, data, msgs, s, now, st);
-      }
+      const plan = planLocal(data.subs, now);
+      if (!plan.length && !wantFs) continue;
+      if (!job.file && (plan.length || (wantFs && data.fs))) data.members = await readKey(code, 'members');
+      for (const g of plan) await runSlot(code, { ...data, subs: g.subs }, msgs, g.slot, g.local, st, true);
       if (wantFs && data.fs) await runSlot(code, data, msgs, 'fs', now, st);
     } catch {
       console.warn('Skipped a family after a read failure');
@@ -312,4 +375,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
-module.exports = { buildMessages, buildFs, fill, dayNo, dueSlots, fastWhat };
+module.exports = { buildMessages, buildFs, buildWird, fill, dayNo, dueSlots, fastWhat, wirdDue, planLocal, DEF };
