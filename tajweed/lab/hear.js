@@ -6,7 +6,7 @@ G.tjLoad=function(url,onProgress){if(sess)return Promise.resolve(sess);
  ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=window.TJ_ORT||'../ort/';
  return fetch(url).then(function(r){if(!r.ok)throw new Error('model '+r.status);var tot=+r.headers.get('content-length')||0;if(!r.body||!onProgress)return r.arrayBuffer();
   var rd=r.body.getReader(),ch=[],got=0;return (function pump(){return rd.read().then(function(x){if(x.done){var b=new Uint8Array(got),o=0;ch.forEach(function(c){b.set(c,o);o+=c.length});return b.buffer}ch.push(x.value);got+=x.value.length;onProgress(got,tot);return pump()})})()})
- .then(function(buf){return ort.InferenceSession.create(buf,{executionProviders:['wasm']})}).then(function(s){sess=s;return s})};
+ .then(function(buf){var f=fixConvInteger(buf);G.tjFix=f.count;return ort.InferenceSession.create(new Uint8Array(f.buf),{executionProviders:['wasm']})}).then(function(s){sess=s;return s})};
 G.tjTo16k=function(arrayBuf){var AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
  return new Promise(function(ok,no){ac.decodeAudioData(arrayBuf.slice(0),ok,no)}).then(function(ab){try{ac.close()}catch(e){}
   var n=Math.ceil(ab.duration*16000),oc=new OfflineAudioContext(1,n,16000),src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start();return oc.startRendering()})
