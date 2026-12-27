@@ -16,7 +16,7 @@ const LAST = 604;
 function slotNow() {
   const s = (process.env.SLOT || '').trim();
   if (s === 'am' || s === 'pm' || s === 'kahf' || s === 'night' || s === 'fs') return s;
-  return new Date().getUTCHours() < 13 ? 'am' : 'pm';
+  return 'auto';
 }
 function dayNo(k, now) {
   const [y, m, d] = k.start.split('-').map(Number);
@@ -117,6 +117,25 @@ function buildMessages(data, msgs, slot, now) {
   return { dn, out };
 }
 
+// GitHub starts scheduled runs late (often by hours) and skips many, so a run does not
+// trust its own cron line. In slot=auto every run sends whatever is due now and was not
+// sent yet today (markers under /k/<code>/pn), inside these UTC windows [from, to) in minutes.
+const WIN = {
+  am: [6 * 60 + 30, 10 * 60 + 30],     // morning message
+  kahf: [7 * 60, 13 * 60],             // Friday only
+  pm: [18 * 60 + 30, 21 * 60],         // evening reminder
+  night: [21 * 60, 23 * 60],           // al-Mulk and al-Waqi'a
+};
+function dueSlots(now, pn) {
+  const m = now.getUTCHours() * 60 + now.getUTCMinutes(), today = now.toISOString().slice(0, 10), out = [];
+  for (const [slot, [a, b]] of Object.entries(WIN)) {
+    if (slot === 'kahf' && now.getUTCDay() !== 5) continue;
+    if (m >= a && m < b && (pn || {})[slot] !== today) out.push(slot);
+  }
+  return out;
+}
+const fsOpen = (now) => now.getUTCHours() >= 7 && now.getUTCHours() < 22;
+
 // Every khatma that turned on notifications registers itself under /pidx.
 // That list is private (rules deny reads), so it is read with the database
 // secret when one is configured; without it only KHATMA_CODE is served.
@@ -153,60 +172,110 @@ async function readForSlot(code, slot) {
   return data;
 }
 
+const SECRET = process.env.DB_SECRET || '';
+const authQ = () => (SECRET ? '?auth=' + encodeURIComponent(SECRET) : '');
+const live = () => !DRY && DB && process.env.DATA_FILE == null;
+
+async function readKey(code, key) {
+  const r = await fetch(DB + '/k/' + code + '/' + key + '.json');
+  if (!r.ok) throw new Error('read ' + r.status);
+  return r.json();
+}
+
+// What one slot sends to one family. Returns false when nothing was attempted.
+async function runSlot(code, data, msgs, slot, now, st) {
+  let dn = 0, out;
+  if (slot === 'fs') {
+    if (!data.fs) return false;
+    const since = +data.fsn || 0;
+    out = since ? buildFs(data, since, now) : []; // first run only sets the marker, so old sessions are not announced
+    if (live()) await fetch(DB + '/k/' + code + '/fsn.json' + authQ(), { method: 'PUT', body: String(now.getTime()) }).catch(() => {});
+  } else ({ dn, out } = buildMessages(data, msgs, slot, now));
+  st.fams++;
+  console.log(`khatma #${st.fams}: slot=${slot} day=${dn} subscriptions=${Object.keys(data.subs || {}).length} to_send=${out.length}`);
+  if (DRY) { for (const o of out) console.log('---', o.id, '\n' + o.payload.title + '\n' + o.payload.body); return true; }
+  for (const o of out) {
+    try {
+      // high urgency: phones in battery saving (Doze) get it now instead of hours later
+      await webpush.sendNotification(o.sub, JSON.stringify(o.payload), { TTL: 4 * 3600, urgency: 'high' });
+      st.sent++;
+    } catch (e) {
+      if (e.statusCode === 404 || e.statusCode === 410) {
+        st.gone++;
+        if (live()) await fetch(DB + '/k/' + code + '/subs/' + o.id + '.json', { method: 'DELETE' }).catch(() => {});
+      } else { st.failed++; console.log('send failed', o.id, e.statusCode || e.message); }
+    }
+  }
+  return true;
+}
+
+// Old app versions left records with only a member id (no endpoint) after the sender
+// removed an expired subscription. They can never receive anything: tidy them away.
+async function dropStubs(code, data) {
+  const subs = data.subs || {};
+  for (const [id, x] of Object.entries(subs)) {
+    if (x && x.e && x.k) continue;
+    delete subs[id];
+    if (live()) await fetch(DB + '/k/' + code + '/subs/' + id + '.json', { method: 'DELETE' }).catch(() => {});
+    console.log('removed an empty subscription record');
+  }
+}
+
 async function main() {
   const msgs = JSON.parse(fs.readFileSync(path.join(__dirname, 'msgs.json'), 'utf8'));
-  const slot = slotNow(), now = new Date();
+  const slot = slotNow(), now = process.env.NOW ? new Date(process.env.NOW) : new Date();
   const h = now.getUTCHours();
-  const late = { am: h >= 12, pm: h >= 22 || h < 12, kahf: h < 5 || h >= 16, night: h < 19 || h >= 23, fs: h < 7 || h >= 22 }[slot];
-  if (!process.env.FORCE && late) {
-    console.log(`slot=${slot} started too late (${h}:00 UTC); skipping so nobody is woken up.`); return;
+  const st = { sent: 0, gone: 0, failed: 0, fams: 0 };
+  if (slot !== 'auto') {
+    const late = { am: h >= 12, pm: h >= 22 || h < 12, kahf: h < 5 || h >= 16, night: h < 19 || h >= 23, fs: h < 7 || h >= 22 }[slot];
+    if (!process.env.FORCE && late) {
+      console.log(`slot=${slot} started too late (${h}:00 UTC); skipping so nobody is woken up.`); return;
+    }
   }
   let jobs;
-  if (process.env.DATA_FILE) jobs = [{ code: CODE || 'file', data: JSON.parse(fs.readFileSync(process.env.DATA_FILE, 'utf8')) }];
+  if (process.env.DATA_FILE) jobs = [{ code: CODE || 'file', data: JSON.parse(fs.readFileSync(process.env.DATA_FILE, 'utf8')), file: true }];
   else {
     if (!DB) throw new Error('DB is required');
-    jobs = [];
-    for (const c of await listCodes()) {
-      try {
-        const data = await readForSlot(c, slot);
-        if (data) jobs.push({ code: c, data });
-      } catch {
-        console.warn('Skipped a family after a read failure');
-        process.exitCode = 1;
-      }
-    }
+    jobs = (await listCodes()).map((code) => ({ code }));
   }
   if (!DRY) { if (!PRIV || !PUB) throw new Error('VAPID keys are required'); webpush.setVapidDetails(SITE, PUB, PRIV); }
-  let sent = 0, gone = 0, failed = 0, fams = 0;
-  for (const { code, data } of jobs) {
-    if (!data || !data.khatma) continue;
-    let dn = 0, out;
-    if (slot === 'fs') {
-      if (!data.fs) continue;
-      const since = +data.fsn || 0;
-      out = since ? buildFs(data, since, now) : []; // first run only sets the marker, so old sessions are not announced
-      if (!DRY && DB && process.env.DATA_FILE == null) {
-        const SECRET = process.env.DB_SECRET || '';
-        await fetch(DB + '/k/' + code + '/fsn.json' + (SECRET ? '?auth=' + encodeURIComponent(SECRET) : ''), { method: 'PUT', body: String(now.getTime()) }).catch(() => {});
+  for (const job of jobs) {
+    const { code } = job;
+    try {
+      if (slot !== 'auto') {
+        const data = job.file ? job.data : await readForSlot(code, slot);
+        if (data && data.khatma) await runSlot(code, data, msgs, slot, now, st);
+        continue;
       }
-    } else ({ dn, out } = buildMessages(data, msgs, slot, now));
-    fams++;
-    console.log(`khatma #${fams}: slot=${slot} day=${dn} subscriptions=${Object.keys(data.subs || {}).length} to_send=${out.length}`);
-    if (DRY) { for (const o of out) console.log('---', o.id, '\n' + o.payload.title + '\n' + o.payload.body); continue; }
-    for (const o of out) {
-      try {
-        await webpush.sendNotification(o.sub, JSON.stringify(o.payload), { TTL: 6 * 3600 });
-        sent++;
-      } catch (e) {
-        if (e.statusCode === 404 || e.statusCode === 410) {
-          gone++;
-          await fetch(DB + '/k/' + code + '/subs/' + o.id + '.json', { method: 'DELETE' }).catch(() => {});
-        } else { failed++; console.log('send failed', o.id, e.statusCode || e.message); }
+      // slot=auto
+      const data = job.file ? job.data : { khatma: await readKey(code, 'khatma') };
+      if (!data.khatma) continue;
+      if (!job.file) data.pn = await readKey(code, 'pn');
+      const due = dueSlots(now, data.pn);
+      const wantFs = fsOpen(now);
+      if (!due.length && !wantFs) continue;
+      if (!job.file) {
+        if (wantFs) { data.fs = await readKey(code, 'fs'); data.fsn = await readKey(code, 'fsn'); }
+        data.subs = await readKey(code, 'subs');
+        if (due.some((x) => x === 'am' || x === 'pm') || (wantFs && data.fs)) data.members = await readKey(code, 'members');
       }
+      await dropStubs(code, data);
+      for (const s of due) {
+        // mark first: a run that cannot record "sent today" must not send, or every later run would send again
+        if (live()) {
+          const r = await fetch(DB + '/k/' + code + '/pn/' + s + '.json' + authQ(), { method: 'PUT', body: JSON.stringify(now.toISOString().slice(0, 10)) }).catch(() => null);
+          if (!r || !r.ok) { console.log(`slot=${s}: could not record it as sent (${r ? r.status : 'network'}); not sending`); process.exitCode = 1; continue; }
+        }
+        await runSlot(code, data, msgs, s, now, st);
+      }
+      if (wantFs && data.fs) await runSlot(code, data, msgs, 'fs', now, st);
+    } catch {
+      console.warn('Skipped a family after a read failure');
+      process.exitCode = 1;
     }
   }
-  console.log(`khatmas=${fams} sent=${sent} removed_expired=${gone} failed=${failed}`);
+  console.log(`slot=${slot} khatmas=${st.fams} sent=${st.sent} removed_expired=${st.gone} failed=${st.failed}`);
 }
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
-module.exports = { buildMessages, buildFs, fill, dayNo };
+module.exports = { buildMessages, buildFs, fill, dayNo, dueSlots };
