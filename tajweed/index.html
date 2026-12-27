@@ -559,7 +559,7 @@ function aiRun(k,force){var m=MINE[k];if(!m)return;var box=aiBox(k);if(!box)retu
  aiLoad().then(function(){return tjAI.has()}).then(function(has){if(!has&&!S.aiOk&&!force){AIR[k]={ask:1};aiShow(k,AIR[k]);return}
   aiShow(k,{busy:has?'أستمع لتلاوتك…':'جارٍ تنزيل المصحّح…',p:has?undefined:0});
   return tjAI.ensure(function(p){aiShow(k,{busy:'جارٍ تنزيل المصحّح…',p:p})}).then(function(){if(!S.aiOk){S.aiOk=1;save()}aiShow(k,{busy:'أستمع لتلاوتك…'});return tjAI.check(k,m.b,ri.r,ri.n)})
-  .then(function(o){AIR[k]=o;aiShow(k,o);if(snd)aiSay(o,null,k);else if(!o.unclear)gwGo(k)})})
+  .then(function(o){AIR[k]=o;aiShow(k,o);try{var dd=document.createElement('div');dd.style.cssText='font-size:12px;color:#a33;margin-top:6px';dd.textContent='اختبار: التسجيل '+(window.__recDur||0).toFixed(1)+' ث، الآية '+(window.__fakeDur||0).toFixed(1)+' ث، الانتظار بعد التوقف '+((Date.now()-(window.__tStop||Date.now()))/1000).toFixed(1)+' ث';box.appendChild(dd)}catch(e){}if(snd)aiSay(o,null,k);else if(!o.unclear)gwGo(k)})})
  .catch(function(e){AIR[k]={err:navigator.onLine===false?'يحتاج التنزيل الأول إلى الإنترنت':'تعذّر تشغيل المصحّح الآلي على هذا الجهاز',why:String(e&&e.message||e).slice(0,160)};aiShow(k,AIR[k]);gwGo(k)})}
 var MIC='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',PLAY='<path d="M8 5v14l11-7z" fill="currentColor"/>',CMP='<path d="M4 8h13l-3-3M20 16H7l3 3"/>',BIN='<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>';
 function idbOpen(){if(!idb)idb=new Promise(function(ok,no){try{var r=indexedDB.open('tj_rec',1);r.onupgradeneeded=function(){r.result.createObjectStore('r')};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}catch(e){no(e)}});return idb}
@@ -588,7 +588,7 @@ function recStart(k,btn){stop(1);var m0=document.querySelector('.mic.cue');if(m0
   try{mr=new MediaRecorder(ms,ty?{mimeType:ty,audioBitsPerSecond:48000}:{})}catch(e){mr=new MediaRecorder(ms)}
   var ch=[],t0=Date.now(),r={k:k,mr:mr};recNow=r;
   mr.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
-  mr.onstop=function(){vadEnd(r);ms.getTracks().forEach(function(t){t.stop()});clearInterval(r.iv);clearTimeout(r.to);if(recNow===r)recNow=null;
+  mr.onstop=function(){window.__tStop=Date.now();window.__recDur=(Date.now()-t0)/1000;vadEnd(r);ms.getTracks().forEach(function(t){t.stop()});clearInterval(r.iv);clearTimeout(r.to);if(recNow===r)recNow=null;
    var b=new Blob(ch,{type:(mr.mimeType||ty||'audio/webm').split(';')[0]}),live=document.querySelector('.mic.live[data-v="'+k+'"]');if(live)live.classList.remove('live');
    if(Date.now()-t0<800||!b.size){if(live)micLabel(live);toast('التسجيل قصير جداً. اضغط «سجّل» ثم اقرأ المثال');return}
    minePut(k,b);delete AIR[k];var ob=aiBox(k);if(ob){ob.hidden=true;ob.innerHTML=''}if(live)micLabel(live);fillMine();if(S.aiOk||(GW&&GW.k===k))setTimeout(function(){aiRun(k)},300);toast('حُفظ تسجيلك. استمع إليه وقارنه بتلاوة القارئ')};
