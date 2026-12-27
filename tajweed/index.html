@@ -92,6 +92,16 @@ p{margin:6px 0 10px}
 .welcome .hi{font:700 21px var(--display);color:var(--gold-l);margin:8px 0}
 .welcome input,.field{width:min(100%,320px);min-height:52px;border-radius:14px;border:2px solid var(--gold-l);background:#ffffff12;color:#fff;font-size:18px;text-align:center;padding:0 14px;margin:6px 0 14px}
 .welcome .btn{max-width:320px}
+.intro{max-width:360px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#eaf4f0}
+.intro h2{font-size:clamp(28px,8vw,38px)!important}
+.intro p{margin:0;line-height:1.9;font-size:17px}
+.intro .q{font-family:var(--mushaf);font-size:30px;color:#fff;line-height:1.8}
+.intro .hd{background:#ffffff14;border:1px solid #ffffff2e;border-radius:16px;padding:12px 14px;font-size:16px}
+.intro ul{list-style:none;margin:4px 0;padding:0;text-align:start;display:grid;gap:8px;font-size:17px}
+.intro li::before{content:'✦';color:var(--gold-l);margin-inline-end:8px}
+.intro video{width:100%;border-radius:16px;background:#0006;aspect-ratio:9/16;max-height:52vh}
+.dots{display:flex;gap:7px;margin:6px 0}.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff40}.dots i.on{background:var(--gold-l)}
+.nrow{display:flex;align-items:center;gap:10px}.nrow p{flex:1;margin:0}
 .field{background:var(--surface);color:var(--ink);border-color:var(--line);width:100%}
 /* course */
 .lessons{display:grid;gap:10px}
@@ -214,7 +224,7 @@ p{margin:6px 0 10px}
 <script>
 (function(){
 'use strict';
-var V='0.32',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
+var V='0.33',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
 /* recorded audio clips available in a/ */
 var AV='intro p0 p1 p2 p3 p4 p5 p6 qok qno tip'.split(' ');
 AV.push('go_rec','ai_ok','ai_ok_part','ai_unclear','ai_one','ai_many','ai_end','f_ms2','f_ms4','f_ms6','f_ml2','f_ml4','f_ms','f_ml','f_maddgone','f_maddplus','f_uneven','f_ghunnah','f_ikhfa_izhar','f_ikhfa_short','f_iqlab','f_idgham','f_idghunnah','f_shadda','f_qalqalah','f_hidn','f_hidm','f_letter','f_va','f_vu','f_vi','f_drop','f_add','f_word','f_other');// spoken notes of the automatic correction, in the user's voice
@@ -491,7 +501,7 @@ var F=ls('tj_f')||{},kfAuto=false;
 (function(){try{var kc=localStorage.getItem('kf_code'),km=localStorage.getItem('kf_me');if(!kc||!/^[A-Za-z0-9_-]{6,64}$/.test(kc))return;
  if(!F.code){F={code:kc};if(km)F.me=km;kfAuto=true;ls('tj_f',F)}else if(F.code===kc&&!F.me&&km){F.me=km;kfAuto=true;ls('tj_f',F)}}catch(e){}})();
 var snd=S.snd!==false,fz=S.fz||32;
-function save(){ls('tj_s',S);pushSoon()}
+function save(){ls('tj_s',S);pushSoon();if(typeof nSync==='function')setTimeout(nSync,0)}
 document.documentElement.style.setProperty('--q',fz+'px');
 function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function touchDay(){var t=today();if(S.days.indexOf(t)<0){S.days.push(t);if(S.days.length>60)S.days.shift()}}
@@ -611,8 +621,15 @@ function setBar(h){if(h){bar.hidden=false;barin.innerHTML=h;document.body.classL
 function setNav(on){var it=[['home','الرئيسية'],['idx','الفهرس'],['fam','التحدي'],['set','الإعدادات']];navEl.innerHTML=it.map(function(x){return '<button data-a="nav-'+x[0]+'" class="'+(on===x[0]?'on':'')+'">'+svg(ICON[x[0]])+x[1]+'</button>'}).join('')}
 function toast(t){var o=document.querySelector('.toast');if(o)o.remove();var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
 
+var INTRO=[
+ {h:'أهلاً بك في تجويد العائلة',b:'<p>تطبيق يعلّمك أحكام التجويد برواية ورش عن نافع، درساً بعد درس، بالشرح الصوتي والأمثلة من القرآن الكريم.</p><p>تتعلّم وحدك أو مع أهلك، في دقائق قليلة كل يوم.</p>'},
+ {h:'لماذا نتعلّم التجويد؟',b:'<p>قال الله تعالى:</p><p class="q">﴿وَرَتِّلِ الْقُرْءَانَ تَرْتِيلًا﴾</p><p class="hd">قال رسول الله ﷺ: «الماهرُ بالقرآن مع السَّفَرةِ الكرامِ البَرَرة، والذي يقرأ القرآن ويتتعتعُ فيه وهو عليه شاقٌّ له أجران» (متفق عليه)</p><p>التجويد يحفظ لسانك من الخطأ في كلام الله، ويجعل تلاوتك أجمل وأقرب إلى ما نزل به.</p>'},
+ {h:'كيف تتعلّم هنا؟',b:'<video src="intro.mp4" controls playsinline preload="metadata" poster="intro.jpg" onerror="this.remove()"></video><ul><li>دروس قصيرة تسمع شرحها بالصوت</li><li>أمثلة ملوّنة تريك الحكم في الآية</li><li>تسجّل تلاوتك فيصحّحها لك التطبيق</li><li>تتحدّى أهلك وتجمع النقاط والأوسمة</li><li>تذكير يومي بدرسك القادم إن شئت</li></ul>'}];
 function vWelcome(){
  var n=S.name;
+ if((!n&&!S.intro)||st.rp){var i=st.ip||0,it=INTRO[i];
+  app.innerHTML='<section class="welcome zel"><div class="intro">'+(i===0?'<img class="wicon" src="icon-512.png" alt="تجويد العائلة">':'')+'<h2>'+it.h+'</h2>'+it.b+'</div><div class="dots">'+INTRO.map(function(x,j){return '<i class="'+(j===i?'on':'')+'"></i>'}).join('')+'</div><button class="btn" data-a="inext">'+(i<INTRO.length-1?'التالي':'هيا نبدأ')+'</button>'+(i<INTRO.length-1?'<button class="lnk" style="color:#cfe3dc" data-a="iskip">تخطَّ</button>':'')+'</section>';
+  setBar('');return}
  app.innerHTML='<section class="welcome zel"><img class="wicon" src="icon-512.png" alt="تجويد العائلة">'+'<p class="bism" aria-label="بسم الله الرحمن الرحيم">﷽</p><h2>تجويد العائلة</h2><p class="sub">تعلّم أحكام التجويد برواية ورش عن نافع</p>'+
  (n?'<p class="hi">مرحباً بعودتك يا '+esc(n)+'</p>':'<input id="nm" maxlength="24" placeholder="اكتب اسمك هنا" aria-label="اسمك" autocomplete="given-name">')+
  '<button class="btn" data-a="enter">'+(n?'متابعة التعلّم':'هيا نبدأ')+'</button><p class="ver" style="color:#b9d3cb">الإصدار '+V+'</p></section>';
@@ -629,7 +646,8 @@ function vHome(){
  '<div class="card"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">تقدّمك</h3><b style="font:700 20px var(--display);color:var(--gold)">'+npts(points())+'</b></div>'+
  '<div class="meter"><i style="width:'+Math.round(done/LS.length*100)+'%"></i></div><p class="muted" style="margin:0;font-size:14px">أتممت '+done+' من '+LS.length+' دروس · الدرس '+ORD[hi]+': '+pd+' من '+hn+' صفحات · التمرين '+(hp.q||0)+' من '+LS[hi].Q.length+'</p></div>'+
  '<button class="btn" data-a="start">'+(ci<0?'أعد الدروس من بدايتها':(pd?'تابع':'ابدأ')+' الدرس '+ORD[ci])+'</button>'+
- '<div class="row2" style="margin-top:10px"><button class="btn sec2" data-a="nav-idx">الفهرس</button><button class="btn sec2" data-a="nav-fam">تحدّي العائلة</button></div>';
+ '<div class="row2" style="margin-top:10px"><button class="btn sec2" data-a="nav-idx">الفهرس</button><button class="btn sec2" data-a="nav-fam">تحدّي العائلة</button></div>'+
+ (started&&pushOK()&&!nOn()&&!S.nAsk?'<div class="card" style="margin-top:12px"><div class="nrow"><p><b>ذكّرني بدرسي القادم</b><br><span class="muted" style="font-size:14px">تنبيه واحد في المساء، إن لم تتعلّم يومها.</span></p></div><div class="row2" style="margin-top:10px"><button class="btn" data-a="nton">ذكّرني</button><button class="btn sec2" data-a="ntno">لا، شكراً</button></div></div>':'');
  cur='مرحباً بك في تجويد العائلة. التجويد هو إعطاء كل حرف حقه ومستحقه عند تلاوة القرآن الكريم. سنتعلم معاً أحكام التجويد برواية ورش عن نافع، درساً بعد درس. نبدأ بالدرس الأول: أحكام النون الساكنة والتنوين.';curKey='intro';
  setBar('');
 }
@@ -688,6 +706,22 @@ function vResult(){
  setBar('<button class="btn ghost" data-a="nav-fam">التحدي</button>'+(st.wrong.length?'<button class="btn" data-a="retry">أعد الأخطاء</button>':'<button class="btn" data-a="quiz">تمرين جديد</button>'));
 }
 /* family */
+/* daily reminder of the next lesson (web push, sent once a day by a scheduled job) */
+var VAPID='BK9pSZwhnJPm5ignUy7GkbfL49n9_lZbgnHEq6K5TeOaT5zDzkJp5RF0DbjShH-zWK-lDdx2SqQjcBrLsHDPNQc',nBusy=false;
+function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function b64u(t){var p='='.repeat((4-t.length%4)%4),r=atob((t+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function hkey(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return 's'+h.toString(36)+t.length.toString(36)}
+function nextLbl(){var ci=curL();if(ci<0)return 'المراجعة والتمارين';return LS[ci].t+'، الصفحة '+(pagesDone(ci)+1)+' من '+LS[ci].P.length}
+function nOn(){return !!ls('tj_sub')}
+function nUrl(){var n=ls('tj_sub');return n?DB+'/k/'+n.c+'/tj/subs/'+n.k+'.json':null}
+function enableNotif(){if(!pushOK()||nBusy)return;nBusy=true;
+ Notification.requestPermission().then(function(q){if(q!=='granted')throw new Error('لم تسمح بالتنبيهات. تستطيع السماح بها من إعدادات الهاتف.');return navigator.serviceWorker.ready})
+ .then(function(reg){return reg.pushManager.getSubscription().then(function(x){return x||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)})})})
+ .then(function(sub){var j=sub.toJSON(),k=hkey(j.endpoint),c=F.code||S.pc||(S.pc=rid(20));save();
+  return fetch(DB+'/k/'+c+'/tj/subs/'+k+'.json',{method:'PUT',body:JSON.stringify({e:j.endpoint,k:j.keys,m:F.me||'',n:nextLbl(),at:Date.now(),t:Date.now()})}).then(function(r){if(!r.ok)throw new Error('تعذّر الحفظ، تحقّق من الإنترنت.');ls('tj_sub',{c:c,k:k});fetch(DB+'/pidx/'+c+'.json',{method:'PUT',body:'true'}).catch(function(){});toast('سنذكّرك بدرسك كل مساء إن لم تتعلّم يومها')})})
+ .catch(function(e){toast(e&&e.message&&/[\u0600-\u06FF]/.test(e.message)?e.message:'تعذّر تفعيل التذكير على هذا الهاتف')}).then(function(){nBusy=false;S.nAsk=1;save();var o=document.querySelector('.sheet');if(o){o.remove();vSettings()}else render()})}
+function disableNotif(){var u=nUrl();if(u)fetch(u,{method:'DELETE'}).catch(function(){});ls('tj_sub',null);try{navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(x){if(x)x.unsubscribe()})}catch(e){}toast('أوقفتُ التذكير');var o=document.querySelector('.sheet');if(o){o.remove();vSettings()}}
+var nLast='';function nSync(){var u=nUrl();if(!u)return;var v=nextLbl()+'|'+today();if(v===nLast)return;nLast=v;fetch(u.replace(/\.json$/,'')+'.json',{method:'PATCH',body:JSON.stringify({n:nextLbl(),at:Date.now(),m:F.me||''})}).catch(function(){})}
 var LB=[],MEM=[],famMsg='';
 function fget(path){return fetch(DB+'/k/'+F.code+path+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
 function fput(path,v){return fetch(DB+'/k/'+F.code+path+'.json',{method:'PUT',body:JSON.stringify(v)}).then(function(r){if(!r.ok)throw r.status})}
@@ -744,7 +778,9 @@ function vSettings(){
  '<div class="srow"><span>حجم خط الآيات</span><span class="row2"><button class="sz" data-a="fz" data-v="-4">أ−</button><button class="sz" data-a="fz" data-v="4">أ+</button></span></div>'+
  '<div class="srow"><span>تشغيل الشرح تلقائياً</span><button class="sz" data-a="auto" style="padding:0 14px">'+(S.auto===false?'متوقّف':'مُشغّل')+'</button></div>'+'<div class="srow"><span>الصوت</span><button class="sz" data-a="snd" style="padding:0 14px">'+(snd?'مُشغّل':'متوقّف')+'</button></div>'+
  '<div class="srow"><span>اسمك</span><input class="field" id="sn" style="max-width:180px;margin:0;min-height:44px" maxlength="24" value="'+esc(S.name||'')+'"></div>'+
- (MR&&S.aiOk?'<div class="srow"><span>المصحّح الآلي<small class="muted" style="display:block;font-size:12.5px">ملف منزّل في جهازك (نحو 34 ميغا)</small></span><button class="sz" data-a="maidrop" style="padding:0 14px">احذفه</button></div>':'')+(MR?'<div class="srow"><span>تسجيلات تلاوتك<small class="muted" style="display:block;font-size:12.5px">محفوظة في جهازك فقط</small></span><button class="sz" data-a="mdelall" style="padding:0 14px">احذفها</button></div>':'')+'<div class="srow"><span>البدء من جديد<small class="muted" style="display:block;font-size:12.5px">يصفّر دروسك ونقاطك أنت فقط</small></span><button class="sz" data-a="mreset" style="padding:0 14px">ابدأ</button></div>'+(F.code?'<div class="srow"><span>تحدّي العائلة</span><button class="sz" data-a="fleave" style="padding:0 14px">مغادرة</button></div>':'')+
+ (MR&&S.aiOk?'<div class="srow"><span>المصحّح الآلي<small class="muted" style="display:block;font-size:12.5px">ملف منزّل في جهازك (نحو 34 ميغا)</small></span><button class="sz" data-a="maidrop" style="padding:0 14px">احذفه</button></div>':'')+(MR?'<div class="srow"><span>تسجيلات تلاوتك<small class="muted" style="display:block;font-size:12.5px">محفوظة في جهازك فقط</small></span><button class="sz" data-a="mdelall" style="padding:0 14px">احذفها</button></div>':'')+(pushOK()?'<div class="srow"><span>تذكير يومي بدرسك<small class="muted" style="display:block;font-size:12.5px">مساءً، إن لم تتعلّم يومها</small></span><button class="sz" data-a="'+(nOn()?'ntoff':'nton')+'" style="padding:0 14px">'+(nOn()?'مُشغّل':'متوقّف')+'</button></div>':'')+
+ '<div class="srow"><span>تعرّف على التطبيق</span><button class="sz" data-a="ireplay" style="padding:0 14px">اعرض</button></div>'+
+ '<div class="srow"><span>البدء من جديد<small class="muted" style="display:block;font-size:12.5px">يصفّر دروسك ونقاطك أنت فقط</small></span><button class="sz" data-a="mreset" style="padding:0 14px">ابدأ</button></div>'+(F.code?'<div class="srow"><span>تحدّي العائلة</span><button class="sz" data-a="fleave" style="padding:0 14px">مغادرة</button></div>':'')+
  '<p class="ver"><a href="privacy.html" style="color:inherit">سياسة الخصوصية</a></p><p class="ver">الإصدار '+V+' · Galaxy Adventure Studio</p><button class="btn" data-a="sclose">تم</button></div>';
  document.body.appendChild(d);
 }
@@ -766,6 +802,12 @@ document.addEventListener('click',function(e){
  var b=e.target.closest('[data-a],[data-l]');if(!b)return;
  if(b.dataset.l){var i=LK.indexOf(b.dataset.l);playSeq(['l'+i],null,LN[b.dataset.l]);return}
  var a=b.dataset.a,v=b.dataset.v;
+ if(a==='inext'){st.ip=(st.ip||0)+1;if(st.ip>=INTRO.length){S.intro=1;st.ip=0;st.rp=0;save()}vWelcome();window.scrollTo(0,0);return}
+ if(a==='iskip'){S.intro=1;st.ip=0;st.rp=0;save();vWelcome();return}
+ if(a==='ireplay'){var s9=document.querySelector('.sheet');if(s9)s9.remove();stop();st.ip=0;st.rp=1;st.v='welcome';setNav('');vWelcome();window.scrollTo(0,0);return}
+ if(a==='nton'){enableNotif();return}
+ if(a==='ntoff'){disableNotif();return}
+ if(a==='ntno'){S.nAsk=1;save();render();return}
  if(a==='enter'){var nm=document.getElementById('nm');if(nm&&nm.value.trim()){S.name=nm.value.trim();save()}touchDay();save();go(F.code&&!F.me?'fam':'home');return}
  if(a.indexOf('nav-')===0){var t=a.slice(4);if(t==='set'){vSettings();return}go({home:'home',idx:'index',fam:'fam'}[t]);return}
  if(a==='listen'){if(b.classList.contains('on')){stop();return}if(st.v==='lesson')playItems(guide(),b);else playSeq([curKey],b,cur);return}
