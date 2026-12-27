@@ -34,7 +34,16 @@ function friendly(n,rule){var r=n.rule;
  if(r==='added')return cg?'زيادة صوت «'+cg+'»':'زيادة في النطق';
  return n.msg}
 function plainWord(w){return w.replace(/[\u06EA\u06EC\u06D6-\u06DC\u06DF\u06E0\u06E2\u06ED\u08F0-\u08F2\u200F]/g,'')}
-function judge(ref,h,rule,ruleName){var heard=h.heard;
+// find the part of what was heard that best matches the example (the learner may read the whole ayah)
+function cut(ph,h){var hd=h.heard,n=ph.length,m=hd.length;if(m<=n*1.3)return h;
+ var prev=new Array(m+1),cur,st=new Array(m+1),cst;for(var j=0;j<=m;j++){prev[j]=0;st[j]=j}
+ for(var i=1;i<=n;i++){cur=new Array(m+1);cst=new Array(m+1);cur[0]=i;cst[0]=0;
+  for(j=1;j<=m;j++){var a=prev[j-1]+(ph[i-1]===hd[j-1]?0:1),b=prev[j]+1,c=cur[j-1]+1;
+   if(a<=b&&a<=c){cur[j]=a;cst[j]=st[j-1]}else if(b<=c){cur[j]=b;cst[j]=st[j]}else{cur[j]=c;cst[j]=cst[j-1]}}
+  prev=cur;st=cst}
+ var be=1e9,e=m;for(j=0;j<=m;j++)if(prev[j]<be){be=prev[j];e=j}var s=st[e];if(e<=s)return h;
+ return {heard:hd.slice(s,e),probs:h.probs.slice(s,e),times:h.times.slice(s,e).concat([h.times[e]])}}
+function judge(ref,h,rule,ruleName){h=cut(ref.ph,h);var heard=h.heard;
  if(heard.length<ref.ph.length*0.4||levDistance(ref.ph,heard)>ref.ph.length*0.6)return {unclear:true,heard:heard};
  var res=tjListen(ref,heard,h.probs,h.times),skip={};(ref.rf||[]).forEach(function(x){skip[x[0]+':'+x[1]]=1});
  var tw={};(ref.tw||[]).forEach(function(i){tw[i]=1});
