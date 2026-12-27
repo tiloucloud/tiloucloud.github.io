@@ -129,7 +129,8 @@ p{margin:6px 0 10px}
 .mic{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13.5px var(--body)}
 .mic svg{width:15px;height:15px}
 .mic.live{background:#b23a2a;border-color:#b23a2a;color:#fff}
-.mic.cue{border-color:var(--gold);animation:hint 1.4s ease-in-out infinite}
+.mic.cue{border-color:var(--gold);animation:cuep 1.4s ease-in-out infinite}
+@keyframes cuep{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gold-l) 55%,transparent)}}
 .gskip{display:block;margin:8px auto 0;min-height:36px;padding:0 14px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--muted);font:700 13px var(--body)}
 .mic.live svg{animation:blink 1s steps(2,start) infinite}
 @keyframes blink{to{opacity:.25}}
