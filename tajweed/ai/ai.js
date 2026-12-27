@@ -15,7 +15,7 @@ G.tjAI={size:SIZE_MB,
  ensure:function(onP){if(ready)return ready;window.TJ_ORT='ort/';
   ready=loadScript('ort/ort.wasm.min.js').then(function(){return Promise.all(['ai/mel.js','ai/onnxfix.js','ai/hear.js','ai/lev.js','ai/tjcheck.js'].map(loadScript))})
    .then(function(){return fetch('ai/ref.json').then(function(r){return r.json()})}).then(function(j){REF=j;return getModel(onP)})
-   .then(function(buf){var f=fixConvInteger(buf);ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths='ort/';return ort.InferenceSession.create(new Uint8Array(f.buf),{executionProviders:['wasm']})})
+   .then(function(buf){var f=fixConvInteger(buf);ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('ort/',document.baseURI).href;return ort.InferenceSession.create(new Uint8Array(f.buf),{executionProviders:['wasm']})})
    .then(function(s){tjSetSession(s);return true});
   ready.catch(function(){ready=null});return ready},
  check:function(key,blob,rule,ruleName){var ref=REF&&REF[key];if(!ref)return Promise.reject(new Error('noref'));
