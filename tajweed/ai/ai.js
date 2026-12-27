@@ -1,0 +1,49 @@
+/* Automatic recitation check, on the device. Model: HisnLabs Tajweed v2 (Apache-2.0), downloaded once from Hugging Face
+   and kept in the browser's cache; the learner's recording never leaves the phone. */
+(function(G){
+var MODEL='https://huggingface.co/Hisnlabs/tajweed-v2/resolve/main/onnx/model-int8.onnx',CACHE='tj-ai-1',REF=null,ready=null;
+var SIZE_MB=34;
+function loadScript(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no(new Error('script '+src))};document.head.appendChild(s)})}
+function getModel(onP){return caches.open(CACHE).then(function(c){return c.match(MODEL).then(function(r){if(r)return r.arrayBuffer();
+  return fetch(MODEL).then(function(res){if(!res.ok)throw new Error('model '+res.status);var tot=+res.headers.get('content-length')||23e6;
+   if(!res.body)return res.arrayBuffer();var rd=res.body.getReader(),ch=[],got=0;
+   return (function pump(){return rd.read().then(function(x){if(x.done){var b=new Uint8Array(got),o=0;ch.forEach(function(q){b.set(q,o);o+=q.length});return b.buffer}ch.push(x.value);got+=x.value.length;if(onP)onP(got/tot);return pump()})})()})
+  .then(function(buf){return c.put(MODEL,new Response(buf.slice(0),{headers:{'content-type':'application/octet-stream'}})).catch(function(){}).then(function(){return buf})})})})}
+G.tjAI={size:SIZE_MB,
+ has:function(){if(!('caches' in window))return Promise.resolve(false);return caches.open(CACHE).then(function(c){return c.match(MODEL)}).then(function(r){return !!r}).catch(function(){return false})},
+ drop:function(){ready=null;return caches.delete(CACHE).catch(function(){})},
+ ensure:function(onP){if(ready)return ready;window.TJ_ORT='ort/';
+  ready=loadScript('ort/ort.wasm.min.js').then(function(){return Promise.all(['ai/mel.js','ai/onnxfix.js','ai/hear.js','ai/lev.js','ai/tjcheck.js'].map(loadScript))})
+   .then(function(){return fetch('ai/ref.json').then(function(r){return r.json()})}).then(function(j){REF=j;return getModel(onP)})
+   .then(function(buf){var f=fixConvInteger(buf);ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths='ort/';return ort.InferenceSession.create(new Uint8Array(f.buf),{executionProviders:['wasm']})})
+   .then(function(s){tjSetSession(s);return true});
+  ready.catch(function(){ready=null});return ready},
+ check:function(key,blob,rule,ruleName){var ref=REF&&REF[key];if(!ref)return Promise.reject(new Error('noref'));
+  return blob.arrayBuffer().then(tjTo16k).then(function(a){if(a.length<16000*0.4)return {unclear:true};return tjHear(a,'warsh').then(function(h){return judge(ref,h,rule,ruleName)})})}
+};
+var LONGC={'ۥ':'و','ۦ':'ي','ں':'ن','۾':'م','ٲ':'ا'};
+function clean(s){var o='',p='';for(var i=0;i<s.length;i++){var c=LONGC[s[i]]||s[i];if('َُِڇـؙ۪ۜ'.indexOf(c)>=0)continue;if(c===p)continue;o+=c;p=c}return o}
+var KEEP={vowel:1,word:1,ghunnah:1,ikhfa:1,iqlab:1,idgham:1,idgham_ghunnah:1,shadda:1,qalqalah:1};
+var NOCHECK={tq:1,tr:1,tg:1};
+function friendly(n,rule){var r=n.rule;
+ if(KEEP[r]||/Madd/.test(r))return n.msg;
+ var e=String(n.expected||''),g=String(n.heard||''),ce=clean(e),cg=clean(g);
+ if(r==='letter'){if((rule==='iz'||rule==='mz')&&/[ں۾]/.test(g))return 'أخفيتَ '+(rule==='mz'?'الميم':'النون')+'، والصواب إظهارها واضحةً';
+  return ce&&cg&&ce!==cg?'نطقتَ «'+cg+'» بدل «'+ce+'»':'في النطق هنا شيء يحتاج مراجعة'}
+ if(r==='dropped')return ce?'سقط صوت «'+ce+'»':'نقص في النطق (حركة أو مدّ)';
+ if(r==='added')return cg?'زيادة صوت «'+cg+'»':'زيادة في النطق';
+ return n.msg}
+function plainWord(w){return w.replace(/[\u06EA\u06EC\u06D6-\u06DC\u06DF\u06E0\u06E2\u06ED\u08F0-\u08F2\u200F]/g,'')}
+function judge(ref,h,rule,ruleName){var heard=h.heard;
+ if(heard.length<ref.ph.length*0.4||levDistance(ref.ph,heard)>ref.ph.length*0.6)return {unclear:true,heard:heard};
+ var res=tjListen(ref,heard,h.probs,h.times),skip={};(ref.rf||[]).forEach(function(x){skip[x[0]+':'+x[1]]=1});
+ var tw={};(ref.tw||[]).forEach(function(i){tw[i]=1});
+ var words=res.map(function(w,i){var ns=w.notes.filter(function(n){return !skip[i+':'+n.rule]}).map(function(n){return friendly(n,rule)});var u=[];ns.forEach(function(x){if(u.indexOf(x)<0)u.push(x)});return {w:plainWord(w.word),ok:!u.length,notes:u,target:!!tw[i]}});
+ var bad=words.filter(function(w){return !w.ok});bad.sort(function(a,b){return (b.target?1:0)-(a.target?1:0)});
+ var head,say,unchecked=!!NOCHECK[rule];
+ if(!bad.length){head=unchecked?'لم أجد خطأ في الحروف والمدود':'أحسنت! تلاوتك صحيحة';
+  say=unchecked?head+'. أما '+ruleName+' فلا أستطيع فحصه بعد، فقارنه بتلاوة القارئ بأذنك.':'أحسنت، تلاوتك صحيحة، وطبّقت '+ruleName+'. بارك الله فيك.'}
+ else{head=bad.length===1?'انتبه لموضع واحد':'انتبه لـ'+bad.length+' مواضع';
+  say='انتبه. '+bad.slice(0,2).map(function(w){return 'في كلمة '+w.w+': '+w.notes[0]}).join('. ')+'. استمع للقارئ ثم أعد التسجيل.'}
+ return {ok:!bad.length,head:head,say:say,words:words,unchecked:unchecked,ruleName:ruleName,heard:heard}}
+})(window);
