@@ -10,7 +10,7 @@ document.getElementById('go').onclick=function(){fetch('tjref.json').then(functi
  var keys=D.clips.slice(0,LIM),i=0,W=0,F=0,clips=0,clean=0,ms=0,sec=0,kinds={},per=[];
  return tjLoad(MODEL).then(function next(){if(i>=keys.length){done();return}var k=keys[i++];document.getElementById('st').textContent=i+'/'+keys.length;
   return fetch(REC+k+'.mp3').then(function(r){if(!r.ok)throw new Error('mp3 '+r.status);return r.arrayBuffer()}).then(tjTo16k).then(function(a){sec+=a.length/16000;return tjHear(a,'warsh')}).then(function(h){
-   ms+=h.ms;var s0=+k.slice(0,3),v0=+k.slice(3),bk=null,bd=1e9;for(var dv=-2;dv<=2;dv++){var kk=('00'+s0).slice(-3)+('00'+(v0+dv)).slice(-3),R=D.ayat[kk];if(!R)continue;var dd=levDistance(R.ph,h.heard)/R.ph.length;if(dd<bd){bd=dd;bk=kk}}var res=tjListen(D.ayat[bk],h.heard,h.probs,h.times);if(bk!==k)L(k+' → نص '+bk),bad=res.filter(function(w){return !w.ok});clips++;W+=res.length;F+=bad.length;if(!bad.length)clean++;
+   ms+=h.ms;var s0=+k.slice(0,3),v0=+k.slice(3),bk=null,bd=1e9;for(var dv=-2;dv<=2;dv++){var kk=('00'+s0).slice(-3)+('00'+(v0+dv)).slice(-3),R=D.ayat[kk];if(!R)continue;var dd=levDistance(R.ph,h.heard)/R.ph.length;if(dd<bd){bd=dd;bk=kk}}var res=tjListen(D.ayat[bk],h.heard,h.probs,h.times);if(bk!==k)L(k+' → نص '+bk);var bad=res.filter(function(w){return !w.ok});clips++;W+=res.length;F+=bad.length;if(!bad.length)clean++;
    bad.forEach(function(w){w.notes.forEach(function(n){kinds[n.rule]=(kinds[n.rule]||0)+1})});
    if(bad.length)L(k+': '+bad.map(function(w){return w.word+' ← '+w.notes.map(function(n){return n.msg}).join('، ')}).join(' | '));
   }).catch(function(e){L(k+': خطأ '+e)}).then(next)});
