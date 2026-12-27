@@ -1,7 +1,7 @@
 /* Automatic recitation check, on the device. Model: HisnLabs Tajweed v2 (Apache-2.0), downloaded once from Hugging Face
    and kept in the browser's cache; the learner's recording never leaves the phone. */
 (function(G){
-var MODEL='https://huggingface.co/Hisnlabs/tajweed-v2/resolve/main/onnx/model-int8.onnx',CACHE='tj-ai-1',REF=null,ready=null;
+var MODEL='https://huggingface.co/Hisnlabs/tajweed-v2/resolve/main/onnx/model-int8.onnx',FIXED=MODEL+'?fixed=1',CACHE='tj-ai-1',REF=null,ready=null;
 var SIZE_MB=34;
 function loadScript(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no(new Error('script '+src))};document.head.appendChild(s)})}
 function getModel(onP){return caches.open(CACHE).then(function(c){return c.match(MODEL).then(function(r){if(r)return r.arrayBuffer();
@@ -9,18 +9,26 @@ function getModel(onP){return caches.open(CACHE).then(function(c){return c.match
    if(!res.body)return res.arrayBuffer();var rd=res.body.getReader(),ch=[],got=0;
    return (function pump(){return rd.read().then(function(x){if(x.done){var b=new Uint8Array(got),o=0;ch.forEach(function(q){b.set(q,o);o+=q.length});return b.buffer}ch.push(x.value);got+=x.value.length;if(onP)onP(got/tot);return pump()})})()})
   .then(function(buf){return c.put(MODEL,new Response(buf.slice(0),{headers:{'content-type':'application/octet-stream'}})).catch(function(){}).then(function(){return buf})})})})}
+// the model as the browser can run it (ConvInteger rewritten), kept so later loads skip the rewrite
+function getFixed(onP){return caches.open(CACHE).then(function(c){return c.match(FIXED).then(function(r){if(r)return r.arrayBuffer();
+  return getModel(onP).then(function(buf){var f=fixConvInteger(buf).buf;return c.put(FIXED,new Response(f.slice(0),{headers:{'content-type':'application/octet-stream'}})).then(function(){return c.delete(MODEL)}).catch(function(){}).then(function(){return f})})})})}
 G.tjAI={size:SIZE_MB,
- has:function(){if(!('caches' in window))return Promise.resolve(false);return caches.open(CACHE).then(function(c){return c.match(MODEL)}).then(function(r){return !!r}).catch(function(){return false})},
+ has:function(){if(!('caches' in window))return Promise.resolve(false);return caches.open(CACHE).then(function(c){return c.match(FIXED).then(function(r){return r||c.match(MODEL)})}).then(function(r){return !!r}).catch(function(){return false})},
  drop:function(){ready=null;return caches.delete(CACHE).catch(function(){})},
  ensure:function(onP){if(ready)return ready;window.TJ_ORT='ort/';
   ready=loadScript('ort/ort.wasm.min.js').then(function(){return Promise.all(['ai/mel.js','ai/onnxfix.js','ai/hear.js','ai/lev.js','ai/tjcheck.js'].map(loadScript))})
-   .then(function(){return fetch('ai/ref.json').then(function(r){return r.json()})}).then(function(j){REF=j;return getModel(onP)})
-   .then(function(buf){var f=fixConvInteger(buf);ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('ort/',document.baseURI).href;return ort.InferenceSession.create(new Uint8Array(f.buf),{executionProviders:['wasm']})})
+   .then(function(){return fetch('ai/ref.json').then(function(r){return r.json()})}).then(function(j){REF=j;return getFixed(onP)})
+   .then(function(buf){ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('ort/',document.baseURI).href;return ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm'],graphOptimizationLevel:'all'})})
    .then(function(s){tjSetSession(s);return true});
   ready.catch(function(){ready=null});return ready},
  check:function(key,blob,rule,ruleName){var ref=REF&&REF[key];if(!ref)return Promise.reject(new Error('noref'));
-  return blob.arrayBuffer().then(tjTo16k).then(function(a){if(a.length<16000*0.4)return {unclear:true,voice:['ai_unclear']};return tjHear(a,'warsh').then(function(h){return judge(ref,h,rule,ruleName)})})}
+  return blob.arrayBuffer().then(tjTo16k).then(function(a){a=trim(a);if(a.length<16000*0.4)return {unclear:true,voice:['ai_unclear']};return tjHear(a,'warsh').then(function(h){return judge(ref,h,rule,ruleName)})})}
 };
+function trim(a){var F=320,n=Math.floor(a.length/F);if(n<10)return a;var r=new Float32Array(n),i,j;
+ for(i=0;i<n;i++){var e=0;for(j=i*F;j<(i+1)*F;j++)e+=a[j]*a[j];r[i]=Math.sqrt(e/F)}
+ var srt=Array.prototype.slice.call(r).sort(function(x,y){return x-y}),noise=srt[Math.floor(n*0.1)],peak=srt[Math.floor(n*0.98)],th=Math.max(noise*3,peak*0.08,0.004);
+ var s0=0,s1=n-1;while(s0<n&&r[s0]<th)s0++;while(s1>s0&&r[s1]<th)s1--;if(s1-s0<5)return a;
+ var b=Math.max(0,(s0-15)*F),e2=Math.min(a.length,(s1+20)*F);return a.subarray(b,e2)}
 var LONGC={'ۥ':'و','ۦ':'ي','ں':'ن','۾':'م','ٲ':'ا'};
 function clean(s){var o='',p='';for(var i=0;i<s.length;i++){var c=LONGC[s[i]]||s[i];if('َُِڇـؙ۪ۜ'.indexOf(c)>=0)continue;if(c===p)continue;o+=c;p=c}return o}
 var KEEP={vowel:1,word:1,ghunnah:1,ikhfa:1,iqlab:1,idgham:1,idgham_ghunnah:1,shadda:1,qalqalah:1};
