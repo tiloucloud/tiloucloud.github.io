@@ -515,10 +515,12 @@ function playSeq(keys,btn,fallback){stop();if(!snd)return;var ks=keys.filter(fun
 function tts(t,btn){if(!TTS||!t)return;try{var u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/[«»←]/g,' '));u.lang=voice?voice.lang:'ar-SA';if(voice)u.voice=voice;u.rate=.82;onBtn(btn);u.onend=u.onerror=function(){offBtn(btn)};speechSynthesis.speak(u)}catch(e){}}
 var TX={go_ex:'والآن، استمع إلى الأمثلة من القرآن الكريم، بصوت القارئ إبراهيم الدوسري.',go_next:'أحسنت. اضغط «التالي» لننتقل إلى الصفحة الموالية.',go_quiz:'أتممت شرح الدرس، بارك الله فيك. والآن اضغط «ابدأ التمرين» لتختبر نفسك.',q_start:'اقرأ الموضع المسطَّر، ثم اختر الجواب الصحيح. وسأبيّن لك السبب بعد كل سؤال.',res_full:'ما شاء الله، كل أجوبتك صحيحة! بارك الله فيك.',res_good:'أحسنت. راجع الأسئلة التي أخطأت فيها حتى تُتقنها.',res_low:'لا بأس، فالتعلّم يحتاج إلى صبر. أعد قراءة الدرس، ثم جرّب مرة أخرى.',done_all:'أتممت الدورة كلها، ما شاء الله. نسأل الله أن يجعلك من أهل القرآن.'};
 function txNx(i){return 'ننتقل الآن إلى الدرس '+ORD[i]+': '+LS[i].t+'.'}
+// one audio element for the whole guided lesson: once a tap unlocks it, phones let the next clips play
+var PA=null;
 function playItems(items,btn,keep){stop(keep);if(!snd)return;var i=0;onBtn(btn);(function next(){if(i>=items.length){player=null;offBtn(btn);return}var it=items[i++];if(it.f){try{it.f()}catch(e){}return next()}
  if(it.wait){var ex=document.querySelector('.ex .mic[data-v="'+it.wait+'"]');if(ex&&MR){gwSet(it.wait,items.slice(i),btn);player=null;offBtn(btn);return}return next()}
  var src=it.u||(it.k&&AV.indexOf(it.k)>=0?'a/'+it.k+'.mp3':null);
- if(src){var a=new Audio(src);player=a;if(it.b)it.b.classList.add('on');var done=function(){if(it.b)it.b.classList.remove('on');if(player===a)next()};a.onended=done;a.onerror=done;var pr=a.play();if(pr&&pr.catch)pr.catch(done);return}
+ if(src){var a=PA||(PA=new Audio());a.onended=a.onerror=null;try{a.pause()}catch(e){}a.src=src;player=a;if(it.b)it.b.classList.add('on');var fired=0,done=function(){if(fired)return;fired=1;if(it.b)it.b.classList.remove('on');if(player===a)next()};a.onended=done;a.onerror=done;var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==='NotAllowedError'){player=null;offBtn(btn);if(it.b)it.b.classList.remove('on');toast('اضغط «استمع» لمتابعة الشرح الصوتي');return}done()});return}
  if(it.t&&TTS){try{var my={pause:function(){}};player=my;var u=new SpeechSynthesisUtterance(it.t.replace(/<[^>]+>/g,'').replace(/[«»←]/g,' '));u.lang=voice?voice.lang:'ar-SA';if(voice)u.voice=voice;u.rate=.82;u.onend=u.onerror=function(){if(player===my)next()};speechSynthesis.speak(u);return}catch(e){}}
  next()})()}
 // guided wait: after "your turn" the lesson waits for the learner's recording of that example
