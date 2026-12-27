@@ -22,7 +22,7 @@ G.tjAI={size:SIZE_MB,
    .then(function(s){tjSetSession(s);return true});
   ready.catch(function(){ready=null});return ready},
  check:function(key,blob,rule,ruleName){var ref=REF&&REF[key];if(!ref)return Promise.reject(new Error('noref'));
-  return blob.arrayBuffer().then(tjTo16k).then(function(a){a=trim(a);if(a.length<16000*0.4)return {unclear:true,voice:['ai_unclear']};return tjHear(a,'warsh').then(function(h){return judge(ref,h,rule,ruleName)})})}
+  var T0=performance.now();window.__tm={};return blob.arrayBuffer().then(tjTo16k).then(function(a){window.__tm.dec=performance.now()-T0;window.__tm.len0=a.length/16000;a=trim(a);window.__tm.len=a.length/16000;if(a.length<16000*0.4)return {unclear:true,voice:['ai_unclear']};return tjHear(a,'warsh').then(function(h){window.__tm.inf=h.ms;window.__tm.mel=performance.now()-T0-window.__tm.dec-h.ms;return judge(ref,h,rule,ruleName)})})}
 };
 function trim(a){var F=320,n=Math.floor(a.length/F);if(n<10)return a;var r=new Float32Array(n),i,j;
  for(i=0;i<n;i++){var e=0;for(j=i*F;j<(i+1)*F;j++)e+=a[j]*a[j];r[i]=Math.sqrt(e/F)}
