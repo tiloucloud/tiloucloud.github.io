@@ -2,12 +2,12 @@
 <title>مختبر التصحيح الآلي</title><style>body{font:16px/1.7 system-ui,sans-serif;margin:16px;max-width:720px}button{font:inherit;padding:8px 14px;margin:4px}pre{white-space:pre-wrap;background:#f4f4f0;padding:10px;border-radius:8px;direction:rtl}</style></head>
 <body><h3>مختبر التصحيح الآلي (تجريبي)</h3>
 <p><button id="go">جرّب على تلاوة الدوسري: البقرة 4</button></p><pre id="log">…</pre>
-<script src="../ort/ort.wasm.min.js"></script><script src="mel.js"></script><script src="hear.js"></script>
+<script>var Q=new URLSearchParams(location.search),V=Q.get("ort");if(V){TJ_ORT="https://cdn.jsdelivr.net/npm/onnxruntime-web@"+V+"/dist/";document.write('<script src="'+TJ_ORT+'ort.wasm.min.js"><\/script>')}else document.write('<script src="../ort/ort.wasm.min.js"><\/script>')</script><script src="mel.js"></script><script src="hear.js"></script>
 <script>
-var MODEL='https://huggingface.co/Hisnlabs/tajweed-v2/resolve/main/onnx/model-int8.onnx',REC='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/';
+var MODEL='https://huggingface.co/Hisnlabs/tajweed-v2/resolve/main/onnx/model-'+(Q.get('m')||'int8')+'.onnx',REC='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/';
 var CARD='وَللَذِۦۦنَيُۥۥمِنُۥۥنَبِمَااااءُںںںزِلَءِلَيكَوَمَااااءُںںںزِلَ';
 function log(t){document.getElementById('log').textContent+='\n'+t}
-document.getElementById('go').onclick=function(){var t0=performance.now();log('تحميل النموذج…');
+document.getElementById('go').onclick=function(){var t0=performance.now();log('تحميل النموذج… ort='+(V||'local')+' m='+(Q.get('m')||'int8'));
  tjLoad(MODEL,function(g,t){document.title=Math.round(g/1e6)+'/'+Math.round(t/1e6)+'MB'}).then(function(){log('النموذج جاهز في '+Math.round(performance.now()-t0)+'ms');return fetch(REC+'002004.mp3')})
  .then(function(r){return r.arrayBuffer()}).then(tjTo16k).then(function(a){log('الصوت: '+(a.length/16000).toFixed(1)+'s');return tjHear(a,'warsh')})
  .then(function(r){log('مدة التشغيل '+r.ms+'ms، إطارات '+r.frames);log('سُمع: '+r.heard);log('يبدأ كما في صفحة النموذج: '+(r.heard.indexOf(CARD)===0));window.__R=r})

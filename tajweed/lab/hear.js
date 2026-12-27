@@ -3,7 +3,7 @@
 var PH=["ء","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي","ا","ۦ","ۥ","َ","ُ","ِ","۪","ـ","ٲ","ڇ","ں","۾","ۜ","ؙ"];
 var sess=null;
 G.tjLoad=function(url,onProgress){if(sess)return Promise.resolve(sess);
- ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=G.TJ_ORT||'../ort/';
+ ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=window.TJ_ORT||'../ort/';
  return fetch(url).then(function(r){if(!r.ok)throw new Error('model '+r.status);var tot=+r.headers.get('content-length')||0;if(!r.body||!onProgress)return r.arrayBuffer();
   var rd=r.body.getReader(),ch=[],got=0;return (function pump(){return rd.read().then(function(x){if(x.done){var b=new Uint8Array(got),o=0;ch.forEach(function(c){b.set(c,o);o+=c.length});return b.buffer}ch.push(x.value);got+=x.value.length;onProgress(got,tot);return pump()})})()})
  .then(function(buf){return ort.InferenceSession.create(buf,{executionProviders:['wasm']})}).then(function(s){sess=s;return s})};
