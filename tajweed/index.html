@@ -190,6 +190,7 @@ p{margin:6px 0 10px}
 .lbr .pt{font:700 17px var(--display);color:var(--emerald-2);white-space:nowrap}
 .pick{display:grid;gap:8px}
 .pick button{min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-weight:700}
+.lnk{background:none;border:0;color:var(--emerald-2);text-decoration:underline;font:inherit;font-size:14px;min-height:44px;padding:0 10px}
 .row2{display:flex;gap:10px;flex-wrap:wrap}.row2>*{flex:1}
 /* toast & sheet */
 .toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));translate:-50% 0;z-index:30;background:var(--emerald);color:#fff;border:2px solid var(--gold-l);padding:10px 18px;border-radius:16px;font-weight:700;box-shadow:0 10px 30px #0006;max-width:90vw;text-align:center;animation:pop .35s ease}
@@ -213,7 +214,7 @@ p{margin:6px 0 10px}
 <script>
 (function(){
 'use strict';
-var V='0.31',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
+var V='0.32',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/',DB='https://khatma-16d1b-default-rtdb.firebaseio.com';
 /* recorded audio clips available in a/ */
 var AV='intro p0 p1 p2 p3 p4 p5 p6 qok qno tip'.split(' ');
 AV.push('go_rec','ai_ok','ai_ok_part','ai_unclear','ai_one','ai_many','ai_end','f_ms2','f_ms4','f_ms6','f_ml2','f_ml4','f_ms','f_ml','f_maddgone','f_maddplus','f_uneven','f_ghunnah','f_ikhfa_izhar','f_ikhfa_short','f_iqlab','f_idgham','f_idghunnah','f_shadda','f_qalqalah','f_hidn','f_hidm','f_letter','f_va','f_vu','f_vi','f_drop','f_add','f_word','f_other');// spoken notes of the automatic correction, in the user's voice
@@ -486,7 +487,9 @@ var STAR='<svg class="star" viewBox="0 0 200 200" aria-hidden="true"><defs><line
 /* storage */
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 var S=ls('tj_s')||{};S.pg=S.pg||{};S.days=S.days||[];S.q=S.q||0;S.seen=S.seen||[];
-var F=ls('tj_f')||{};
+var F=ls('tj_f')||{},kfAuto=false;
+(function(){try{var kc=localStorage.getItem('kf_code'),km=localStorage.getItem('kf_me');if(!kc||!/^[A-Za-z0-9_-]{6,64}$/.test(kc))return;
+ if(!F.code){F={code:kc};if(km)F.me=km;kfAuto=true;ls('tj_f',F)}else if(F.code===kc&&!F.me&&km){F.me=km;kfAuto=true;ls('tj_f',F)}}catch(e){}})();
 var snd=S.snd!==false,fz=S.fz||32;
 function save(){ls('tj_s',S);pushSoon()}
 document.documentElement.style.setProperty('--q',fz+'px');
@@ -550,6 +553,8 @@ function aiShow(k,o){var box=aiBox(k);if(!box)return;box.hidden=false;
  (bad.length?'<ul>'+bad.map(function(w){return '<li><b>'+esc(w.w)+'</b>: '+w.notes.map(esc).join('، ')+'</li>'}).join('')+'</ul><p style="margin:2px 0">استمع للقارئ ثم أعد التسجيل.</p>':(o.unchecked?'<p style="margin:2px 0">أما «'+esc(o.ruleName)+'» فلا يفحصه المصحّح الآلي بعد، فقارنه بتلاوة القارئ بأذنك.</p>':''))+
  '<div class="row2"><button data-a="maisay" data-v="'+k+'">'+SPK(1)+' اسمع الملاحظة</button></div><small>المصحّح الآلي تجريبي وقد يخطئ أحياناً، والمرجع تلاوة القارئ والمعلّم.</small>'}
 function tjAIsize(){return window.tjAI?tjAI.size:34}
+// load the corrector ahead of time, so the answer comes right after the recording
+var aiWarmT=null;function aiWarm(ms){if(!S.aiOk||!MR)return;clearTimeout(aiWarmT);aiWarmT=setTimeout(function(){aiLoad().then(function(){return tjAI.has()}).then(function(h){if(h)return tjAI.ensure()}).catch(function(){})},ms||0)}
 function aiLoad(){if(window.tjAI)return Promise.resolve();return new Promise(function(ok,no){var sc=document.createElement('script');sc.src='ai/ai.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 // the spoken note is built from fixed clips in the user's own voice; no robot voice
 function aiSay(o,btn,k){var v=(o&&o.voice)||(o&&o.unclear?['ai_unclear']:[]);if(!v.length)return;var it=v.map(function(x){return {k:x}});if(k&&GW&&GW.k===k&&!o.unclear)it.push({f:function(){setTimeout(function(){gwGo(k)},50)}});playItems(it,btn,!!GW)}
@@ -573,6 +578,12 @@ function micBtn(k){return MR?'<button class="mic" data-a="mic" data-v="'+k+'">'+
 function mineRow(k,ref,rule){return MR?'<div class="mine" data-k="'+k+'"'+(ref?' data-ref="'+ref+'"':'')+(rule?' data-r="'+rule+'"':'')+' hidden></div><div class="aires" data-k="'+k+'" hidden></div>':''}
 function micLabel(btn){var sp=btn.querySelector('span');if(sp)sp.textContent=MINE[btn.dataset.v]?'أعد التسجيل':'سجّل تلاوتك'}
 function fillMine(){if(!MR)return;document.querySelectorAll('.mine[data-k]').forEach(function(el){var k=el.dataset.k;mineGet(k).then(function(m){if(!el.isConnected)return;if(m){el.innerHTML='<button data-a="mplay" data-v="'+k+'">'+svg(PLAY)+'تلاوتي</button>'+(el.dataset.ref?'<button data-a="mcmp" data-v="'+k+'">'+svg(CMP)+'قارن: القارئ ثم أنا</button>':'')+'<button class="ai" data-a="mai" data-v="'+k+'">'+svg(AIC)+'صحّح تلاوتي</button>'+'<button class="del" data-a="mdel" data-v="'+k+'" aria-label="احذف تسجيلي">'+svg(BIN)+'</button>';el.hidden=false;if(AIR[k])aiShow(k,AIR[k])}else{el.innerHTML='';el.hidden=true;var ar=aiBox(k);if(ar){ar.hidden=true;ar.innerHTML=''}}var mb=document.querySelector('.mic[data-v="'+k+'"]');if(mb&&!mb.classList.contains('live'))micLabel(mb)})})}
+function vadWatch(ms,r){try{var AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),src=ac.createMediaStreamSource(ms),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);
+ var buf=new Float32Array(an.fftSize),t0=Date.now(),noise=1,spoke=0,quiet=0,loud=0;r.vac=ac;
+ r.vad=setInterval(function(){an.getFloatTimeDomainData(buf);var e=0;for(var i=0;i<buf.length;i++)e+=buf[i]*buf[i];var v=Math.sqrt(e/buf.length),el=Date.now()-t0;
+  if(el<600){noise=Math.min(noise,v);return}var on=Math.max(0.02,noise*4),off=Math.max(0.01,noise*2.2);
+  if(v>on){loud++;if(loud>=3)spoke=1;quiet=0}else{loud=0;if(spoke&&v<off){quiet+=100;if(quiet>=1800&&el>1500)recStop()}else if(spoke)quiet=0}},100)}catch(e){}}
+function vadEnd(r){if(r.vad)clearInterval(r.vad);if(r.vac)try{r.vac.close()}catch(e){}}
 function recStop(){if(recNow&&recNow.mr.state!=='inactive')try{recNow.mr.stop()}catch(e){}}
 function recStart(k,btn){stop(1);var m0=document.querySelector('.mic.cue');if(m0)m0.classList.remove('cue');if(recNow||recWait)return;recWait=true;
  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(ms){recWait=false;
@@ -580,12 +591,12 @@ function recStart(k,btn){stop(1);var m0=document.querySelector('.mic.cue');if(m0
   try{mr=new MediaRecorder(ms,ty?{mimeType:ty,audioBitsPerSecond:48000}:{})}catch(e){mr=new MediaRecorder(ms)}
   var ch=[],t0=Date.now(),r={k:k,mr:mr};recNow=r;
   mr.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
-  mr.onstop=function(){ms.getTracks().forEach(function(t){t.stop()});clearInterval(r.iv);clearTimeout(r.to);if(recNow===r)recNow=null;
+  mr.onstop=function(){vadEnd(r);ms.getTracks().forEach(function(t){t.stop()});clearInterval(r.iv);clearTimeout(r.to);if(recNow===r)recNow=null;
    var b=new Blob(ch,{type:(mr.mimeType||ty||'audio/webm').split(';')[0]}),live=document.querySelector('.mic.live[data-v="'+k+'"]');if(live)live.classList.remove('live');
    if(Date.now()-t0<800||!b.size){if(live)micLabel(live);toast('التسجيل قصير جداً. اضغط «سجّل» ثم اقرأ المثال');return}
    minePut(k,b);delete AIR[k];var ob=aiBox(k);if(ob){ob.hidden=true;ob.innerHTML=''}if(live)micLabel(live);fillMine();if(S.aiOk||(GW&&GW.k===k))setTimeout(function(){aiRun(k)},300);toast('حُفظ تسجيلك. استمع إليه وقارنه بتلاوة القارئ')};
   btn.classList.add('live');var sp=btn.querySelector('span'),tick=function(){var s=Math.floor((Date.now()-t0)/1000);if(sp)sp.textContent='إيقاف · 0:'+(s<10?'0':'')+s};tick();r.iv=setInterval(tick,500);r.to=setTimeout(recStop,30000);
-  mr.start(250);
+  mr.start(250);vadWatch(ms,r);aiWarm(0);
  }).catch(function(e){recWait=false;var n=e&&e.name;toast(n==='NotAllowedError'||n==='SecurityError'?'لم يُسمح باستعمال الميكروفون. اسمح به من إعدادات الموقع ثم أعد المحاولة':n==='NotFoundError'||n==='OverconstrainedError'?'لم نجد ميكروفوناً في هذا الجهاز':'تعذّر تشغيل الميكروفون')})}
 function playMine(k,btn,cmp){var m=MINE[k];if(!m)return;var row=btn.closest('.mine'),ref=cmp&&row&&row.dataset.ref,items=[];if(ref)items.push({u:RECIT+ref+'.mp3',b:btn});items.push({u:mineUrl(m),b:btn});playItems(items,null,!!GW)}
 
@@ -656,7 +667,7 @@ function vLesson(){
   (L.note?'<div class="note">'+L.note+'</div>':'');
   cur=r.n+'. '+r.s+'. '+L.why;
  }
- curKey=(LI?'L'+LI+'p':'p')+st.p;st.recHeard=false;
+ curKey=(LI?'L'+LI+'p':'p')+st.p;st.recHeard=false;if(R[k])aiWarm(2500);
  app.innerHTML=h;fillMine();
  setBar('<button class="btn ghost" data-a="prev">'+(st.p?'السابق':'الفهرس')+'</button>'+listenBtn()+'<button class="btn" data-a="next">'+(k==='sum'?'ابدأ التمرين':'التالي')+'</button>');
 }
@@ -680,29 +691,50 @@ function vResult(){
 var LB=[],MEM=[],famMsg='';
 function fget(path){return fetch(DB+'/k/'+F.code+path+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
 function fput(path,v){return fetch(DB+'/k/'+F.code+path+'.json',{method:'PUT',body:JSON.stringify(v)}).then(function(r){if(!r.ok)throw r.status})}
-function myRec(){return{n:S.name||'',pts:points(),pg:allPages(),q:allQ(),b:Object.keys(earned()).filter(function(x){return x!=='b5'}),at:Date.now()}}
-function pushNow(){if(!F.code||!F.me)return Promise.resolve();clearTimeout(pt);return fput('/tj/p/'+F.me,myRec()).catch(function(){})}
+// points and badges in the challenge count from its last reset; lessons stay as they are on each phone
+function cpts(){return Math.max(0,points()-((F.code&&F.base)||0))}
+function cbad(){var o=(F.code&&F.baseB)||[];return Object.keys(earned()).filter(function(x){return x!=='b5'&&o.indexOf(x)<0})}
+function syncZ(){if(!F.code)return Promise.resolve();return fget('/tj/z').then(function(z){if(z&&z.at&&z.at>(F.zAt||0)){F.zAt=z.at;F.base=points();F.baseB=Object.keys(earned());ls('tj_f',F)}}).catch(function(){})}
+function myRec(){return{n:S.name||'',pts:cpts(),pg:allPages(),q:allQ(),b:cbad(),at:Date.now()}}
+function pushNow(){if(!F.code||!F.me)return Promise.resolve();clearTimeout(pt);return syncZ().then(function(){return fput('/tj/p/'+F.me,myRec())}).catch(function(){})}
 var pt=null;function pushSoon(){if(!F.code||!F.me)return;clearTimeout(pt);pt=setTimeout(pushNow,800)}
-function loadFam(){if(!F.code)return Promise.resolve();return Promise.all([fget('/members').catch(function(){return null}),fget('/tj/m').catch(function(){return null}),fget('/tj/p').catch(function(){return null})]).then(function(r){
- var ms=[],id;for(id in(r[0]||{}))if(r[0][id]&&r[0][id].name)ms.push({id:id,name:r[0][id].name});for(id in(r[1]||{}))if(r[1][id]&&r[1][id].name&&!ms.some(function(m){return m.id===id}))ms.push({id:id,name:r[1][id].name});
- MEM=ms;var p=r[2]||{};LB=ms.map(function(m){var x=p[m.id]||{},me=m.id===F.me;return{id:m.id,name:me&&S.name?S.name:m.name,pts:me?Math.max(+x.pts||0,points()):(+x.pts||0),b:me?myRec().b:(x.b||[])}}).sort(function(a,b){return b.pts-a.pts});famMsg='';
-}).catch(function(){famMsg='تعذّر الاتصال، تحقّق من الإنترنت.'})}
+function nkey(t){return String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase()}
+var RAW=[],famEdit=false,famOwn=false;
+// one row per name: a name entered again on another phone, or after the app's data was cleared, shows once
+function loadFam(){if(!F.code)return Promise.resolve();return syncZ().then(function(){return Promise.all([fget('/members').catch(function(){return null}),fget('/tj/m').catch(function(){return null}),fget('/tj/p').catch(function(){return null}),fget('/khatma/own').catch(function(){return null})]).then(function(r){
+ var ms=[],id,tm=r[1]||{};for(id in(r[0]||{}))if(r[0][id]&&r[0][id].name)ms.push({id:id,name:r[0][id].name});for(id in tm)if(tm[id]&&tm[id].name&&!ms.some(function(m){return m.id===id}))ms.push({id:id,name:tm[id].name,tj:1});
+ if(r[0]!==null&&r[1]!==null&&F.me&&!ms.some(function(m){return m.id===F.me})){delete F.me;ls('tj_f',F)}
+ var owners=Object.keys(tm).filter(function(i){return tm[i]&&tm[i].o});famOwn=owners.length?!!(F.me&&tm[F.me]&&tm[F.me].o):r[3]?F.me===r[3]:true;
+ MEM=ms;var p=r[2]||{};RAW=ms.map(function(m){var x=p[m.id]||{},me=m.id===F.me;return{id:m.id,tj:!!m.tj,has:me||!!p[m.id],name:me&&S.name?S.name:m.name,pts:me?Math.max(+x.pts||0,cpts()):(+x.pts||0),b:me?cbad():(x.b||[])}});
+ var g={},order=[];RAW.forEach(function(x){var k=nkey(x.name)||x.id;if(!g[k]){g[k]=[];order.push(k)}g[k].push(x)});
+ LB=order.map(function(k){var a=g[k],me=a.filter(function(x){return x.id===F.me})[0],pri=me||a.slice().sort(function(u,v){return v.pts-u.pts})[0],bs={};a.forEach(function(x){x.b.forEach(function(y){bs[y]=1})});
+  return{id:pri.id,has:a.some(function(x){return x.has}),ids:a.map(function(x){return x.id}),name:pri.name,pts:Math.max.apply(null,a.map(function(x){return x.pts})),b:Object.keys(bs)}}).sort(function(a,b){return b.pts-a.pts});famMsg='';
+})}).catch(function(){famMsg='تعذّر الاتصال، تحقّق من الإنترنت.'})}
+// challenges this phone was in, so it can go back to them
+function famKeep(f){if(!f||!f.code)return;var l=(ls('tj_fs')||[]).filter(function(x){return x&&x.code!==f.code});l.unshift({code:f.code,me:f.me,zAt:f.zAt,base:f.base,baseB:f.baseB,lbl:LB.slice(0,3).map(function(x){return x.name}).join('، ')||'تحدٍّ سابق'});ls('tj_fs',l.slice(0,6))}
 function link(){return location.origin+location.pathname+'#k='+F.code}
 function vFam(){
  var e=earned();
  var bd='<div class="sec"><h3>أوسمتي</h3></div><div class="badges">'+BADGES.map(function(b){return '<div class="bd'+(e[b.id]?'':' off')+'"><i>'+b.i+'</i><b>'+b.t+'</b><br><span class="muted">'+b.d+'</span></div>'}).join('')+'</div>';
- var h='<div class="band zel"><h2>تحدّي العائلة</h2><p>تعلّموا معاً، واجمعوا النقاط والأوسمة، وشجّعوا بعضكم.</p><p style="font:700 22px var(--display);color:var(--gold-l);margin-top:8px">نقاطك: '+npts(points())+'</p></div>';
+ var h='<div class="band zel"><h2>تحدّي العائلة</h2><p>تعلّموا معاً، واجمعوا النقاط والأوسمة، وشجّعوا بعضكم.</p><p style="font:700 22px var(--display);color:var(--gold-l);margin-top:8px">نقاطك'+(F.code?' في التحدي':'')+': '+npts(F.code?cpts():points())+'</p></div>';
  if(!F.code){
   h+='<div class="card"><h3>ابدأ تحدّياً عائلياً</h3><p class="muted">أنشئ تحدّياً وأرسل الرابط لأهلك على واتساب.</p>'+
   '<input class="field" id="fn" maxlength="24" placeholder="اسمك" value="'+esc(S.name||'')+'"><button class="btn" data-a="fcreate">أنشئ التحدي</button></div><div class="card"><h3>عائلتك في «ختمة العائلة»؟</h3><p class="muted">الصق رابط ختمة العائلة هنا لتنضمّ إلى المجموعة نفسها.</p><input class="field" id="fl" dir="ltr" placeholder="رابط الختمة"><button class="btn sec2" data-a="fjoin">انضمّ</button></div>';
  }else if(!F.me){
-  h+='<div class="card"><h3>من أنت؟</h3><p class="muted">اختر اسمك من أفراد العائلة.</p><div class="pick">'+MEM.map(function(m){return '<button data-a="fme" data-v="'+esc(m.id)+'">'+esc(m.name)+'</button>'}).join('')+'</div>'+
+  h+='<div class="card"><h3>من أنت؟</h3><p class="muted">اختر اسمك من أفراد العائلة.</p><div class="pick">'+LB.map(function(m){return '<button data-a="fme" data-v="'+esc(m.id)+'">'+esc(m.name)+'</button>'}).join('')+'</div>'+
   '<p class="muted" style="margin-top:12px">اسمك غير موجود؟</p><input class="field" id="fn" maxlength="24" placeholder="اسمك" value="'+esc(S.name||'')+'"><button class="btn sec2" data-a="fadd">أضفني</button></div>';
  }else{
   var top=LB[0],meR=LB.findIndex(function(x){return x.id===F.me});
   var cheer=meR===0&&top&&top.pts>0?'أنت في الصدارة، ما شاء الله! واصل.':meR>0?'بينك وبين '+esc(LB[meR-1].name)+' '+(LB[meR-1].pts-LB[meR].pts)+' نقطة، تستطيع اللحاق!':'ابدأ الدرس لتجمع أول نقاطك.';
-  h+='<div class="card center"><b style="font:700 18px var(--display);color:var(--emerald-2)">'+cheer+'</b></div><div class="sec"><h3>ترتيب العائلة</h3></div><div class="lb">'+LB.map(function(x,i){return '<div class="lbr'+(x.id===F.me?' me':'')+'"><span class="rk">'+(i<3&&x.pts>0?['🥇','🥈','🥉'][i]:(i+1))+'</span><span class="nm">'+esc(x.name)+'</span><span class="muted" style="font-size:13px">'+(x.b.length===1?'وسام':x.b.length===2?'وسامان':x.b.length?x.b.length+' أوسمة':'')+'</span><span class="pt">'+x.pts+'</span></div>'}).join('')+'</div>'+
+  h+='<div class="card center"><b style="font:700 18px var(--display);color:var(--emerald-2)">'+cheer+'</b></div><div class="sec"><h3>ترتيب العائلة</h3></div><div class="lb">'+LB.map(function(x,i){return '<div class="lbr'+(x.ids.indexOf(F.me)>=0?' me':'')+'"><span class="rk">'+(i<3&&x.pts>0?['🥇','🥈','🥉'][i]:(i+1))+'</span><span class="nm">'+esc(x.name)+'</span><span class="muted" style="font-size:13px">'+(x.b.length===1?'وسام':x.b.length===2?'وسامان':x.b.length?x.b.length+' أوسمة':'')+'</span>'+(x.has?'<span class="pt">'+x.pts+'</span>':'<span class="muted" style="font-size:13px;white-space:nowrap">لم ينضمّ بعد</span>')+'</div>'}).join('')+'</div>'+(LB.some(function(x){return !x.has})?'<p class="tip">من لم ينضمّ بعد، يفتح «تجويد العائلة» في هاتفه من رابط التحدي ويختار اسمه، فتظهر نقاطه كلها.</p>':'')+
   '<div class="row2" style="margin-top:12px"><a class="btn" style="text-decoration:none" href="https://wa.me/?text='+encodeURIComponent('السلام عليكم 🌿\nانضمّوا إلى تحدّي تجويد العائلة، نتعلّم أحكام التجويد برواية ورش ونتنافس معاً 🤍\n'+link())+'" target="_blank" rel="noopener">دعوة الأهل على واتساب</a><button class="btn sec2" data-a="fcopy">نسخ الرابط</button></div>';
+  var rm=RAW.filter(function(x){return x.tj&&x.id!==F.me});
+  if(famOwn)h+='<p class="center" style="margin-top:6px"><button class="lnk" data-a="fzero">تصفير نقاط التحدي</button></p>';
+  if(famOwn&&rm.length){
+   if(!famEdit)h+='<p class="center" style="margin-top:10px"><button class="lnk" data-a="fedit">حذف اسم من القائمة</button></p>';
+   else{var cnt={};RAW.forEach(function(x){var k=nkey(x.name);cnt[k]=(cnt[k]||0)+1});
+    h+='<div class="card"><h3>حذف اسم من القائمة</h3><p class="muted">احذف الأسماء الزائدة أو المكررة. يبقى الاسم ظاهراً ما دام له تسجيل آخر.</p><div class="lb">'+rm.map(function(x){return '<div class="lbr"><span class="nm">'+esc(x.name)+(cnt[nkey(x.name)]>1?' <small class="muted">(مكرر)</small>':'')+'</span><span class="pt">'+x.pts+'</span><button class="sz" style="padding:0 12px" data-a="fdel" data-v="'+esc(x.id)+'">احذف</button></div>'}).join('')+'</div><button class="btn sec2" data-a="fedit" style="margin-top:10px">تم</button></div>'}
+  }
  }
  if(famMsg)h+='<p class="tip">'+famMsg+'</p>';
  app.innerHTML=h+bd;setBar('');
@@ -712,7 +744,7 @@ function vSettings(){
  '<div class="srow"><span>حجم خط الآيات</span><span class="row2"><button class="sz" data-a="fz" data-v="-4">أ−</button><button class="sz" data-a="fz" data-v="4">أ+</button></span></div>'+
  '<div class="srow"><span>تشغيل الشرح تلقائياً</span><button class="sz" data-a="auto" style="padding:0 14px">'+(S.auto===false?'متوقّف':'مُشغّل')+'</button></div>'+'<div class="srow"><span>الصوت</span><button class="sz" data-a="snd" style="padding:0 14px">'+(snd?'مُشغّل':'متوقّف')+'</button></div>'+
  '<div class="srow"><span>اسمك</span><input class="field" id="sn" style="max-width:180px;margin:0;min-height:44px" maxlength="24" value="'+esc(S.name||'')+'"></div>'+
- (MR&&S.aiOk?'<div class="srow"><span>المصحّح الآلي<small class="muted" style="display:block;font-size:12.5px">ملف منزّل في جهازك (نحو 34 ميغا)</small></span><button class="sz" data-a="maidrop" style="padding:0 14px">احذفه</button></div>':'')+(MR?'<div class="srow"><span>تسجيلات تلاوتك<small class="muted" style="display:block;font-size:12.5px">محفوظة في جهازك فقط</small></span><button class="sz" data-a="mdelall" style="padding:0 14px">احذفها</button></div>':'')+(F.code?'<div class="srow"><span>تحدّي العائلة</span><button class="sz" data-a="fleave" style="padding:0 14px">مغادرة</button></div>':'')+
+ (MR&&S.aiOk?'<div class="srow"><span>المصحّح الآلي<small class="muted" style="display:block;font-size:12.5px">ملف منزّل في جهازك (نحو 34 ميغا)</small></span><button class="sz" data-a="maidrop" style="padding:0 14px">احذفه</button></div>':'')+(MR?'<div class="srow"><span>تسجيلات تلاوتك<small class="muted" style="display:block;font-size:12.5px">محفوظة في جهازك فقط</small></span><button class="sz" data-a="mdelall" style="padding:0 14px">احذفها</button></div>':'')+'<div class="srow"><span>البدء من جديد<small class="muted" style="display:block;font-size:12.5px">يصفّر دروسك ونقاطك أنت فقط</small></span><button class="sz" data-a="mreset" style="padding:0 14px">ابدأ</button></div>'+(F.code?'<div class="srow"><span>تحدّي العائلة</span><button class="sz" data-a="fleave" style="padding:0 14px">مغادرة</button></div>':'')+
  '<p class="ver"><a href="privacy.html" style="color:inherit">سياسة الخصوصية</a></p><p class="ver">الإصدار '+V+' · Galaxy Adventure Studio</p><button class="btn" data-a="sclose">تم</button></div>';
  document.body.appendChild(d);
 }
@@ -726,8 +758,9 @@ function startQuiz(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=
 
 /* family link in URL */
 var hk=(location.hash.match(/[#&]k=([A-Za-z0-9_-]{8,64})/)||[])[1];
-if(hk&&hk!==F.code){F={code:hk};ls('tj_f',F)}
+if(hk&&hk!==F.code){var fk=(ls('tj_fs')||[]).filter(function(x){return x&&x.code===hk})[0];famKeep(F);ls('tj_fs',(ls('tj_fs')||[]).filter(function(x){return x&&x.code!==hk}));F={code:hk};if(fk)['me','zAt','base','baseB'].forEach(function(q){if(fk[q]!==undefined)F[q]=fk[q]});ls('tj_f',F)}
 if(location.hash)history.replaceState(null,'',location.pathname);
+if(kfAuto&&F.me)setTimeout(pushNow,1500);
 
 document.addEventListener('click',function(e){
  var b=e.target.closest('[data-a],[data-l]');if(!b)return;
@@ -759,8 +792,19 @@ document.addEventListener('click',function(e){
  if(a==='qn'){if(st.qi+1<st.qs.length){st.qi++;st.pick=null;stop();vQuiz();window.scrollTo(0,0)}else{if(st.qs.length===QUIZ.length&&st.score>(P(LI).q||0)){P(LI).q=st.score}touchDay();save();checkBadges();go('result');var rk=st.score===st.qs.length?'res_full':st.score>=st.qs.length*.6?'res_good':'res_low',ri=[{k:rk,t:TX[rk]}];if(st.score>=st.qs.length*.6)ri.push(LI<LS.length-1?{k:'nx'+(LI+1),t:txNx(LI+1)}:{k:'done_all',t:TX.done_all});if(S.auto!==false)playItems(ri)}return}
  if(a==='fcreate'){var n1=(document.getElementById('fn').value||'').trim();if(!n1){toast('اكتب اسمك أولاً');return}S.name=n1;save();F={code:rid(20),me:rid(10)};ls('tj_f',F);fput('/tj/m/'+F.me,{name:n1,o:1}).then(pushNow).then(function(){go('fam')}).catch(function(){toast('تعذّر الاتصال، حاول مرة أخرى');F={};ls('tj_f',F)});return}
  if(a==='fme'){F.me=v;ls('tj_f',F);var m=MEM.filter(function(x){return x.id===v})[0];if(m&&!S.name){S.name=m.name}save();pushNow();toast('أهلاً '+(m?m.name:'')+'، بالتوفيق في التحدي!');go('fam');return}
- if(a==='fadd'){var n2=(document.getElementById('fn').value||'').trim();if(!n2){toast('اكتب اسمك أولاً');return}var id=rid(10);fput('/tj/m/'+id,{name:n2}).then(function(){F.me=id;ls('tj_f',F);S.name=n2;save();return pushNow()}).then(function(){go('fam')}).catch(function(){toast('تعذّر الاتصال')});return}
+ if(a==='fadd'){var n2=(document.getElementById('fn').value||'').trim();if(!n2){toast('اكتب اسمك أولاً');return}var ex=LB.filter(function(x){return nkey(x.name)===nkey(n2)})[0];if(ex){F.me=ex.id;ls('tj_f',F);S.name=n2;save();pushNow().then(function(){toast('اسمك موجود في القائمة، فاخترناه لك');go('fam')});return}var id=rid(10);fput('/tj/m/'+id,{name:n2}).then(function(){F.me=id;ls('tj_f',F);S.name=n2;save();return pushNow()}).then(function(){go('fam')}).catch(function(){toast('تعذّر الاتصال')});return}
  if(a==='fjoin'){var lv=(document.getElementById('fl').value||'').match(/[#&]k=([A-Za-z0-9_-]{8,64})/);if(!lv){toast('الرابط غير صحيح');return}F={code:lv[1]};ls('tj_f',F);go('fam');return}
+ if(a==='fnew'){var d2=document.createElement('div');d2.className='sheet';d2.innerHTML='<div><h3>تحدٍّ جديد</h3><p class="muted">يبقى اسمك في التحدي الحالي، وتستطيع الرجوع إليه من هذه الصفحة.</p><input class="field" id="fnn" maxlength="24" placeholder="اسمك" value="'+esc(S.name||'')+'"><div class="row2"><button class="btn sec2" data-a="fdelno">إلغاء</button><button class="btn" data-a="fnewok">أنشئ التحدي</button></div></div>';document.body.appendChild(d2);return}
+ if(a==='fnewok'){var n3=(document.getElementById('fnn').value||'').trim();if(!n3){toast('اكتب اسمك أولاً');return}var sh3=document.querySelector('.sheet');if(sh3)sh3.remove();var old=F;famKeep(old);S.name=n3;save();F={code:rid(20),me:rid(10)};ls('tj_f',F);famEdit=false;fput('/tj/m/'+F.me,{name:n3,o:1}).then(pushNow).then(function(){toast('أُنشئ التحدي، فادعُ أهلك إليه');go('fam')}).catch(function(){toast('تعذّر الاتصال، حاول مرة أخرى');F=old;ls('tj_f',F);go('fam')});return}
+ if(a==='fswap'){var fs2=ls('tj_fs')||[],to=fs2.filter(function(x){return x&&x.code===v})[0];if(!to)return;famKeep(F);ls('tj_fs',(ls('tj_fs')||[]).filter(function(x){return x&&x.code!==v}));F={code:to.code};['me','zAt','base','baseB'].forEach(function(q){if(to[q]!==undefined)F[q]=to[q]});ls('tj_f',F);famEdit=false;go('fam');return}
+ if(a==='mreset'){var s0=document.querySelector('.sheet');if(s0)s0.remove();var d4=document.createElement('div');d4.className='sheet';d4.innerHTML='<div><h3>البدء من جديد؟</h3><p class="muted">ستعود دروسك وتمارينك ونقاطك وأوسمتك إلى البداية'+(F.code?'، ونقاطك في تحدّي العائلة إلى صفر':'')+'. نقاط غيرك لا تتغيّر، ويبقى اسمك وتسجيلات تلاوتك. لا يمكن التراجع.</p><div class="row2"><button class="btn sec2" data-a="fdelno">إلغاء</button><button class="btn" data-a="mresetok">ابدأ من جديد</button></div></div>';document.body.appendChild(d4);return}
+ if(a==='mresetok'){var s5=document.querySelector('.sheet');if(s5)s5.remove();stop();S.pg={};S.q=0;S.lp={};S.days=[];S.seen=[];if(F.code){F.base=0;F.baseB=[];ls('tj_f',F)}save();pushNow();st.p=0;useL(0);toast('بدأتَ من جديد، بالتوفيق');go('home');return}
+ if(a==='fzero'){if(!famOwn)return;var d3=document.createElement('div');d3.className='sheet';d3.innerHTML='<div><h3>تصفير نقاط التحدي؟</h3><p class="muted">ستعود نقاط كل أفراد هذا التحدي وأوسمتهم فيه إلى صفر، ويبدأ التنافس من جديد. الدروس التي أتمّها كل واحد تبقى محفوظة في هاتفه. لا يمكن التراجع عن التصفير.</p><div class="row2"><button class="btn sec2" data-a="fdelno">إلغاء</button><button class="btn" data-a="fzerook">صفّر النقاط</button></div></div>';document.body.appendChild(d3);return}
+ if(a==='fzerook'){var sh4=document.querySelector('.sheet');if(sh4)sh4.remove();if(!famOwn||!F.code)return;var zt=Date.now();fput('/tj/z',{at:zt}).then(function(){return fget('/tj/p')}).then(function(pp){var o={};Object.keys(pp||{}).forEach(function(i){o[i]={n:(pp[i]&&pp[i].n)||'',pts:0,pg:0,q:0,b:[],at:zt}});return fput('/tj/p',o)}).then(function(){return pushNow()}).then(function(){toast('صُفّرت النقاط، بالتوفيق في التحدي الجديد');return loadFam()}).catch(function(){toast('تعذّر التصفير، تحقّق من الإنترنت')}).then(function(){if(st.v==='fam')vFam()});return}
+ if(a==='fedit'){famEdit=!famEdit;vFam();return}
+ if(a==='fdel'){var dx=RAW.filter(function(x){return x.id===v})[0];if(!dx)return;var d=document.createElement('div');d.className='sheet';d.innerHTML='<div><h3>حذف «'+esc(dx.name)+'» من القائمة؟</h3><p class="muted">'+(dx.pts?'نقاطه في هذا التسجيل: '+dx.pts+'. ':'')+'لا يمكن التراجع عن الحذف.</p><div class="row2"><button class="btn sec2" data-a="fdelno">إلغاء</button><button class="btn" data-a="fdelok" data-v="'+esc(dx.id)+'">احذف</button></div></div>';document.body.appendChild(d);return}
+ if(a==='fdelno'){var sh=document.querySelector('.sheet');if(sh)sh.remove();return}
+ if(a==='fdelok'){var sh2=document.querySelector('.sheet');if(sh2)sh2.remove();if(!famOwn||v===F.me)return;Promise.all([fetch(DB+'/k/'+F.code+'/tj/p/'+v+'.json',{method:'DELETE'}),fetch(DB+'/k/'+F.code+'/tj/m/'+v+'.json',{method:'DELETE'})]).then(function(){toast('حُذف الاسم');return loadFam()}).catch(function(){toast('تعذّر الحذف، تحقّق من الإنترنت')}).then(function(){if(st.v==='fam')vFam()});return}
  if(a==='fcopy'){try{navigator.clipboard.writeText(link()).then(function(){toast('نُسخ الرابط')})}catch(x){}return}
  if(a==='fz'){fz=Math.max(24,Math.min(48,fz+(+v)));S.fz=fz;save();document.documentElement.style.setProperty('--q',fz+'px');return}
  if(a==='auto'){S.auto=S.auto===false;save();b.textContent=S.auto===false?'متوقّف':'مُشغّل';return}
