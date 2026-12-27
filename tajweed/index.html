@@ -704,6 +704,8 @@ function loadFam(){if(!F.code)return Promise.resolve();return Promise.all([fget(
  LB=order.map(function(k){var a=g[k],me=a.filter(function(x){return x.id===F.me})[0],pri=me||a.slice().sort(function(u,v){return v.pts-u.pts})[0],bs={};a.forEach(function(x){x.b.forEach(function(y){bs[y]=1})});
   return{id:pri.id,ids:a.map(function(x){return x.id}),name:pri.name,pts:Math.max.apply(null,a.map(function(x){return x.pts})),b:Object.keys(bs)}}).sort(function(a,b){return b.pts-a.pts});famMsg='';
 }).catch(function(){famMsg='تعذّر الاتصال، تحقّق من الإنترنت.'})}
+// challenges this phone was in, so it can go back to them
+function famKeep(f){if(!f||!f.code)return;var l=(ls('tj_fs')||[]).filter(function(x){return x&&x.code!==f.code});l.unshift({code:f.code,me:f.me,lbl:LB.slice(0,3).map(function(x){return x.name}).join('، ')||'تحدٍّ سابق'});ls('tj_fs',l.slice(0,6))}
 function link(){return location.origin+location.pathname+'#k='+F.code}
 function vFam(){
  var e=earned();
@@ -727,6 +729,8 @@ function vFam(){
     h+='<div class="card"><h3>حذف اسم من القائمة</h3><p class="muted">احذف الأسماء الزائدة أو المكررة. يبقى الاسم ظاهراً ما دام له تسجيل آخر.</p><div class="lb">'+rm.map(function(x){return '<div class="lbr"><span class="nm">'+esc(x.name)+(cnt[nkey(x.name)]>1?' <small class="muted">(مكرر)</small>':'')+'</span><span class="pt">'+x.pts+'</span><button class="sz" style="padding:0 12px" data-a="fdel" data-v="'+esc(x.id)+'">احذف</button></div>'}).join('')+'</div><button class="btn sec2" data-a="fedit" style="margin-top:10px">تم</button></div>'}
   }
  }
+ if(F.code){var fs=(ls('tj_fs')||[]).filter(function(x){return x&&x.code&&x.code!==F.code});
+  h+='<div class="card"><h3>تحدٍّ آخر</h3><p class="muted">أنشئ تحدياً جديداً لمجموعة أخرى، ويبقى اسمك ونقاطك في هذا التحدي.</p>'+(fs.length?'<div class="pick" style="margin-bottom:10px">'+fs.map(function(x){return '<button data-a="fswap" data-v="'+esc(x.code)+'">'+esc(x.lbl||'تحدٍّ سابق')+'</button>'}).join('')+'</div>':'')+'<button class="btn sec2" data-a="fnew">أنشئ تحدياً جديداً</button></div>'}
  if(famMsg)h+='<p class="tip">'+famMsg+'</p>';
  app.innerHTML=h+bd;setBar('');
 }
@@ -749,7 +753,7 @@ function startQuiz(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=
 
 /* family link in URL */
 var hk=(location.hash.match(/[#&]k=([A-Za-z0-9_-]{8,64})/)||[])[1];
-if(hk&&hk!==F.code){F={code:hk};ls('tj_f',F)}
+if(hk&&hk!==F.code){var fk=(ls('tj_fs')||[]).filter(function(x){return x&&x.code===hk})[0];famKeep(F);ls('tj_fs',(ls('tj_fs')||[]).filter(function(x){return x&&x.code!==hk}));F={code:hk};if(fk&&fk.me)F.me=fk.me;ls('tj_f',F)}
 if(location.hash)history.replaceState(null,'',location.pathname);
 
 document.addEventListener('click',function(e){
@@ -784,6 +788,9 @@ document.addEventListener('click',function(e){
  if(a==='fme'){F.me=v;ls('tj_f',F);var m=MEM.filter(function(x){return x.id===v})[0];if(m&&!S.name){S.name=m.name}save();pushNow();toast('أهلاً '+(m?m.name:'')+'، بالتوفيق في التحدي!');go('fam');return}
  if(a==='fadd'){var n2=(document.getElementById('fn').value||'').trim();if(!n2){toast('اكتب اسمك أولاً');return}var ex=LB.filter(function(x){return nkey(x.name)===nkey(n2)})[0];if(ex){F.me=ex.id;ls('tj_f',F);S.name=n2;save();pushNow().then(function(){toast('اسمك موجود في القائمة، فاخترناه لك');go('fam')});return}var id=rid(10);fput('/tj/m/'+id,{name:n2}).then(function(){F.me=id;ls('tj_f',F);S.name=n2;save();return pushNow()}).then(function(){go('fam')}).catch(function(){toast('تعذّر الاتصال')});return}
  if(a==='fjoin'){var lv=(document.getElementById('fl').value||'').match(/[#&]k=([A-Za-z0-9_-]{8,64})/);if(!lv){toast('الرابط غير صحيح');return}F={code:lv[1]};ls('tj_f',F);go('fam');return}
+ if(a==='fnew'){var d2=document.createElement('div');d2.className='sheet';d2.innerHTML='<div><h3>تحدٍّ جديد</h3><p class="muted">يبقى اسمك في التحدي الحالي، وتستطيع الرجوع إليه من هذه الصفحة.</p><input class="field" id="fnn" maxlength="24" placeholder="اسمك" value="'+esc(S.name||'')+'"><div class="row2"><button class="btn sec2" data-a="fdelno">إلغاء</button><button class="btn" data-a="fnewok">أنشئ التحدي</button></div></div>';document.body.appendChild(d2);return}
+ if(a==='fnewok'){var n3=(document.getElementById('fnn').value||'').trim();if(!n3){toast('اكتب اسمك أولاً');return}var sh3=document.querySelector('.sheet');if(sh3)sh3.remove();var old=F;famKeep(old);S.name=n3;save();F={code:rid(20),me:rid(10)};ls('tj_f',F);famEdit=false;fput('/tj/m/'+F.me,{name:n3,o:1}).then(pushNow).then(function(){toast('أُنشئ التحدي، فادعُ أهلك إليه');go('fam')}).catch(function(){toast('تعذّر الاتصال، حاول مرة أخرى');F=old;ls('tj_f',F);go('fam')});return}
+ if(a==='fswap'){var fs2=ls('tj_fs')||[],to=fs2.filter(function(x){return x&&x.code===v})[0];if(!to)return;famKeep(F);ls('tj_fs',(ls('tj_fs')||[]).filter(function(x){return x&&x.code!==v}));F={code:to.code};if(to.me)F.me=to.me;ls('tj_f',F);famEdit=false;go('fam');return}
  if(a==='fedit'){famEdit=!famEdit;vFam();return}
  if(a==='fdel'){var dx=RAW.filter(function(x){return x.id===v})[0];if(!dx)return;var d=document.createElement('div');d.className='sheet';d.innerHTML='<div><h3>حذف «'+esc(dx.name)+'» من القائمة؟</h3><p class="muted">'+(dx.pts?'نقاطه في هذا التسجيل: '+dx.pts+'. ':'')+'لا يمكن التراجع عن الحذف.</p><div class="row2"><button class="btn sec2" data-a="fdelno">إلغاء</button><button class="btn" data-a="fdelok" data-v="'+esc(dx.id)+'">احذف</button></div></div>';document.body.appendChild(d);return}
  if(a==='fdelno'){var sh=document.querySelector('.sheet');if(sh)sh.remove();return}
