@@ -1647,9 +1647,9 @@ function vNotif(){
     var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
     return code&&ios?'<section class="inst notif"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>تنبيهات الوِرد على آيفون</b><small>أضف التطبيق إلى الشاشة الرئيسية أولاً (زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»)، ثم افتحه من هناك وفعّل التنبيهات.</small></span></section>':'';
   }
-  if(notifOn)return '<section class="inst notif on"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>التنبيهات مفعّلة</b><small>'+(ntest?esc(ntest):'رسالة كل صباح، وتذكير مساءً إن لم تقرأ')+'</small></span><button class="btn sm quiet" data-act="ntest">جرّب الصوت</button></section>';
+  if(notifOn)return '<section class="inst notif on"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>التنبيهات مفعّلة</b><small>'+(ntest?esc(ntest):'رسالة كل صباح، وتذكير مساءً إن لم تقرأ، وتنبيه ليلة الصيام')+'</small></span><button class="btn sm quiet" data-act="ntest">جرّب الصوت</button></section>';
   var den=Notification.permission==='denied';
-  return '<section class="inst notif"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>تنبيهات الوِرد</b><small>'+(den?'التنبيهات محظورة: فعّلها من إعدادات المتصفح لهذا الموقع':nerr?esc(nerr):'رسالة كل صباح، وتذكير مساءً إن لم تقرأ')+'</small></span>'+
+  return '<section class="inst notif"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>تنبيهات الوِرد</b><small>'+(den?'التنبيهات محظورة: فعّلها من إعدادات المتصفح لهذا الموقع':nerr?esc(nerr):'رسالة كل صباح، وتذكير مساءً إن لم تقرأ، وتنبيه ليلة الصيام')+'</small></span>'+
     (den?'':'<button class="btn sm" data-act="notify"'+(nbusy?' disabled':'')+'>'+(nbusy?'لحظة…':'فعّل')+'</button>')+'</section>';
 }
 function b64u(s){var p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}

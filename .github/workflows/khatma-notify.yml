@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       slot:
-        description: 'auto = whatever is due now (default); am, pm, kahf, night, fs = only that one'
+        description: 'auto = whatever is due now (default); am, pm, kahf, night, fast, fs = only that one'
         required: false
         default: 'auto'
       dry:

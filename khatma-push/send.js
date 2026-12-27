@@ -15,7 +15,7 @@ const LAST = 604;
 
 function slotNow() {
   const s = (process.env.SLOT || '').trim();
-  if (s === 'am' || s === 'pm' || s === 'kahf' || s === 'night' || s === 'fs') return s;
+  if (s === 'am' || s === 'pm' || s === 'kahf' || s === 'night' || s === 'fs' || s === 'fast') return s;
   return 'auto';
 }
 function dayNo(k, now) {
@@ -31,6 +31,37 @@ function fill(t, ctx) {
     .replace(/\{left\}/g, ctx.left).replace(/\{fam\}/g, ctx.fam).replace(/:?\n?\{link\}/g, '').replace(/\n\n\n+/g, '\n\n').trim();
 }
 function finish(t) { return /[.!؟?»﴾﴿)\]]$/.test(t) ? t : t + '.'; }
+
+// Voluntary fasting (Monday, Thursday, White Days 13-15 of the Hijri month), sent the
+// evening before. Same rules as the app's own fasting bar: never in Ramadan, on Eid
+// al-Fitr, or on the days of Eid al-Adha and Tashreeq (10-13 Dhu al-Hijja).
+function hNum(d, f) {
+  try { return +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', Object.assign({ timeZone: 'UTC' }, f)).format(d).replace(/\D/g, ''); } catch { return 0; }
+}
+function fastBan(d) {
+  const m = hNum(d, { month: 'numeric' }), dd = hNum(d, { day: 'numeric' });
+  return m === 9 || (m === 10 && dd === 1) || (m === 12 && dd >= 10 && dd <= 13);
+}
+function fastWhat(d) {
+  if (fastBan(d)) return null;
+  const wd = d.getUTCDay(), hd = hNum(d, { day: 'numeric' }), a = [];
+  const mt = wd === 1 || wd === 4, white = hd >= 13 && hd <= 15;
+  if (mt) a.push(wd === 1 ? 'الاثنين' : 'الخميس');
+  if (white) a.push('من الأيام البيض');
+  return a.length ? { what: a.join('، و'), mt, white } : null;
+}
+const tomorrow = (now) => new Date(now.getTime() + 864e5);
+function buildFast(data, msgs, now) {
+  const f = fastWhat(tomorrow(now)), sn = msgs.sunan.fast, subs = data.subs || {}, out = [];
+  if (!f) return { dn: 0, out };
+  const title = sn.title.replace('{what}', f.what);
+  const body = [f.mt ? sn.mt : '', f.white ? sn.white : '', sn.end].filter(Boolean).join('\n');
+  for (const [id, s] of Object.entries(subs)) {
+    if (!s || !s.e || !s.k) continue;
+    out.push({ id, sub: { endpoint: s.e, keys: s.k }, payload: { title, body, tag: 'khatma-fast', url: SITE } });
+  }
+  return { dn: 0, out };
+}
 
 // Sunnah reminders (Kahf on Friday, Mulk and Waqi'a every night) go to every
 // subscribed phone, whatever the khatma's day or the member's progress.
@@ -85,6 +116,7 @@ function buildFs(data, since, now) {
 }
 
 function buildMessages(data, msgs, slot, now) {
+  if (slot === 'fast') return buildFast(data, msgs, now);
   if (slot === 'kahf' || slot === 'night') return buildSunan(data, msgs, slot, now);
   const k = data.khatma, members = data.members || {}, subs = data.subs || {};
   const days = k.days, daily = Math.ceil(LAST / days), dn = dayNo(k, now);
@@ -123,6 +155,7 @@ function buildMessages(data, msgs, slot, now) {
 const WIN = {
   am: [6 * 60 + 30, 10 * 60 + 30],     // morning message
   kahf: [7 * 60, 13 * 60],             // Friday only
+  fast: [17 * 60, 19 * 60 + 30],       // fasting tomorrow (only when tomorrow is a fasting day)
   pm: [18 * 60 + 30, 21 * 60],         // evening reminder
   night: [21 * 60, 23 * 60],           // al-Mulk and al-Waqi'a
 };
@@ -130,6 +163,7 @@ function dueSlots(now, pn) {
   const m = now.getUTCHours() * 60 + now.getUTCMinutes(), today = now.toISOString().slice(0, 10), out = [];
   for (const [slot, [a, b]] of Object.entries(WIN)) {
     if (slot === 'kahf' && now.getUTCDay() !== 5) continue;
+    if (slot === 'fast' && !fastWhat(tomorrow(now))) continue;
     if (m >= a && m < b && (pn || {})[slot] !== today) out.push(slot);
   }
   return out;
@@ -168,7 +202,7 @@ async function readForSlot(code, slot) {
     if (!+data.fsn) return data;
   }
   data.subs = await read('subs');
-  if (data.subs && slot !== 'kahf' && slot !== 'night') data.members = await read('members');
+  if (data.subs && slot !== 'kahf' && slot !== 'night' && slot !== 'fast') data.members = await read('members');
   return data;
 }
 
@@ -227,7 +261,7 @@ async function main() {
   const h = now.getUTCHours();
   const st = { sent: 0, gone: 0, failed: 0, fams: 0 };
   if (slot !== 'auto') {
-    const late = { am: h >= 12, pm: h >= 22 || h < 12, kahf: h < 5 || h >= 16, night: h < 19 || h >= 23, fs: h < 7 || h >= 22 }[slot];
+    const late = { am: h >= 12, pm: h >= 22 || h < 12, kahf: h < 5 || h >= 16, night: h < 19 || h >= 23, fs: h < 7 || h >= 22, fast: h < 16 || h >= 21 }[slot];
     if (!process.env.FORCE && late) {
       console.log(`slot=${slot} started too late (${h}:00 UTC); skipping so nobody is woken up.`); return;
     }
@@ -278,4 +312,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
-module.exports = { buildMessages, buildFs, fill, dayNo, dueSlots };
+module.exports = { buildMessages, buildFs, fill, dayNo, dueSlots, fastWhat };
