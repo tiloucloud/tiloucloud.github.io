@@ -1643,31 +1643,64 @@ function vDone(){
 }
 function pushOK(){return code&&('serviceWorker' in navigator)&&('PushManager' in window)&&window.Notification}
 function vNotif(){
-  if(!pushOK()||notifOn)return '';
+  if(!pushOK()){
+    var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+    return code&&ios?'<section class="inst notif"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>تنبيهات الوِرد على آيفون</b><small>أضف التطبيق إلى الشاشة الرئيسية أولاً (زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»)، ثم افتحه من هناك وفعّل التنبيهات.</small></span></section>':'';
+  }
+  if(notifOn)return '<section class="inst notif on"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>التنبيهات مفعّلة</b><small>'+(ntest?esc(ntest):'رسالة كل صباح، وتذكير مساءً إن لم تقرأ، وتنبيه ليلة الصيام')+'</small></span><button class="btn sm quiet" data-act="ntest">جرّب الصوت</button></section>';
   var den=Notification.permission==='denied';
-  return '<section class="inst notif"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>تنبيهات الوِرد</b><small>'+(den?'التنبيهات محظورة: فعّلها من إعدادات المتصفح لهذا الموقع':nerr?esc(nerr):'رسالة كل صباح، وتذكير مساءً إن لم تقرأ')+'</small></span>'+
+  return '<section class="inst notif"><span class="ic bell">'+I('bell')+'</span><span class="itx"><b>تنبيهات الوِرد</b><small>'+(den?'التنبيهات محظورة: فعّلها من إعدادات المتصفح لهذا الموقع':nerr?esc(nerr):'رسالة كل صباح، وتذكير مساءً إن لم تقرأ، وتنبيه ليلة الصيام')+'</small></span>'+
     (den?'':'<button class="btn sm" data-act="notify"'+(nbusy?' disabled':'')+'>'+(nbusy?'لحظة…':'فعّل')+'</button>')+'</section>';
 }
 function b64u(s){var p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 function hkey(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 's'+h.toString(36)+s.length.toString(36)}
 function subUrl(k){return CFG.db.replace(/\/+$/,'')+'/k/'+code+'/subs/'+k+'.json'}
+// One full record per phone under /subs/<hash of endpoint>. Saved again every time the app opens,
+// so a phone whose subscription expired, changed or was removed by the sender comes back by itself.
+function saveSub(sub){
+  var j=sub.toJSON(),k=hkey(j.endpoint),base=CFG.db.replace(/\/+$/,'')+'/k/'+code+'/subs/';
+  return fetch(base+k+'.json',{method:'PUT',body:JSON.stringify({e:j.endpoint,k:j.keys,m:me||'',t:Date.now()})}).then(function(r){
+    if(!r.ok)throw new Error('تعذّر الحفظ، تحقق من الاتصال.');
+    var old=null;try{old=localStorage.getItem('kf_sub');localStorage.setItem('kf_sub',k)}catch(_){}
+    if(old&&old!==k)fetch(base+old+'.json',{method:'DELETE'}).catch(function(){});
+    notifOn=true;
+    fetch(CFG.db.replace(/\/+$/,'')+'/pidx/'+code+'.json',{method:'PUT',body:'true'}).catch(function(){});
+    // for the service worker, so it can save a new subscription if the browser changes it while the app is closed
+    if(window.caches)caches.open('kf-push').then(function(c){return c.put('kf-sub-info',new Response(JSON.stringify({base:base,m:me||'',key:VAPID})))}).catch(function(){});
+  });
+}
 function enableNotif(){
   if(!pushOK()||nbusy)return;
   nbusy=true;nerr='';render();
+  var reg0;
   Notification.requestPermission().then(function(p){
     if(p!=='granted')throw new Error('لم تُمنح الإذن بالتنبيهات.');
     return navigator.serviceWorker.ready;
   }).then(function(reg){
+    reg0=reg;
+    return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)})});
+  }).then(saveSub).then(function(){testNotif(reg0,'تمّ تفعيل التنبيهات ✓','هكذا تصلك رسالة الوِرد كل صباح بإذن الله.')})
+  .catch(function(e){nerr=(e&&e.message&&/[\u0600-\u06FF]/.test(e.message))?e.message:'تعذّر تفعيل التنبيهات على هذا الهاتف.'}).then(function(){nbusy=false;render()});
+}
+var ntest='';
+function testNotif(reg,t,b){
+  return (reg?Promise.resolve(reg):navigator.serviceWorker.ready).then(function(r){
+    return r.showNotification(t,{body:b,icon:'icon2-192.png',badge:'icon2-192.png',dir:'rtl',lang:'ar',tag:'khatma-test',renotify:true,vibrate:[250,120,250],silent:false,data:{url:'./'}});
+  });
+}
+function checkSub(){
+  if(!pushOK()||!CFG.db)return;
+  var had=null;try{had=localStorage.getItem('kf_sub')}catch(e){}
+  if(!had)return;
+  if(Notification.permission!=='granted'){try{localStorage.removeItem('kf_sub')}catch(e){}notifOn=false;render();return}
+  navigator.serviceWorker.ready.then(function(reg){
     return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)})});
   }).then(function(sub){
-    var j=sub.toJSON(),k=hkey(j.endpoint);
-    return fetch(subUrl(k),{method:'PUT',body:JSON.stringify({e:j.endpoint,k:j.keys,m:me||'',t:Date.now()})}).then(function(r){if(!r.ok)throw new Error('تعذّر الحفظ، تحقق من الاتصال.');try{localStorage.setItem('kf_sub',k)}catch(_){}notifOn=true;fetch(CFG.db.replace(/\/+$/,'')+'/pidx/'+code+'.json',{method:'PUT',body:'true'}).catch(function(){})});
-  }).catch(function(e){nerr=(e&&e.message&&/[\u0600-\u06FF]/.test(e.message))?e.message:'تعذّر تفعيل التنبيهات على هذا الهاتف.'}).then(function(){nbusy=false;render()});
+    if(!notifOn){notifOn=true;render()}
+    return saveSub(sub).catch(function(){}); // offline: try again next time
+  },function(){try{localStorage.removeItem('kf_sub')}catch(e){}notifOn=false;render()});
 }
-function syncSubMember(){
-  var k=null;try{k=localStorage.getItem('kf_sub')}catch(e){}
-  if(k&&code&&CFG.db)fetch(subUrl(k).replace('.json','/m.json'),{method:'PUT',body:JSON.stringify(me||'')}).catch(function(){});
-}
+function syncSubMember(){checkSub()}
 function fbUrl(id){return CFG.db.replace(/\/+$/,'')+'/k/'+code+'/fb'+(id?'/'+id:'')+'.json'}
 function vBeta(){
   if(noBeta)return '';
@@ -2203,7 +2236,7 @@ function render0(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+
     (code?vCeleb()+vNet()+vRqNote()+vSolo()+vWird()+vComp()+vFeed()+vRace()+vExtras()+vHonor()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 85</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 87</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});
@@ -2235,6 +2268,7 @@ root.addEventListener('click',function(e){
   if(act==='prow'){var pw=v.split('|');if(amOwner()&&mem(pw[0]))prSet(+pw[2],+pw[1],pw[0]);return}else if(act==='gtog'){gTog(v);return}else if(act==='enter'){welcome=false;try{localStorage.setItem('kf_wc',(+localStorage.getItem('kf_wc')||0)+1)}catch(_){}render();window.scrollTo(0,0);return}
   if(act==='donex'){if(el.classList.contains('scrim')&&e.target!==el)return;try{localStorage.setItem(doneKey(),'1')}catch(_){}sheet=null;render();return}
   if(act==='notify'){enableNotif();return}
+  if(act==='ntest'){testNotif(null,'ختمة العائلة','السلام عليكم، هذا تنبيه تجريبي. إن سمعت الصوت فكل شيء جاهز.').then(function(){ntest='أُرسل تنبيه تجريبي: إن لم يظهر أو لم تسمع صوتاً، افتح إعدادات الإشعارات في الهاتف لهذا التطبيق وفعّل الصوت.'},function(){ntest='تعذّر عرض التنبيه على هذا الهاتف.'}).then(render);return}
   if(act==='close'){if(el.classList.contains('scrim')&&e.target!==el)return;sheet=null;copied=false;render();return}
   if(act==='open'){sheet=v;copied=false;if(v==='rq'){rqSent=false;rqErr='';rqPre=''}if(v==='fb'){fbSent=false;fbErr=''}if(v==='fbl')FB=null;render();return}
   if(act==='pk'){pinKey(v);return}
@@ -2357,6 +2391,7 @@ window.addEventListener('online',sync);
 if('serviceWorker' in navigator){
   var hadSW=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){});
+  setTimeout(checkSub,4000);
   navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadSW||reloaded||seed||reading||sheet)return;reloaded=true;location.reload()});
 }
 })();
