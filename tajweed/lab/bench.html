@@ -1,19 +1,19 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>قياس الدقة</title>
 <style>body{font:15px/1.6 system-ui,sans-serif;margin:14px}pre{white-space:pre-wrap;background:#f4f4f0;padding:8px;border-radius:8px}</style></head>
-<body><h3>قياس الدقة على تلاوة الدوسري (ورش)</h3><button id="go">ابدأ</button> <span id="st"></span><pre id="sum"></pre><pre id="log"></pre>
+<body><h3>قياس الدقة على تلاوة الدوسري (ورش)</h3><button id="go">ابدأ</button> <span id="st"></span><pre id="sum"></pre><pre id="log"></pre><pre id="rf" dir="ltr"></pre>
 <script src="../ort/ort.wasm.min.js"></script><script src="onnxfix.js"></script><script src="mel.js"></script><script src="hear.js"></script><script src="lev.js"></script><script src="tjcheck.js"></script>
 <script>
 var MODEL='https://huggingface.co/Hisnlabs/tajweed-v2/resolve/main/onnx/model-int8.onnx',REC='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/';
 var Q=new URLSearchParams(location.search),LIM=+(Q.get('n')||999);
 function L(t){document.getElementById('log').textContent+=t+'\n'}
 document.getElementById('go').onclick=function(){fetch('tjref.json').then(function(r){return r.json()}).then(function(D){
- var keys=D.clips.slice(0,LIM),i=0,W=0,F=0,clips=0,clean=0,ms=0,sec=0,kinds={},per=[];
+ var RF={};window.RF=RF;var keys=D.clips.slice(0,LIM),i=0,W=0,F=0,clips=0,clean=0,ms=0,sec=0,kinds={},per=[];
  return tjLoad(MODEL).then(function next(){if(i>=keys.length){done();return}var k=keys[i++];document.getElementById('st').textContent=i+'/'+keys.length;
   return fetch(REC+k+'.mp3').then(function(r){if(!r.ok)throw new Error('mp3 '+r.status);return r.arrayBuffer()}).then(tjTo16k).then(function(a){sec+=a.length/16000;return tjHear(a,'warsh')}).then(function(h){
-   ms+=h.ms;var s0=+k.slice(0,3),v0=+k.slice(3),bk=null,bd=1e9;for(var dv=-2;dv<=2;dv++){var kk=('00'+s0).slice(-3)+('00'+(v0+dv)).slice(-3),R=D.ayat[kk];if(!R)continue;var dd=levDistance(R.ph,h.heard)/R.ph.length;if(dd<bd){bd=dd;bk=kk}}var res=tjListen(D.ayat[bk],h.heard,h.probs,h.times);if(bk!==k)L(k+' → نص '+bk);var bad=res.filter(function(w){return !w.ok});clips++;W+=res.length;F+=bad.length;if(!bad.length)clean++;
+   ms+=h.ms;var s0=+k.slice(0,3),v0=+k.slice(3),bk=null,bd=1e9;for(var dv=-2;dv<=2;dv++){var kk=('00'+s0).slice(-3)+('00'+(v0+dv)).slice(-3),R=D.ayat[kk];if(!R)continue;var dd=levDistance(R.ph,h.heard)/R.ph.length;if(dd<bd){bd=dd;bk=kk}}var res=tjListen(D.ayat[bk],h.heard,h.probs,h.times);if(bk!==k)L(k+' → نص '+bk);var bad=res.filter(function(w){return !w.ok});if(h.frames<3000)Object.keys(D.items).forEach(function(ik){var it=D.items[ik];if(!it.clip||it.clip!==k)return;var A=D.ayat[bk].w,n=it.w.length;for(var st=0;st+n<=A.length;st++){var okm=true;for(var q=0;q<n;q++)if(A[st+q]!==it.w[q]){okm=false;break}if(okm){var fl=[];for(q=0;q<n;q++)res[st+q].notes.forEach(function(nn){fl.push([q,nn.rule])});RF[ik]=fl;break}}});clips++;W+=res.length;F+=bad.length;if(!bad.length)clean++;
    bad.forEach(function(w){w.notes.forEach(function(n){kinds[n.rule]=(kinds[n.rule]||0)+1})});
    if(bad.length)L(k+': '+bad.map(function(w){return w.word+' ← '+w.notes.map(function(n){return n.msg}).join('، ')}).join(' | '));
   }).catch(function(e){L(k+': خطأ '+e)}).then(next)});
- function done(){document.getElementById('sum').textContent='آيات: '+clips+' · سليمة تماماً: '+clean+' · كلمات: '+W+' · كلمات عليها ملاحظة: '+F+' ('+(100*F/Math.max(1,W)).toFixed(1)+'%) · مدة الصوت '+sec.toFixed(0)+'s · وقت التحليل '+(ms/1000).toFixed(1)+'s\nأنواع: '+JSON.stringify(kinds);document.title='DONE'}
+ function done(){document.getElementById('sum').textContent='آيات: '+clips+' · سليمة تماماً: '+clean+' · كلمات: '+W+' · كلمات عليها ملاحظة: '+F+' ('+(100*F/Math.max(1,W)).toFixed(1)+'%) · مدة الصوت '+sec.toFixed(0)+'s · وقت التحليل '+(ms/1000).toFixed(1)+'s\nأنواع: '+JSON.stringify(kinds);document.getElementById('rf').textContent=JSON.stringify(RF);document.title='DONE'}
 })};
 </script></body></html>
