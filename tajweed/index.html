@@ -539,11 +539,13 @@ function aiShow(k,o){var box=aiBox(k);if(!box)return;box.hidden=false;
  '<div class="row2"><button data-a="maisay" data-v="'+k+'">'+SPK(1)+' اسمع الملاحظة</button></div><small>المصحّح الآلي تجريبي وقد يخطئ أحياناً، والمرجع تلاوة القارئ والمعلّم.</small>'}
 function tjAIsize(){return window.tjAI?tjAI.size:34}
 function aiLoad(){if(window.tjAI)return Promise.resolve();return new Promise(function(ok,no){var sc=document.createElement('script');sc.src='ai/ai.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+// the spoken note is built from fixed clips in the user's own voice; no robot voice
+function aiSay(o,btn){var v=(o&&o.voice)||(o&&o.unclear?['ai_unclear']:[]);if(!v.length)return;playItems(v.map(function(k){return {k:k}}),btn)}
 function aiRun(k,force){var m=MINE[k];if(!m)return;var box=aiBox(k);if(!box)return;var ri=aiRule(k);
  aiLoad().then(function(){return tjAI.has()}).then(function(has){if(!has&&!S.aiOk&&!force){AIR[k]={ask:1};aiShow(k,AIR[k]);return}
   aiShow(k,{busy:has?'أستمع لتلاوتك…':'جارٍ تنزيل المصحّح…',p:has?undefined:0});
   return tjAI.ensure(function(p){aiShow(k,{busy:'جارٍ تنزيل المصحّح…',p:p})}).then(function(){if(!S.aiOk){S.aiOk=1;save()}aiShow(k,{busy:'أستمع لتلاوتك…'});return tjAI.check(k,m.b,ri.r,ri.n)})
-  .then(function(o){AIR[k]=o;aiShow(k,o);if(o.say&&snd){stop();tts(o.say)}else if(o.unclear&&snd){stop();tts('لم أسمع التلاوة بوضوح. اقترب من الهاتف، واقرأ المثال كاملاً، ثم أعد التسجيل.')}})})
+  .then(function(o){AIR[k]=o;aiShow(k,o);if(snd)aiSay(o)})})
  .catch(function(e){AIR[k]={err:navigator.onLine===false?'يحتاج التنزيل الأول إلى الإنترنت':'تعذّر تشغيل المصحّح الآلي على هذا الجهاز',why:String(e&&e.message||e).slice(0,160)};aiShow(k,AIR[k])})}
 var MIC='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',PLAY='<path d="M8 5v14l11-7z" fill="currentColor"/>',CMP='<path d="M4 8h13l-3-3M20 16H7l3 3"/>',BIN='<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>';
 function idbOpen(){if(!idb)idb=new Promise(function(ok,no){try{var r=indexedDB.open('tj_rec',1);r.onupgradeneeded=function(){r.result.createObjectStore('r')};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}catch(e){no(e)}});return idb}
@@ -728,7 +730,7 @@ document.addEventListener('click',function(e){
  if(a==='mdel'){stop();delete AIR[v];mineDel(v).then(fillMine);toast('حُذف تسجيلك');return}
  if(a==='mai'){stop();aiRun(v);return}
  if(a==='maiok'){S.aiOk=1;save();aiRun(v,1);return}
- if(a==='maisay'){var ao=AIR[v];if(ao&&ao.say){stop();tts(ao.say)}return}
+ if(a==='maisay'){var ao=AIR[v];if(ao)aiSay(ao,b);return}
  if(a==='maidrop'){S.aiOk=0;save();aiLoad().then(function(){return tjAI.drop()}).then(function(){toast('حُذف ملف المصحّح الآلي من هذا الجهاز')});return}
  if(a==='mdelall'){stop();mineClear().then(fillMine);toast('حُذفت كل تسجيلاتك من هذا الجهاز');return}
  if(a==='ex'){b.classList.toggle('open');if(b.classList.contains('open'))playSeq([v],null,b.dataset.say);return}
