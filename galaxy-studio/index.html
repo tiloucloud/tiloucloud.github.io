@@ -7,24 +7,41 @@
 <meta name="description" content="Galaxy Adventure Studio استوديو ألعاب موبايل عربية: ألعاب كلمات وألغاز وتحديات سرعة مجانية على Google Play.">
 <link rel="icon" href="logo.png">
 <style>
-  :root{--bg:#0b0b2a;--card:#16164a;--text:#f2f2ff;--muted:#b7b7e0;--accent:#ffcc33}
+  :root{--text:#1d1442;--muted:#5a4f86;--accent:#7b3fe4;--accent2:#ff8a3d}
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);
-    background:radial-gradient(circle at 20% 10%,#2a1a6b 0,transparent 40%),radial-gradient(circle at 80% 30%,#13306b 0,transparent 45%),var(--bg);min-height:100vh}
-  main{max-width:760px;margin:0 auto;padding:48px 20px 32px;text-align:center}
-  .logo{width:140px;height:140px;border-radius:32px;box-shadow:0 8px 40px rgba(120,90,255,.45)}
-  h1{font-size:2rem;margin:20px 0 8px}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh;
+    background:linear-gradient(135deg,#f3ecff 0%,#e4f0ff 45%,#fff1e6 100%);background-attachment:fixed;position:relative;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:-20%;pointer-events:none;
+    background:radial-gradient(circle at 15% 20%,rgba(155,107,255,.35),transparent 35%),
+      radial-gradient(circle at 85% 15%,rgba(90,170,255,.30),transparent 35%),
+      radial-gradient(circle at 70% 85%,rgba(255,150,80,.28),transparent 40%);
+    animation:drift 18s ease-in-out infinite alternate}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+    background-image:radial-gradient(2px 2px at 10% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 70%,#fff,transparent),
+      radial-gradient(2px 2px at 55% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 75% 60%,#fff,transparent),
+      radial-gradient(2px 2px at 90% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 90%,#fff,transparent);
+    animation:twinkle 4s ease-in-out infinite alternate}
+  @keyframes drift{to{transform:translate(3%,-3%) scale(1.05)}}
+  @keyframes twinkle{to{opacity:1}}
+  @keyframes shine{to{background-position:200% center}}
+  main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:56px 20px 32px;text-align:center}
+  .logo{width:150px;height:150px;border-radius:36px;box-shadow:0 10px 40px rgba(123,63,228,.35),0 0 0 6px rgba(255,255,255,.7)}
+  h1{font-size:2.2rem;margin:22px 0 8px;background:linear-gradient(90deg,#5b2bd6,#b04cff,#ff8a3d,#5b2bd6);background-size:200% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
   .tag{color:var(--muted);font-size:1.1rem;margin:0 0 36px}
-  h2{font-size:1.3rem;margin:36px 0 16px}
+  h2{font-size:1.3rem;margin:40px 0 16px;color:var(--text)}
   .games{display:grid;gap:14px}
-  .game{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);
-    border-radius:16px;padding:18px 20px;text-align:right}
+  .game{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right;
+    background:rgba(255,255,255,.65);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.9);border-radius:18px;padding:18px 20px;box-shadow:0 6px 24px rgba(80,60,160,.12);
+    transition:transform .2s,box-shadow .2s}
+  .game:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(80,60,160,.2)}
   .game b{display:block;font-size:1.15rem}
   .game span{color:var(--muted);font-size:.95rem}
-  .btn{flex-shrink:0;background:var(--accent);color:#1a1a1a;text-decoration:none;font-weight:700;
-    padding:10px 16px;border-radius:12px;white-space:nowrap}
-  .links a{color:var(--accent);margin:0 10px}
-  footer{color:var(--muted);font-size:.85rem;margin-top:40px}
+  .btn{flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-decoration:none;font-weight:700;
+    padding:10px 18px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(123,63,228,.35)}
+  .links a{color:var(--accent);font-weight:600;margin:0 10px}
+  footer{color:var(--muted);font-size:.85rem;margin-top:44px}
 </style>
 </head>
 <body>
@@ -51,7 +68,7 @@
   </p>
 
   <h2>تواصل معنا</h2>
-  <p class="tag">لأي سؤال أو اقتراح: <a style="color:var(--accent)" href="mailto:paytllt2020@gmail.com">paytllt2020@gmail.com</a></p>
+  <p class="tag">لأي سؤال أو اقتراح: <a style="color:var(--accent);font-weight:600" href="mailto:galaxystudiosupport@gmail.com">galaxystudiosupport@gmail.com</a></p>
   <p class="links"><a href="https://tiloucloud.github.io/block-puzzle-app/privacy-policy.html">سياسة الخصوصية</a></p>
 
   <footer>© 2026 Galaxy Adventure Studio</footer>
