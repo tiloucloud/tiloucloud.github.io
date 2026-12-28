@@ -131,6 +131,7 @@ const put = (path, v, m) => fetch(DB + path + '.json' + q(), { method: m || 'PUT
 const keys = async (path, re) => Object.keys((await get(path, true).catch(() => null)) || {}).filter((k) => re.test(k));
 
 async function main() {
+  if (!process.env.DATA_FILE && DB !== 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app') throw Error('Unexpected database')
   const now = Date.now();
   let inp, dev = null, drawers = [];
   if (process.env.DATA_FILE) {

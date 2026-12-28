@@ -8,7 +8,7 @@ function rnd(n,a){var b=new Uint8Array(n),s='';crypto.getRandomValues(b);for(var
 var A62='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',A32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // كل طلب له مهلة، فلا تبقى الصفحة على «جارٍ الإرسال…» إلى الأبد إن انقطع الاتصال
 function J(p,m,b,tmo,q){var ctl=window.AbortController?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort()},tmo||20000):0;
-  return fetch(DB+p+'.json'+(q||''),{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b),cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http '+r.status);return m&&m!=='GET'?null:r.json()},function(e){clearTimeout(tm);throw new Error(e&&e.name==='AbortError'?'timeout':'net')})}
+  return HaqDevice.request(DB+p+'.json'+(q||''),{method:m||'GET',body:b===undefined?undefined:JSON.stringify(b),cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error('http '+r.status);return m&&m!=='GET'?null:r.json()},function(e){clearTimeout(tm);throw new Error(e&&e.name==='AbortError'?'timeout':'net')})}
 // الكتابة (PUT) آمنة التكرار، فنعيدها مرتين قبل أن نستسلم
 function JR(p,m,b,tmo,n){n=n||0;return J(p,m,b,tmo).catch(function(e){if(n>=2||/^http 4/.test(e.message))throw e;return new Promise(function(ok){setTimeout(ok,2000*(n+1))}).then(function(){return JR(p,m,b,tmo,n+1)})})}
 function errTxt(e){var m=e&&e.message||'';return m==='timeout'?'الاتصال بطيء جداً':m==='net'?'لا يوجد اتصال بالإنترنت':/^http 413/.test(m)?'الملف كبير جداً':/^http 4/.test(m)?'رفض الخادم الطلب ('+m.slice(5)+')':/^http 5/.test(m)?'الخادم مشغول ('+m.slice(5)+')':'خطأ غير متوقع'}
@@ -70,14 +70,14 @@ function draw(){var f=document.activeElement,keep=f&&f.tagName&&/INPUT|TEXTAREA|
 function redraw(){var vals={};['lS','lY','lT','lX','lD','fbIn'].forEach(function(i){var e=document.getElementById(i);if(e)vals[i]=e.value});root.innerHTML=T?vMain():vSetup();Object.keys(vals).forEach(function(i){var e=document.getElementById(i);if(e)e.value=vals[i]})}
 draw=redraw;
 
-function load(){if(!T)return Promise.resolve();return Promise.all([J('/t/'+T.s+'/items').catch(function(){return undefined}),J('/c/'+T.cc+'/mem').catch(function(){return null}),J('/c/'+T.cc+'/done').catch(function(){return null}),J('/c/'+T.cc+'/seen').catch(function(){return null}),J('/c/'+T.cc+'/items','GET',undefined,20000,'?shallow=true').catch(function(){return undefined})]).then(function(r){
+function load(){if(!T)return Promise.resolve();if(!T.co&&T.inv)J('/hqInvite/'+T.cc,'PUT',T.inv).catch(function(){});return Promise.all([J('/t/'+T.s+'/items').catch(function(){return undefined}),J('/c/'+T.cc+'/mem').catch(function(){return null}),J('/c/'+T.cc+'/done').catch(function(){return null}),J('/c/'+T.cc+'/seen').catch(function(){return null}),J('/c/'+T.cc+'/items','GET',undefined,20000,'?shallow=true').catch(function(){return undefined})]).then(function(r){
   STAT={items:r[0]===undefined?STAT.items:(r[0]||{}),mem:r[1]||{},done:r[2]||{},seen:r[3]||{},cls:r[4]===undefined?STAT.cls:(r[4]||{})};if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))redraw()})}
-function create(tn,cn,sc){var s=rnd(32,A62);function pick(n){var cc=rnd(6,A32);return J('/c/'+cc+'/meta').then(function(m){return m?(n>8?Promise.reject(new Error('x')):pick(n+1)):cc})}
+async function create(tn,cn,sc){var s=ls('hq_new_t')||rnd(32,A62);if(!await HaqDevice.check('t',s,true))return;function pick(n){var cc=rnd(6,A32);return J('/c/'+cc+'/meta').then(function(m){return m?(n>8?Promise.reject(new Error('x')):pick(n+1)):cc})}
   return pick(0).then(function(cc){var meta={cc:cc,cn:cn,tn:tn,inv:rnd(6,A32)};if(/^[A-Z0-9]{6}$/.test(sc||''))meta.sc=sc;return J('/t/'+s+'/meta','PUT',meta).then(function(){return J('/tidx/'+s,'PUT',true)}).then(function(){J('/c/'+cc+'/meta','PUT',{cn:cn,tn:tn}).catch(function(){});T=Object.assign({s:s},meta);ls('hqt',JSON.stringify(T))})})}
-function joinCo(cc,inv,tn){return J('/c/'+cc+'/meta').then(function(m){if(!m)throw new Error('nocls');var s=rnd(32,A62),meta={cc:cc,tn:tn,co:1,inv:inv};
+async function joinCo(cc,inv,tn){var s=ls('hq_new_t')||rnd(32,A62);if(!await HaqDevice.check('t',s,true))return;return J('/c/'+cc+'/meta').then(function(m){if(!m)throw new Error('nocls');var meta={cc:cc,tn:tn,co:1,inv:inv};
   return J('/t/'+s+'/meta','PUT',meta).then(function(){return J('/tidx/'+s,'PUT',true)}).then(function(){T=Object.assign({s:s,cn:m.cn||''},meta);ls('hqt',JSON.stringify(T))})})}
-function saveMeta(){var m={cc:T.cc,cn:T.cn,tn:T.tn,inv:T.inv};if(T.sc)m.sc=T.sc;return J('/t/'+T.s+'/meta','PUT',m).then(function(){ls('hqt',JSON.stringify(T))})}
-function recover(s){return J('/t/'+s+'/meta').then(function(m){if(!m||!m.cc)throw new Error('none');T=Object.assign({s:s},m);if(m.co)return J('/c/'+m.cc+'/meta').then(function(c){T.cn=(c&&c.cn)||'';ls('hqt',JSON.stringify(T))});ls('hqt',JSON.stringify(T))})}
+function saveMeta(){var m={cc:T.cc,cn:T.cn,tn:T.tn,inv:T.inv};if(T.sc)m.sc=T.sc;return J('/t/'+T.s+'/meta','PUT',m).then(function(){ls('hqt',JSON.stringify(T));return J('/hqInvite/'+T.cc,'PUT',T.inv)})}
+async function recover(s){ls('pending_hqt',s);if(!await HaqDevice.check('t',s))throw Error('pending');ls('pending_hqt',null);return J('/t/'+s+'/meta').then(function(m){if(!m||!m.cc)throw new Error('none');T=Object.assign({s:s},m);if(m.co)return J('/c/'+m.cc+'/meta').then(function(c){T.cn=(c&&c.cn)||'';ls('hqt',JSON.stringify(T))});ls('hqt',JSON.stringify(T))})}
 
 function shrink(file){
   if(!/^image\/(jpeg|png|webp|heic|heif)/.test(file.type)||file.size<350*1024)return Promise.resolve(file);
@@ -126,7 +126,11 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
   if(a==='retry')flushOut();
   if(a==='del'){if(!confirm('حذف هذا الدرس من القسم؟'))return;var x=STAT.all&&STAT.all[v]||STAT.items[v];var fl=(x&&x.f)||[];delete STAT.items[v];if(OUT[v]){delete OUT[v];saveOut()}
     Promise.all([J('/t/'+T.s+'/items/'+v,'DELETE')].concat(fl.map(function(f){return J('/t/'+T.s+'/hqf/'+f.id,'DELETE')}))).then(function(){flash('حُذف. يختفي عند التلاميذ خلال دقائق');load()}).catch(function(){flash('تعذّر الحذف')})}});
+async function startDevice(){var saved=hs||ls('pending_hqt')||(T&&T.s);if(saved){ls('pending_hqt',saved);if(!await HaqDevice.check('t',saved))return;ls('pending_hqt',null);hs=saved;T=null;}
 setInterval(function(){if(T&&!busy){flushOut();load()}},60000);
 if(hs&&!T)recover(hs).then(function(){redraw();load()}).catch(function(){redraw()});else{redraw();load();flushOut()}
 /* نبضة استعمال مرة في اليوم: وقت آخر فتح فقط، لتعرف لوحة صاحب التطبيق عدد المستعملين */
 (function(){var d=new Date().toISOString().slice(0,10);if(T&&ls('hqt_la')!==d)J('/t/'+T.s+'/la','PUT',Date.now()).then(function(){ls('hqt_la',d)}).catch(function(){})})();
+
+}
+startDevice()

@@ -244,6 +244,7 @@ async function getJson(path) {
 }
 
 async function main() {
+  if (!process.env.DATA_FILE && DB !== 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app') throw Error('Unexpected database')
   const now = Date.now();
   let jobs = [];
   if (process.env.DATA_FILE) {

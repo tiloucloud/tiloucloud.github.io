@@ -26,9 +26,9 @@ jobs:
       - name: Stats and feedback
         working-directory: haqibati-push
         env:
-          DB: https://khatma-16d1b-default-rtdb.firebaseio.com
+          DB: https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app
           SITE: https://tiloucloud.github.io/haqibati/
           VAPID_PUBLIC: BK9pSZwhnJPm5ignUy7GkbfL49n9_lZbgnHEq6K5TeOaT5zDzkJp5RF0DbjShH-zWK-lDdx2SqQjcBrLsHDPNQc
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
-          DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+          DB_SECRET: ${{ secrets.HAQIBATI_DB_SECRET }}
         run: node stats.js
