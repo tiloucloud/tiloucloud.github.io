@@ -228,6 +228,7 @@ var V='0.33',RECIT='https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128k
 /* recorded audio clips available in a/ */
 var AV='intro p0 p1 p2 p3 p4 p5 p6 qok qno tip'.split(' ');
 AV.push('go_rec','ai_ok','ai_ok_part','ai_unclear','ai_one','ai_many','ai_end','f_ms2','f_ms4','f_ms6','f_ml2','f_ml4','f_ms','f_ml','f_maddgone','f_maddplus','f_uneven','f_ghunnah','f_ikhfa_izhar','f_ikhfa_short','f_iqlab','f_idgham','f_idghunnah','f_shadda','f_qalqalah','f_hidn','f_hidm','f_letter','f_va','f_vu','f_vi','f_drop','f_add','f_word','f_other');// spoken notes of the automatic correction, in the user's voice
+AV.push('w1','w2','w3');
 (function(){var i;for(i=0;i<28;i++)AV.push('l'+i);for(i=0;i<19;i++)AV.push('e'+i);for(i=0;i<12;i++)AV.push('r'+i)})();
 var R={
  iz:{n:'الإظهار',s:'ننطق النون واضحةً بلا غُنّة زائدة',L:['ء','ه','ع','ح','غ','خ']},
@@ -628,8 +629,9 @@ var INTRO=[
 function vWelcome(){
  var n=S.name;
  if((!n&&!S.intro)||st.rp){var i=st.ip||0,it=INTRO[i];
-  app.innerHTML='<section class="welcome zel"><div class="intro">'+(i===0?'<img class="wicon" src="icon-512.png" alt="تجويد العائلة">':'')+'<h2>'+it.h+'</h2>'+it.b+'</div><div class="dots">'+INTRO.map(function(x,j){return '<i class="'+(j===i?'on':'')+'"></i>'}).join('')+'</div><button class="btn" data-a="inext">'+(i<INTRO.length-1?'التالي':'هيا نبدأ')+'</button>'+(i<INTRO.length-1?'<button class="lnk" style="color:#cfe3dc" data-a="iskip">تخطَّ</button>':'')+'</section>';
-  setBar('');return}
+  app.innerHTML='<section class="welcome zel"><div class="intro">'+(i===0?'<img class="wicon" src="icon-512.png" alt="تجويد العائلة">':'')+'<h2>'+it.h+'</h2>'+it.b+'<p><button class="listen" data-a="wlisten" data-v="w'+(i+1)+'">'+SPK(1)+'استمع</button></p></div><div class="dots">'+INTRO.map(function(x,j){return '<i class="'+(j===i?'on':'')+'"></i>'}).join('')+'</div><button class="btn" data-a="inext">'+(i<INTRO.length-1?'التالي':'هيا نبدأ')+'</button>'+(i<INTRO.length-1?'<button class="lnk" style="color:#cfe3dc" data-a="iskip">تخطَّ</button>':'')+'</section>';
+  setBar('');var vd=app.querySelector('.intro video');if(vd)vd.addEventListener('play',function(){stop()});
+  if(st.ia){st.ia=0;var wb=app.querySelector('[data-a=wlisten]');setTimeout(function(){playSeq(['w'+(i+1)],wb,'')},250)}return}
  app.innerHTML='<section class="welcome zel"><img class="wicon" src="icon-512.png" alt="تجويد العائلة">'+'<p class="bism" aria-label="بسم الله الرحمن الرحيم">﷽</p><h2>تجويد العائلة</h2><p class="sub">تعلّم أحكام التجويد برواية ورش عن نافع</p>'+
  (n?'<p class="hi">مرحباً بعودتك يا '+esc(n)+'</p>':'<input id="nm" maxlength="24" placeholder="اكتب اسمك هنا" aria-label="اسمك" autocomplete="given-name">')+
  '<button class="btn" data-a="enter">'+(n?'متابعة التعلّم':'هيا نبدأ')+'</button><p class="ver" style="color:#b9d3cb">الإصدار '+V+'</p></section>';
@@ -802,9 +804,10 @@ document.addEventListener('click',function(e){
  var b=e.target.closest('[data-a],[data-l]');if(!b)return;
  if(b.dataset.l){var i=LK.indexOf(b.dataset.l);playSeq(['l'+i],null,LN[b.dataset.l]);return}
  var a=b.dataset.a,v=b.dataset.v;
- if(a==='inext'){st.ip=(st.ip||0)+1;if(st.ip>=INTRO.length){S.intro=1;st.ip=0;st.rp=0;save()}vWelcome();window.scrollTo(0,0);return}
- if(a==='iskip'){S.intro=1;st.ip=0;st.rp=0;save();vWelcome();return}
- if(a==='ireplay'){var s9=document.querySelector('.sheet');if(s9)s9.remove();stop();st.ip=0;st.rp=1;st.v='welcome';setNav('');vWelcome();window.scrollTo(0,0);return}
+ if(a==='wlisten'){if(b.classList.contains('on')){stop();return}var vd2=app.querySelector('.intro video');if(vd2)vd2.pause();playSeq([v],b,'');return}
+ if(a==='inext'){stop();st.ia=1;st.ip=(st.ip||0)+1;if(st.ip>=INTRO.length){S.intro=1;st.ip=0;st.rp=0;st.ia=0;save()}vWelcome();window.scrollTo(0,0);return}
+ if(a==='iskip'){stop();S.intro=1;st.ip=0;st.rp=0;save();vWelcome();return}
+ if(a==='ireplay'){var s9=document.querySelector('.sheet');if(s9)s9.remove();stop();st.ip=0;st.rp=1;st.ia=1;st.v='welcome';setNav('');vWelcome();window.scrollTo(0,0);return}
  if(a==='nton'){enableNotif();return}
  if(a==='ntoff'){disableNotif();return}
  if(a==='ntno'){S.nAsk=1;save();render();return}
