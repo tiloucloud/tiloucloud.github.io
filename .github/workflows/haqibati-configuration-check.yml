@@ -1,0 +1,14 @@
+name: Haqibati configuration check
+on:
+  push:
+    branches: [haqibati-independent-check-v27]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Check independent service configuration
+        env:
+          READY: ${{ secrets.HAQIBATI_DB_SECRET != '' }}
+        run: test "$READY" = true
