@@ -244,6 +244,89 @@
           }
         }
       ]
+    },
+    "pedamap": {
+      "package": "ma.pedamap.app",
+      "color": "#3D3A8F",
+      "colorDeep": "#2A2766",
+      "accent": "#EE7F55",
+      "icon": "../icon-512.png",
+      "privacy": "https://pedamap.netlify.app/privacy.html",
+      "storeShot": "pedamap/store/s1-home.png",
+      "name": {
+        "ar": "PédaMap",
+        "fr": "PédaMap",
+        "en": "PédaMap"
+      },
+      "tagline": {
+        "ar": "حوّل درسك إلى خطاطة ذهنية مرقّمة وجاهزة للطباعة في دقيقة",
+        "fr": "Transformez votre leçon en carte mentale numérotée, prête à imprimer, en une minute",
+        "en": "Turn your lesson into a numbered mind map, ready to print, in a minute"
+      },
+      "features": {
+        "ar": [
+          "PDF وWord وPowerPoint",
+          "صور الدفتر والكتاب",
+          "12 شكلا للخطاطة",
+          "تعديل أي نص",
+          "ترويسة الجذاذة",
+          "العربية والفرنسية والإنجليزية",
+          "تحميل PNG وPDF بحجم A4",
+          "طباعة ومشاركة"
+        ],
+        "fr": [
+          "PDF, Word et PowerPoint",
+          "Photos du cahier ou du manuel",
+          "12 modèles de carte",
+          "Modifier chaque texte",
+          "En-tête de la fiche",
+          "Arabe, français et anglais",
+          "Export PNG et PDF A4",
+          "Imprimer et partager"
+        ],
+        "en": [
+          "PDF, Word and PowerPoint",
+          "Photos of notebooks and textbooks",
+          "12 map layouts",
+          "Edit any text",
+          "Lesson-plan header",
+          "Arabic, French and English",
+          "PNG and A4 PDF export",
+          "Print and share"
+        ]
+      },
+      "text": {
+        "ar": {
+          "trust": [
+            "خطاطات مجانية كل شهر، بلا إعلانات",
+            "لا نبيع معطياتك",
+            "راجعته Google ونُشر على Play"
+          ],
+          "s3n": "لاحظت خطأ في خطاطة أو عندك فكرة؟ اكتب لنا على galaxystudiosupport@gmail.com.",
+          "extra": "بعد التثبيت، أنشئ حسابك ببريدك وكلمة مرور، ثم ارفع درسا لتحصل على خطاطتك الأولى.",
+          "sign": "عن فريق الإدارة"
+        },
+        "fr": {
+          "trust": [
+            "Cartes gratuites chaque mois, sans publicité",
+            "Nous ne vendons pas vos données",
+            "Vérifiée par Google et publiée sur Play"
+          ],
+          "s3n": "Une erreur dans une carte ou une idée ? Écrivez-nous à galaxystudiosupport@gmail.com.",
+          "extra": "Après l’installation, créez votre compte avec votre e-mail et un mot de passe, puis importez une leçon pour obtenir votre première carte.",
+          "sign": "L’équipe de gestion"
+        },
+        "en": {
+          "trust": [
+            "Free maps every month, no ads",
+            "We don’t sell your data",
+            "Reviewed by Google, published on Play"
+          ],
+          "s3n": "Spotted a mistake in a map, or have an idea? Write to us at galaxystudiosupport@gmail.com.",
+          "extra": "After installing, create your account with your e-mail and a password, then upload a lesson to get your first map.",
+          "sign": "The management team"
+        }
+      }
     }
   }
 }

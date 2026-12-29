@@ -122,11 +122,11 @@
   var lang = LANGS.indexOf(get('lang')) >= 0 ? get('lang') : 'ar';
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  // Keep Latin words readable inside Arabic text.
+  // Keep Latin words (accents included, e.g. PédaMap, « Vous êtes désormais testeur ») readable inside Arabic text.
   function iso(s) {
     if (lang !== 'ar') return s;
     return s.split(/(<[^>]*>)/).map(function (part) {
-      return part.charAt(0) === '<' ? part : part.replace(/([«“]?[A-Za-z][A-Za-z0-9 .@’'\-]*[A-Za-z0-9][»”]?)/g, '<bdi>$1</bdi>');
+      return part.charAt(0) === '<' ? part : part.replace(/([«“]?[A-Za-z\u00C0-\u024F][A-Za-z0-9\u00C0-\u024F .@’'\-]*[A-Za-z0-9\u00C0-\u024F][»”]?)/g, '<bdi>$1</bdi>');
     }).join('');
   }
 
