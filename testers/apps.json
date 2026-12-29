@@ -61,6 +61,87 @@
         917,
         1330
       ]
+    },
+    "adhkar": {
+      "package": "com.tiloucloud.adhkar",
+      "color": "#1d3b6e",
+      "colorDeep": "#0b1b3a",
+      "accent": "#d4a94c",
+      "icon": "../icon-512.png",
+      "privacy": "../privacy.html",
+      "storeShot": "adhkar/join/shot-home.jpg",
+      "shareImage": "adhkar/og.jpg",
+      "name": {
+        "ar": "أذكار العائلة",
+        "fr": "أذكار العائلة",
+        "en": "أذكار العائلة"
+      },
+      "tagline": {
+        "ar": "اجعل الذكر عادةً يومية تجمع العائلة",
+        "fr": "Faites des adhkar une habitude quotidienne en famille",
+        "en": "Make daily adhkar a family habit"
+      },
+      "features": {
+        "ar": [
+          "أذكار الصباح",
+          "أذكار المساء",
+          "أذكار النوم",
+          "بعد الصلاة",
+          "عدّاد لكل ذكر",
+          "التذكير",
+          "سباق المداومة",
+          "يعمل دون إنترنت"
+        ],
+        "fr": [
+          "Adhkar du matin",
+          "Adhkar du soir",
+          "Avant de dormir",
+          "Après la prière",
+          "Compteur par dhikr",
+          "Rappels",
+          "Course de régularité",
+          "Marche hors connexion"
+        ],
+        "en": [
+          "Morning adhkar",
+          "Evening adhkar",
+          "Before sleep",
+          "After prayer",
+          "Counter for each dhikr",
+          "Reminders",
+          "Consistency race",
+          "Works offline"
+        ]
+      },
+      "text": {
+        "ar": {
+          "trust": [
+            "مجاني وبلا إعلانات",
+            "تقدّمك لا تراه إلا عائلتك",
+            "راجعته Google ونُشر على Play"
+          ],
+          "fb": "أرسل ملاحظة",
+          "extra": "بعد التثبيت، افتح رابط مجموعة العائلة الذي وصلك في الرسالة، ثم اختر اسمك وفعّل التذكير."
+        },
+        "fr": {
+          "trust": [
+            "Gratuit, sans publicité",
+            "Seule votre famille voit vos progrès",
+            "Vérifiée par Google et publiée sur Play"
+          ],
+          "fb": "أرسل ملاحظة",
+          "extra": "Après l’installation, ouvrez le lien du groupe familial reçu dans le message, puis choisissez votre nom et activez le rappel."
+        },
+        "en": {
+          "trust": [
+            "Free, no ads",
+            "Only your family sees your progress",
+            "Reviewed by Google, published on Play"
+          ],
+          "fb": "أرسل ملاحظة",
+          "extra": "After installing, open the family group link you got in the message, then pick your name and turn on the reminder."
+        }
+      }
     }
   }
 }

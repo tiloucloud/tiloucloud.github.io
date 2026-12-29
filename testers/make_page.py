@@ -5,7 +5,7 @@
 
 Writes <slug>/test/index.html, shot-ar/fr/en.webp (phone preview) and share.jpg (link preview for
 WhatsApp / Facebook). New app: add a block to apps.json (package, colours, name, tagline, features,
-storeShot) and run this script. Needs Pillow and Playwright (for share.jpg).
+storeShot) and run this script. Needs Pillow, and Playwright for share.jpg (or shareImage in apps.json).
 """
 import html, json, os, sys
 from PIL import Image
@@ -67,7 +67,15 @@ def main(slug):
 
 
 def make_share(app, out):
-    from playwright.sync_api import sync_playwright
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        # No Playwright here: use the app's own link preview (shareImage in apps.json) if it has one.
+        if app.get('shareImage'):
+            Image.open(os.path.join(ROOT, app['shareImage'])).convert('RGB').resize((1200, 630)).save(
+                os.path.join(out, 'share.jpg'), 'JPEG', quality=88)
+            return
+        raise
     fonts = 'file://' + os.path.join(ROOT, 'testers', 'fonts')
     icon = 'file://' + os.path.abspath(os.path.join(out, app['icon']))
     shot = 'file://' + os.path.join(out, 'shot-ar.webp')

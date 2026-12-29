@@ -88,6 +88,42 @@ footer { padding: 28px 0 40px; text-align: center; font-size: 14px; color: var(-
 footer p { margin: 4px 0; }
 footer a { color: var(--muted); margin: 0 10px; }
 
-@media (prefers-reduced-motion: reduce) { .phone { animation: none; } .btn { transition: none; } }
+
+/* Where to tap: small drawings of the Google Play screens */
+.mock { margin: 4px 0 14px; }
+.mock .scr { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px 16px; box-shadow: 0 6px 20px rgba(21,48,43,.08); direction: ltr; text-align: left; }
+.mock .bar { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #5f6368; padding-bottom: 10px; border-bottom: 1px solid #eceff1; }
+.mock .bar svg { width: 16px; height: 16px; }
+.mock .mapp { display: flex; align-items: center; gap: 10px; margin: 12px 0 10px; }
+.mock .mapp img { width: 40px; height: 40px; border-radius: 10px; }
+.mock .mapp.big img { width: 52px; height: 52px; border-radius: 13px; }
+.mock .mapp b { display: block; font-size: 15px; line-height: 1.3; color: #202124; }
+.mock .mapp small { display: block; font-size: 12.5px; color: #1a73e8; }
+.mock .lines i { display: block; height: 7px; border-radius: 4px; background: #eceff1; margin: 7px 0; }
+.mock .lines i.s { width: 60%; }
+.mock .tapzone { position: relative; margin: 12px 0 4px; }
+.mock .mbtn { display: block; text-align: center; font-size: 15px; font-weight: 500; color: #fff; padding: 10px; border-radius: 99px;
+  box-shadow: 0 0 0 0 rgba(26,115,232,.5); animation: ring 1.6s ease-out infinite; }
+.mock .mbtn.blue { background: #1a73e8; }
+.mock .mbtn.green { background: #01875f; box-shadow: 0 0 0 0 rgba(1,135,95,.5); animation-name: ring2; }
+.mock .hand { position: absolute; width: 34px; height: 34px; right: 22%; top: 55%; animation: poke 1.6s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.mock figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 6px; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(26,115,232,.55); } 80%, 100% { box-shadow: 0 0 0 12px rgba(26,115,232,0); } }
+@keyframes ring2 { 0% { box-shadow: 0 0 0 0 rgba(1,135,95,.55); } 80%, 100% { box-shadow: 0 0 0 12px rgba(1,135,95,0); } }
+@keyframes poke { 0%, 100% { transform: translate(0, 0); } 45% { transform: translate(-4px, -6px); } }
+.step.done .mock { display: none; }
+.note.ok { border-inline-start-color: var(--ok); }
+.note.warn { border-inline-start-color: #DC2626; background: #FEF2F2; }
+
+/* 14-day tracker */
+.days { background: var(--white); border-radius: 14px; padding: 12px 14px; margin: 2px 0 14px; border: 1px solid var(--line); }
+.days b { display: block; font-size: 16px; color: var(--c); }
+.days .dots { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin: 10px 0 6px; }
+.days .dots i { height: 10px; border-radius: 3px; background: var(--line); }
+.days .dots i.past { background: var(--c); }
+.days .dots i.now { background: var(--ac); }
+.days small { font-size: 12.5px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { .phone, .mock .mbtn, .mock .hand { animation: none; } .btn { transition: none; } }
 @media (min-width: 700px) { h1 { font-size: 40px; } }
 bdi { white-space: nowrap; }
