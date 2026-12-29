@@ -28,9 +28,15 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          ref: bc8bf9099993290c9e78c77ad2afa59b1bb6b6a2
+          ref: 483a04ab181080240a0adedb105d0764775c6fee
           persist-credentials: false
           sparse-checkout: haqibati-push
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: haqibati-push
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Request short-lived Haqibati access
         id: firebase
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
@@ -43,10 +49,12 @@ jobs:
           id_token_include_email: true
           create_credentials_file: false
           export_environment_variables: false
-      - name: Verify limited identity, no data changes
+      - name: Test permitted and denied paths without writes
+        working-directory: haqibati-push
         env:
+          DB: https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app
           GOOGLE_ID: ${{ steps.firebase.outputs.id_token }}
-          VAPID_READY: ${{ secrets.VAPID_PRIVATE != '' }}
+          DRY_RUN: '1'
         run: |
           node <<'NODE'
           async function login(){
@@ -61,12 +69,14 @@ jobs:
             return data.idToken
           }
           login().then(async token=>{
-            const r=await fetch('https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app/ownerSummary.json?auth='+encodeURIComponent(token),{redirect:'error'})
-            if(![401,403].includes(r.status))throw Error('Expected denied access')
-            console.log('Sign-in OK, admin read denied')
-            if(process.env.VAPID_READY!=='true')throw Error('Push not configured')
-          }).catch(e=>{ console.error(e.message.startsWith('Job sign-in ')?e.message:'Identity check failed');process.exitCode=1 })
+            for(const path of ['ownerAdmin','hqOwners','hqRequests','hqGrants','ownerSummary','k','hqStats','pidx','sidx','tidx']){
+              const r=await fetch(process.env.DB+'/'+path+'.json?shallow=true&auth='+encodeURIComponent(token),{redirect:'error'})
+              if(path.endsWith('idx')?(!r.ok||!Object.keys((await r.json())||{}).length):![401,403].includes(r.status))throw Error('Unexpected access: '+path+' '+r.status)
+            }
+            console.log('verified paths')
+          }).catch(e=>{console.error(e.message.startsWith('Unexpected access:')?e.message:'Identity check failed');process.exitCode=1})
           NODE
+          node send.js
   send:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
