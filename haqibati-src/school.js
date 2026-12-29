@@ -12,11 +12,11 @@ try{S=JSON.parse(ls('hqs'))}catch(e){}
 var hs=(location.hash.match(/[#&]s=([A-Za-z0-9_-]{20,64})/)||[])[1];
 if(location.hash)history.replaceState(null,'',location.pathname);
 function flash(t){toast=t;redraw();setTimeout(function(){if(toast===t){toast='';redraw()}},3500)}
-function hd(sub){return '<header class="top"><div class="brand"><img class="appic" src="icon-192.png" alt=""><div><h1>حقيبتي</h1><p>'+esc(sub)+'</p></div></div></header>'}
-function vSetup(){return '<div class="wrap">'+hd('صفحة المدير')+
- '<section class="card stack hero"><h2 class="ctitle">أهلاً بالمدير</h2><p>أنشئ حساب مدرستك مرة واحدة، فتربط الأساتذة أقسامهم بها، فترى الأقسام المستعملة للتطبيق وإحصاءات الدروس، وتنشر إعلانات تصل إلى أولياء الأمور. لا ترى أسماء الأسر ولا أرقام هواتفها.</p></section>'+
- '<section class="card stack"><form class="stack" id="fSet"><label>اسم المدرسة<input id="sSn" maxlength="50" required placeholder="مثلاً: مدرسة ابن خلدون"></label><label>اسمك كما يظهر<input id="sPn" maxlength="30" required placeholder="مثلاً: السيد المدير"></label><button class="btn big" type="submit">أنشئ حساب المدرسة</button></form></section>'+
- '<section class="card stack"><h2 class="ctitle sm">عندي حساب من قبل</h2><form class="form" id="fRec"><input id="sRec" dir="ltr" autocomplete="off" placeholder="الصق رابط الاسترجاع"><button class="btn ghost" type="submit">استرجع</button></form></section></div>'}
+function hd(sub){return '<a class="return-home" href="./?entry=roles">تغيير الصفة</a><header class="top"><div class="brand"><img class="appic" src="icon-192.png" alt=""><div><h1>حقيبتي</h1><p>'+esc(sub)+'</p></div></div></header>'}
+function vSetup(){return '<div class="wrap hq-entry">'+hd('إدارة المدرسة')+
+    "<section class=\"card stack hero\"><h2 class=\"ctitle\">مرحباً بكم، السيد المدير</h2><p>بعد تسجيل المدرسة، يمكنكم مشاركة رمزها مع الأساتذة ومتابعة الأقسام ونشر الإعلانات للأسر.</p></section>" +
+    "<section class=\"card stack\"><form class=\"stack\" id=\"fSet\"><label>اسم المدرسة<input id=\"sSn\" maxlength=\"50\" required placeholder=\"مثلاً: مدرسة ابن خلدون\"></label><label>الاسم المعروض<input id=\"sPn\" maxlength=\"30\" required placeholder=\"مثلاً: السيد المدير\"></label><button class=\"btn big\" type=\"submit\">تسجيل المدرسة</button></form></section>" +
+    "<section class=\"card stack\"><h2 class=\"ctitle sm\">استرجاع حساب المدرسة</h2><form class=\"form\" id=\"fRec\"><input id=\"sRec\" dir=\"ltr\" autocomplete=\"off\" placeholder=\"الصق رابط الاسترجاع\"><button class=\"btn ghost\" type=\"submit\">استرجع</button></form></section></div>"}
 function pct(a,b){return b?Math.round(100*a/b)+'%':'—'}
 function vRow(cc){var c=D.cls[cc],r=D.rows[cc]||{};return '<div class="card stack" style="background:var(--bg)"><b>'+esc(c.cn)+'</b><small class="sub">'+esc(c.tn)+' · رمز القسم '+esc(cc)+'</small>'+
  '<p>تلاميذ مرتبطون: '+(r.k==null?'…':r.k)+' · دروس آخر 30 يوماً: '+(r.n==null?'…':r.n)+'</p><p>فُتحت: '+(r.o==null?'…':pct(r.o,r.n*r.k))+' · أُنهيت: '+(r.d==null?'…':pct(r.d,r.n*r.k))+'</p>'+

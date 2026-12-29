@@ -5,7 +5,7 @@ REPO = os.path.dirname(SRC)
 OUT = os.path.join(REPO, 'haqibati')
 DB = 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app'
 if len(sys.argv)>1 and sys.argv[1]!=DB: raise ValueError('Unexpected database')
-VER = 27
+VER = 28
 VAPID = 'BK9pSZwhnJPm5ignUy7GkbfL49n9_lZbgnHEq6K5TeOaT5zDzkJp5RF0DbjShH-zWK-lDdx2SqQjcBrLsHDPNQc'
 
 os.makedirs(OUT, exist_ok=True)
@@ -14,6 +14,7 @@ shutil.rmtree(OUT + '/fonts', ignore_errors=True); os.makedirs(OUT + '/fonts')
 for f in [x for x in os.listdir(AD + '/fonts') if x.startswith(('ibm-', 'reem-'))]: shutil.copy(f'{AD}/fonts/{f}', f'{OUT}/fonts/{f}')
 for f in ['icon-512.png', 'icon-192.png', 'icon-180.png', 'icon-maskable-512.png', 'fav-32.png']:
     shutil.copy(f'{SRC}/icon/{f}', OUT)
+shutil.copy(f'{SRC}/cover.png', OUT)
 shutil.copy(f'{SRC}/privacy.html', OUT)
 shutil.copy(f'{SRC}/delete.html', OUT)
 shutil.copy(f'{SRC}/welcome.html', OUT)
@@ -45,7 +46,7 @@ open(OUT + '/manifest.webmanifest', 'w').write(json.dumps({
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
               {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
               {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False))
-files = ['device.js?v=27','./', 'index.html', f'app.css?v={VER}', f'app.js?v={VER}', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'qr.js?v=1', 'alert.ogg?v=1', f'teacher.js?v={VER}', f'teacher.html', f'school.js?v={VER}', f'school.html'] + ['fonts/' + f for f in sorted(os.listdir(OUT + '/fonts'))]
+files = ['device.js?v=27','./', 'index.html', 'cover.png', f'app.css?v={VER}', f'app.js?v={VER}', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'qr.js?v=1', 'alert.ogg?v=1', f'teacher.js?v={VER}', f'teacher.html', f'school.js?v={VER}', f'school.html'] + ['fonts/' + f for f in sorted(os.listdir(OUT + '/fonts'))]
 open(OUT + '/sw.js', 'w').write('''var C='hq-v%d',F=%s;
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return /^hq-v/.test(x)&&x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});

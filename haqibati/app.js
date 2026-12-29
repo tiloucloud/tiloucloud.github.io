@@ -15,7 +15,9 @@ var DEF_SUBS=['العربية','الفرنسية','الرياضيات','أخرى
 var MAXF=7*1024*1024;
 
 /* ---------- state ---------- */
-var code=(location.hash.match(/[#&]a=([A-Za-z0-9_-]{12,64})/)||[])[1]||ls('hq_code')||'';
+var entry=new URLSearchParams(location.search).get('entry');
+var choosingRole=entry==='roles'&&!location.hash;
+var code=choosingRole?'':(location.hash.match(/[#&]a=([A-Za-z0-9_-]{12,64})/)||[])[1]||ls('hq_code')||'';
 (function(){var o=ls('hq_code');if(code&&o&&o!==code){ls('hq_home',null);ls('hq_mine',null);ls('hq_me',null)}})();
 var HU=(location.hash.match(/[#&]u=([A-Za-z0-9_-]{1,40})/)||[])[1]||'';
 var SHARE=/[#&]share\b/.test(location.hash);
@@ -204,19 +206,28 @@ function from(x){if(x.cc)return '🏫 من '+esc(x.tn||x.cn||'الأستاذ');r
 function tag(s){var c=subCol(s);return '<span class="tag" style="color:'+c[0]+';background:'+c[1]+'">'+esc(s||'أخرى')+'</span>'}
 function ico(x){var k=x.f&&x.f.length?kind(x.f[0].mt):'txt',c=subCol(x.s);return '<span class="ic" style="background:'+c[1]+'" aria-hidden="true">'+(k==='txt'?'📝':KIC[k])+'</span>'}
 function hdr(sub){return '<header class="top"><div class="brand"><img class="appic" src="icon-192.png" alt=""><div><h1>حقيبتي</h1><p>'+esc(sub)+'</p></div></div>'+
-  '<div class="tb"><button class="ib" data-act="big" aria-label="تكبير الخط"><b>أ</b><small>'+(FL+1)+'</small></button>'+
-  '<button class="ib" data-act="set" aria-label="الإعدادات">⚙️</button></div></header>'}
+  (!code?'':'<div class="tb"><button class="ib" data-act="big" aria-label="تكبير الخط"><b>أ</b><small>'+(FL+1)+'</small></button>'+
+  '<button class="ib" data-act="set" aria-label="الإعدادات">⚙️</button></div>')+'</header>'}
 function chips(){var S=subs();return '<nav class="chips sc" aria-label="المواد"><button class="chip'+(!SUBF?' on':'')+'" data-act="subf" data-v="">الكل</button>'+S.map(function(s){return '<button class="chip'+(SUBF===s?' on':'')+'" data-act="subf" data-v="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</nav>'}
 
 /* ---------- views: join / who ---------- */
+function vRoles(){return "<main class=\"front\">" +
+    "<header class=\"hq-cover\"><h1><img width=\"1774\" height=\"887\" src=\"cover.png\" alt=\"حقيبتي، دروس وواجبات\"></h1></header>" +
+    "<div class=\"choices\"><div class=\"welcome\"><h2>أهلاً وسهلاً بكم</h2><p>اختاروا صفتكم للدخول إلى الفضاء المناسب</p></div>" +
+    "<nav aria-label=\"اختيار الصفة\">" +
+    "<a class=\"entry e0\" href=\"school.html\"><span class=\"glyph\"><svg aria-hidden=\"true\" viewBox=\"0 0 42 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.15\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M4 35h32M8 35V17l12-9 12 9v18M20 8V3l9 1-9 3M16 35v-8h8v8M4 18 20 6l16 12\"/><circle cx=\"20\" cy=\"18\" r=\"4\"/><path d=\"M20 16v2h2\"/></svg></span><span class=\"detail\"><strong>السيد المدير</strong><span>إدارة المدرسة ومتابعة الأقسام</span></span><svg class=\"go\" aria-hidden=\"true\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 4-6 6 6 6\"/></svg></a>" +
+    "<a class=\"entry e1\" href=\"teacher.html\"><span class=\"glyph\"><svg aria-hidden=\"true\" viewBox=\"0 0 42 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.15\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M20 14C16 10 10 9 4 10v21c6-1 12 0 16 4 4-4 10-5 16-4V18M20 14v21M9 17l6 2M9 22l6 2M25 23l1-6L36 5l4 4-10 12-5 2ZM33 9l4 4\"/></svg></span><span class=\"detail\"><strong>الأستاذ الفاضل</strong><span>إرسال الدروس والواجبات</span></span><svg class=\"go\" aria-hidden=\"true\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 4-6 6 6 6\"/></svg></a>" +
+    "<a class=\"entry e2\" href=\"./?entry=family\"><span class=\"glyph\"><svg aria-hidden=\"true\" viewBox=\"0 0 42 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.15\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"29\" cy=\"12\" r=\"5\"/><circle cx=\"20.5\" cy=\"23\" r=\"4\"/><path d=\"M14 21C8 18 3 22 3 28v4h7M27 21c6-3 11 1 11 7v4h-7M13 35a7.5 7.5 0 0 1 15 0\"/></svg></span><span class=\"detail\"><strong>وليّ الأمر الكريم</strong><span>متابعة دروس الأبناء وواجباتهم</span></span><svg class=\"go\" aria-hidden=\"true\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 4-6 6 6 6\"/></svg></a>" +
+    "</nav><a class=\"join-link\" href=\"./?entry=family\">لديكم رمز عائلي؟ <b>الانضمام إلى العائلة</b></a>" +
+    "</div></main>"}
 function vJoin(){
-  return '<div class="wrap">'+hdr('دروس الأستاذ، من العائلة فقط')+
-    '<section class="card stack hero"><h2 class="ctitle">أهلاً بكم في حقيبتي</h2><p>تطبيق عائلي خاص: يرسل الأب أو الأم أو الجدة دروس الأستاذ وواجباته، فيجدها التلميذ مرتبة حسب المادة، دون واتساب ودون غرباء.</p></section>'+
-    (PCLS?'<section class="card stack note"><b>🏫 دعوة من الأستاذ</b><p>رمز القسم: <b dir="ltr">'+esc(PCLS)+'</b>. أنشئ عائلتك أولاً (أو ادخل إليها)، ثم أضف رمز القسم من تبويب «العائلة» عند اسم الطفل.</p></section>':'')+
-    '<section class="card stack"><h2 class="ctitle sm">عندك رابط أو رمز من عائلتك؟</h2><form class="form" data-form="join"><input id="joinIn" dir="ltr" autocomplete="off" placeholder="الصق الرابط أو الرمز" aria-label="رابط العائلة أو رمزها"><button class="btn" type="submit">انضم</button></form><p class="err" id="joinErr" role="alert"></p>'+
-    '<p class="sub">على جهاز التلميذ: افتح كاميرا الجهاز ووجّهها إلى رمز QR الظاهر في هاتف وليّ الأمر.</p></section>'+
-    '<section class="card stack"><h2 class="ctitle sm">أول مرة؟</h2><form class="stack" data-form="create"><label>اسم العائلة<input id="cF" maxlength="40" required placeholder="مثلاً: عائلة الأمين"></label><label>اسمك<input id="cM" maxlength="30" required placeholder="مثلاً: بابا، ماما"></label><button class="btn" type="submit">أنشئ مجموعة العائلة</button></form></section>'+
-    '<section class="card stack"><h2 class="ctitle sm">🎓 هل أنت أستاذ؟</h2><p class="sub">أنشئ قسمك وأرسل دروسك إلى أولياء الأمور والتلاميذ بإشعار، دون واتساب.</p><a class="btn ghost" href="teacher.html">افتح صفحة الأستاذ</a></section></div>'}
+  if(choosingRole||(entry!=='family'&&!PCLS&&!SHARE))return vRoles();
+  return '<div class="wrap hq-entry"><a class="return-home" href="./?entry=roles">تغيير الصفة</a>'+hdr('فضاء الأسرة')+
+    "<section class=\"card stack hero\"><h2 class=\"ctitle\">مرحباً بكم، وليّ الأمر الكريم</h2><p>لمتابعة الدروس والواجبات، يمكنكم الانضمام إلى عائلتكم برمز الدعوة أو تسجيل عائلة جديدة.</p></section>"+
+    (PCLS?'<section class="card stack note"><b>دعوة للانضمام إلى القسم</b><p>رمز القسم <b dir="ltr">'+esc(PCLS)+'</b>. بعد تسجيل العائلة أو الانضمام إليها، يمكنكم إضافة الرمز من تبويب «العائلة» بجانب اسم الطفل.</p></section>':'')+
+    "<section class=\"card stack\"><h2 class=\"ctitle sm\">هل لديكم رابط العائلة أو رمزها؟</h2><form class=\"form\" data-form=\"join\"><input id=\"joinIn\" dir=\"ltr\" autocomplete=\"off\" placeholder=\"الصق الرابط أو الرمز\" aria-label=\"رابط العائلة أو رمزها\"><button class=\"btn\" type=\"submit\">انضم</button></form><p class=\"err\" id=\"joinErr\" role=\"alert\"></p><p class=\"sub\">يمكن للتلميذ مسح رمز QR من هاتف وليّ الأمر بكاميرا جهازه.</p></section>" +
+    "<section class=\"card stack\"><h2 class=\"ctitle sm\">أول مرة في حقيبتي؟</h2><form class=\"stack\" data-form=\"create\"><label>اسم العائلة<input id=\"cF\" maxlength=\"40\" required placeholder=\"مثلاً: عائلة الأمين\"></label><label>اسمك<input id=\"cM\" maxlength=\"30\" required placeholder=\"مثلاً: بابا، ماما\"></label><button class=\"btn\" type=\"submit\">تسجيل عائلة جديدة</button></form></section></div>";
+}
 function vWho(){
   if(!loaded)return '<section class="card"><p class="sub">جارٍ التحميل…</p></section>';
   if(!M.length)return '<section class="card stack"><h2 class="ctitle">لم نجد أفراد العائلة</h2><p class="sub">تأكّد من الرابط، أو اطلب من وليّ الأمر إضافتك.</p><button class="btn ghost" data-act="leave">استعمل رابطاً آخر</button></section>';
@@ -394,7 +405,7 @@ function vSet(){var m=mem(me),kid=isKid(me);
       (m?'<button class="btn ghost" data-act="me" data-v="">👤 لستُ '+esc(m.name)+'؟ بدّل الاسم</button>':'')+
       (m&&(me===home||unlocked===me||mine.indexOf(me)>=0)?'<button class="btn ghost" data-act="pinchg">🔑 '+(m.k?'تغيير رمزي السري':'اختر رمزي السري')+'</button>':'')+
       (kidDevice()&&me!==home?'<button class="btn ghost" data-act="me" data-v="'+esc(home)+'">↩ رجوع إلى حساب '+esc(nm(home))+'</button>'+(TM?'<button class="btn ghost" data-act="tclear">⏹ أوقف حصة '+esc(nm(home))+' أو استراحته</button>':''):''))+
-    (kid?'':'<a class="btn ghost" href="teacher.html">🎓 صفحة الأستاذ: أنشئ قسماً وأرسل الدروس</a>')+
+    (kid?'':'<a class="btn ghost" href="./?entry=roles">تغيير الصفة</a>')+
     '<h3 class="ctitle sm">🎨 الخلفية</h3>'+vThemes()+(pushOK()&&!nOn?'<button class="btn ghost" data-act="notif">🔔 فعّل الإشعارات</button>':'')+
     '<p class="sub">تُحذف الدروس تلقائياً بعد 40 يوماً لتوفير المساحة.</p><p class="sub">مجاني، بلا إعلانات وبلا غرباء. <a href="privacy.html">الخصوصية</a> · الإصدار '+ver()+'</p></div></div>'}
 function vAdm(){return '<div class="ov" data-act="ovx"><div class="sht stack" role="dialog" aria-label="دخول وليّ الأمر"><div class="sh2"><h2 class="ctitle">دخول وليّ الأمر</h2><button class="ib" data-act="close" aria-label="إغلاق">✕</button></div><p class="sub">اختر اسمك، ثم اكتب رمزك السري.</p><div class="chips">'+
