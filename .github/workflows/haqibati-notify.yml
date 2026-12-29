@@ -1,34 +1,31 @@
 name: Haqibati notifications and cleanup
 
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/haqibati-notify.yml']
   schedule:
     - cron: '*/5 * * * *'   # every 5 minutes (GitHub may delay a few minutes)
   workflow_dispatch:
     inputs:
       dry:
-        description: 'yes = only print what would be sent'
+        description: 'yes = read only, log counts'
         required: false
         default: 'no'
 
 concurrency:
-  group: haqibati-notify${{ github.event_name == 'push' && '-preflight' || '' }}
+  group: haqibati-notify
   cancel-in-progress: false
 
 jobs:
-  preflight:
-    if: github.event_name == 'push' && github.repository == 'tiloucloud/tiloucloud.github.io' && github.ref == 'refs/heads/main'
+  send:
+    if: github.repository == 'tiloucloud/tiloucloud.github.io' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       id-token: write
+      actions: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          ref: 5f670294d9aaa6d11caf09ff15c6d7ad2027b59b
           persist-credentials: false
           sparse-checkout: haqibati-push
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -49,59 +46,14 @@ jobs:
           id_token_include_email: true
           create_credentials_file: false
           export_environment_variables: false
-      - name: Test permitted and denied paths without writes
-        working-directory: haqibati-push
-        env:
-          DB: https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app
-          GOOGLE_ID: ${{ steps.firebase.outputs.id_token }}
-          DRY_RUN: '1'
-        run: |
-          node <<'NODE'
-          async function login(){
-            const cfg=await fetch('https://haqibati-786c5.web.app/haqibati-config.json',{redirect:'error'}).then(r=>r.json())
-            if(cfg.projectId!=='haqibati-786c5'||!cfg.apiKey||!process.env.GOOGLE_ID)throw Error('Invalid job configuration')
-            const res=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+encodeURIComponent(cfg.apiKey),{
-              method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
-              body:JSON.stringify({requestUri:'https://haqibati-786c5.web.app',postBody:new URLSearchParams({id_token:process.env.GOOGLE_ID,providerId:'google.com'}).toString(),returnSecureToken:true})})
-            const data=await res.json()
-            if(!res.ok||!data.idToken)throw Error('Job sign-in '+res.status+' '+(String(data.error?.message||'').match(/^[A-Z_]{2,45}/)?.[0]||'incomplete'))
-            if(data.email!=='haqibati-relay@haqibati-786c5.iam.gserviceaccount.com'||data.providerId!=='google.com')throw Error('Unexpected job identity')
-            return data.idToken
-          }
-          login().then(async token=>{
-            for(const path of ['ownerAdmin','hqOwners','hqRequests','hqGrants','ownerSummary','k','hqStats','pidx','sidx','tidx']){
-              const r=await fetch(process.env.DB+'/'+path+'.json?shallow=true&auth='+encodeURIComponent(token),{redirect:'error'})
-              if(path.endsWith('idx')?(!r.ok||!Object.keys((await r.json())||{}).length):![401,403].includes(r.status))throw Error('Unexpected access: '+path+' '+r.status)
-            }
-            console.log('verified paths')
-          }).catch(e=>{console.error(e.message.startsWith('Unexpected access:')?e.message:'Identity check failed');process.exitCode=1})
-          NODE
-          node send.js
-  send:
-    if: github.event_name != 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: write
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          sparse-checkout: haqibati-push
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      - name: Install
-        working-directory: haqibati-push
-        run: npm install --no-audit --no-fund
       - name: Send
         working-directory: haqibati-push
         env:
-          DB: https://khatma-16d1b-default-rtdb.firebaseio.com
+          DB: https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app
           SITE: https://tiloucloud.github.io/haqibati/
           VAPID_PUBLIC: BK9pSZwhnJPm5ignUy7GkbfL49n9_lZbgnHEq6K5TeOaT5zDzkJp5RF0DbjShH-zWK-lDdx2SqQjcBrLsHDPNQc
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
-          DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+          GOOGLE_ID: ${{ steps.firebase.outputs.id_token }}
           DRY_RUN: ${{ github.event.inputs.dry == 'yes' && '1' || '' }}
         run: node send.js
       # This workflow is started every 2 minutes from outside, while GitHub's own schedule

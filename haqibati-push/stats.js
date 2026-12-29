@@ -1,11 +1,42 @@
 // «حقيبتي»: لوحة صاحب التطبيق. يعمل في GitHub Actions كل نصف ساعة.
-// 1) يحسب أرقام الاستعمال (أعداد فقط، بلا أسماء تلاميذ) ويكتبها في /k/<رمز عائلة صاحب التطبيق>/hqst
+// Aggregate counts for the dedicated owner-only statistics node.
 // 2) ينقل ملاحظات الأساتذة والمديرين (/t/<سر>/fbo و/sd/<سر>/fbo) إلى hq/fb عند صاحب التطبيق، ويرسل له إشعاراً.
 // المستودع عام وسجلات Actions عامة: لا يُطبع هنا أي رقم أو اسم.
 const fs = require('fs');
 
 const DB = (process.env.DB || '').replace(/\/+$/, '');
-const SECRET = process.env.DB_SECRET || '';
+let TOKEN
+async function login(){
+  const cfg=await fetch('https://haqibati-786c5.web.app/haqibati-config.json',{redirect:'error'}).then(r=>r.json())
+  if(cfg.projectId!=='haqibati-786c5'||!cfg.apiKey||!process.env.GOOGLE_ID)throw Error('Invalid job configuration')
+  const res=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+encodeURIComponent(cfg.apiKey),{
+    method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({requestUri:'https://haqibati-786c5.web.app',postBody:new URLSearchParams({id_token:process.env.GOOGLE_ID,providerId:'google.com'}).toString(),returnSecureToken:true})})
+  const data=await res.json()
+  if(!res.ok||!data.idToken)throw Error('Job sign-in '+res.status+' '+(String(data.error?.message||'').match(/^[A-Z_]{2,45}/)?.[0]||'incomplete'))
+  if(data.email!=='haqibati-relay@haqibati-786c5.iam.gserviceaccount.com'||data.providerId!=='google.com')throw Error('Unexpected job identity')
+  return data.idToken
+}
+
+async function readFamily(code,fields,get){
+ const vals=await Promise.all(fields.split(' ').map(async field=>[field,await get('/k/'+code+'/hq/'+field)]))
+ return Object.fromEntries(vals.filter(([,v])=>v!==null))
+}
+
+const BASE = 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app';
+async function dbFetch(raw, opt = {}) {
+  if (!TOKEN || DB !== BASE || process.env.DATA_FILE) throw Error('No live database context');
+  const url = new URL(raw);
+  if (url.origin !== BASE || url.username || url.password || url.hash ||
+      !/^\/(k|t|sd|pidx|tidx|sidx|sch|c|hqStats)(?:\/[\w-]+)*\.json$/.test(url.pathname) ||
+      !['','?shallow=true'].includes(url.search) || raw !== url.href || raw.includes('..'))
+    throw Error('Invalid database path');
+  if (process.env.DRY_RUN === '1' && opt.method && opt.method !== 'GET') throw Error('Dry run');
+  url.searchParams.set('auth', TOKEN)
+  const result=await fetch(url, {...opt, redirect:'error', signal:AbortSignal.timeout(30000)})
+  if(!result.ok){process.exitCode=1;throw Error('Database request failed: '+result.status)}
+  return result;
+}
 const PRIV = process.env.VAPID_PRIVATE || '';
 const PUB = process.env.VAPID_PUBLIC || '';
 const SITE = process.env.SITE || 'https://tiloucloud.github.io/haqibati/';
@@ -121,16 +152,16 @@ function feedbackMoves(drawers) {
   return moves;
 }
 
-const q = () => '?auth=' + encodeURIComponent(SECRET);
 async function get(path, shallow) {
-  const r = await fetch(DB + path + '.json' + q() + (shallow ? '&shallow=true' : ''));
+  const r = await dbFetch(DB + path + '.json' + (shallow ? '?shallow=true' : ''));
   if (!r.ok) throw new Error('read ' + r.status);
   return r.json();
 }
-const put = (path, v, m) => fetch(DB + path + '.json' + q(), { method: m || 'PUT', body: v === undefined ? undefined : JSON.stringify(v) }).then(async (r) => { await r.text().catch(() => {}); return r.ok; }).catch(() => false);
-const keys = async (path, re) => Object.keys((await get(path, true).catch(() => null)) || {}).filter((k) => re.test(k));
+const put = (path, v, m) => dbFetch(DB + path + '.json', { method: m || 'PUT', body: v === undefined ? undefined : JSON.stringify(v) }).then(async (r) => { await r.text().catch(() => {}); return r.ok; }).catch(() => false);
+const keys = async (path, re) => Object.keys((await get(path, true)) || {}).filter((k) => re.test(k));
 
 async function main() {
+  if (!process.env.DATA_FILE && DB !== 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app') throw Error('Unexpected database')
   const now = Date.now();
   let inp, dev = null, drawers = [];
   if (process.env.DATA_FILE) {
@@ -139,44 +170,54 @@ async function main() {
     console.log(JSON.stringify(feedbackMoves(inp.drawers || [])));
     return;
   }
-  if (!DB || !SECRET) { console.log('DB or DB_SECRET is not set'); return; }
+  TOKEN=await login();
   inp = { fams: [], cls: {}, sch: {}, tla: [], sla: [] };
   let failed = 0;
   for (const code of await keys('/pidx', /^[A-Za-z0-9_-]{12,64}$/)) {
     try {
-      const hq = await get('/k/' + code + '/hq');
+      const hq = await readFamily(code,'kids tch subs cls items msgs la'+(isDev(code)?' own':''),get);
       if (isDev(code)) dev = { code, hq: hq || {} };
       if (hq) inp.fams.push({ code, hq });
     } catch (e) { failed++; }
   }
-  for (const cc of await keys('/c', CC_RE)) {
+  const classes=new Set(),schools=new Set()
+  for(const f of inp.fams)for(const cc of Object.keys(f.hq.cls||{}))if(CC_RE.test(cc))classes.add(cc)
+  for(const [index,area,field,target] of [['tidx','t','cc',classes],['sidx','sd','sc',schools]]){
+    for(const sec of await keys('/'+index,SEC_RE)){
+      const meta=await get('/'+area+'/'+sec+'/meta')
+      if(meta&&CC_RE.test(meta[field]))target.add(meta[field])
+    }
+  }
+  for(const sc of schools)for(const cc of Object.keys((await get('/sch/'+sc+'/cls'))||{}))if(CC_RE.test(cc))classes.add(cc)
+  for (const cc of classes) {
     try {
       const c = {};
       for (const p of ['meta', 'mem', 'items', 'done', 'seen', 'co']) c[p] = await get('/c/' + cc + '/' + p);
       inp.cls[cc] = c;
     } catch (e) { failed++; }
   }
-  for (const sc of await keys('/sch', CC_RE)) {
+  for (const sc of schools) {
     try { inp.sch[sc] = { meta: await get('/sch/' + sc + '/meta'), ann: await get('/sch/' + sc + '/ann') }; } catch (e) { failed++; }
   }
   for (const sec of await keys('/tidx', SEC_RE)) {
     try {
       const m = (await get('/t/' + sec + '/meta')) || {};
       inp.tla.push(await get('/t/' + sec + '/la'));
-      drawers.push({ base: '/t/' + sec, r: 't', who: m.tn || 'أستاذ', fbo: await get('/t/' + sec + '/fbo') });
+      if(dev)drawers.push({ base: '/t/' + sec, r: 't', who: m.tn || 'أستاذ', fbo: await get('/t/' + sec + '/fbo') });
     } catch (e) { failed++; }
   }
   for (const sec of await keys('/sidx', SEC_RE)) {
     try {
       const m = (await get('/sd/' + sec + '/meta')) || {};
       inp.sla.push(await get('/sd/' + sec + '/la'));
-      drawers.push({ base: '/sd/' + sec, r: 's', who: m.pn || 'المدير', fbo: await get('/sd/' + sec + '/fbo') });
+      if(dev)drawers.push({ base: '/sd/' + sec, r: 's', who: m.pn || 'المدير', fbo: await get('/sd/' + sec + '/fbo') });
     } catch (e) { failed++; }
   }
-  if (!dev) { console.log('owner family not found'); return; }
+  if (process.env.DRY_RUN === '1') { if(failed) throw Error('Incomplete reads'); console.log('Dry run complete'); return; }
+  if(failed)throw Error('Incomplete reads');
   const st = compute(inp, now);
   st.err = failed;
-  const ok = await put('/k/' + dev.code + '/hqst', st);
+  const ok = await put('/hqStats', st); if(!ok)throw Error('Stats unavailable');if(!dev)return;
   console.log(ok ? 'stats written' : 'stats write failed');
 
   const moves = feedbackMoves(drawers);
@@ -186,16 +227,21 @@ async function main() {
   }
   if (moved && PRIV && PUB) {
     const webpush = require('web-push');
+    function push(sub, options) {
+  const u=new URL(sub.endpoint)
+  if(u.protocol!=='https:' || u.port || u.username || u.password || !/^(?:fcm\.googleapis\.com|(?:[a-z0-9-]+\.)*push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|(?:[a-z0-9-]+\.)*notify\.windows\.com)$/.test(u.hostname))throw Error('Invalid push endpoint')
+  return webpush.sendNotification(sub,JSON.stringify({title:'حقيبتي',body:'لديك مستجدات. افتح حقيبتي للاطلاع عليها.',tag:'hq-update',url:'https://tiloucloud.github.io/haqibati/'}),options)
+}
     webpush.setVapidDetails(SITE, PUB, PRIV);
     const owner = dev.hq.own, one = moves[0].item;
     const payload = { title: '📮 ' + (moved === 1 ? 'ملاحظة جديدة' : moved + ' ملاحظات جديدة') + ' في حقيبتي', body: (one.r === 's' ? 'المدير ' : 'الأستاذ ') + (one.by ? one.by + ': ' : '') + one.t.slice(0, 110), tag: 'hq-fb', url: '/haqibati/owner.html' };
     for (const [, s] of ents(dev.hq.subs)) {
-      if (!s || !s.e || !s.k || (owner && s.m !== owner)) continue;
-      await webpush.sendNotification({ endpoint: s.e, keys: s.k }, JSON.stringify(payload), { TTL: 24 * 3600 }).catch(() => {});
+      if (!s || !s.device || !s.e || !s.k || (owner && s.m !== owner)) continue;
+      await push({ endpoint: s.e, keys: s.k }, { TTL: 24 * 3600 }).catch(() => {});
     }
   }
   console.log(moved ? 'feedback moved' : 'no new feedback');
 }
 
-if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
+if (require.main === module) main().catch((e) => { console.error('Haqibati job failed'); process.exit(1); });
 module.exports = { compute, feedbackMoves, isDev };
