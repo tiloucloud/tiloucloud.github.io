@@ -35,7 +35,7 @@ function mem(id){for(var i=0;i<M.length;i++)if(M[i].id===id)return M[i];return n
 function nm(id){var m=mem(id);return m?m.name:'—'}
 /* أفراد الحساب المدرسي المستقل */
 function authors(){var A={};arr(H.items).forEach(function(x){if(x.by)A[x.by]=1;arr(x.rp).forEach(function(r){if(r.by)A[r.by]=1})});arr(H.msgs).forEach(function(x){if(x.by)A[x.by]=1});Object.keys(H.subs||{}).forEach(function(k){var x=H.subs[k];if(x&&typeof x==='object'&&x.m)A[x.m]=1});return A}
-function inHq(m,A){var u=H.use&&H.use[m.id];if(m.id===OWN||m.id===me||isKid(m.id))return true;if(u===0)return false;return !!(m.l||u||A[m.id])}
+function inHq(m,A){var u=H.use&&H.use[m.id];if(m.id===OWN||m.id===me||isKid(m.id))return true;if(u===0)return false;return !!(m.l||u||A[m.id]||(!OWN&&!isKid(m.id)))}
 function vis(){var A=authors();return M.filter(function(m){return !m.x&&inHq(m,A)})}
 function others(){var A=authors();return M.filter(function(m){return !m.x&&!inHq(m,A)})}
 function kids(){return vis().filter(function(m){return H.kids&&H.kids[m.id]})}
@@ -416,7 +416,7 @@ function purgeOld(){if(purged||!loaded)return;purged=true;var lim=Date.now()-KEE
   HaqDevice.request(DB+'/pidx/'+code+'.json',{method:'PUT',body:'true'}).catch(function(){})}
 
 /* ---------- notifications (same Web Push scheme as مهام العائلة) ---------- */
-var VAPID='__VAPID__',nOn=ls('hq_sub')!=null,nBusy=false,nErr='';
+var VAPID='__VAPID__',nOn=ls('hq_sub_v27_'+code)!=null,nBusy=false,nErr='';
 function pushOK(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function b64u(s){var p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 function hkey(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 's'+h.toString(36)+s.length.toString(36)}
@@ -425,9 +425,9 @@ function enableNotif(){
   Notification.requestPermission().then(function(p){if(p!=='granted')throw new Error('لم يُمنح إذن الإشعارات. فعّله من إعدادات الهاتف ← التطبيقات ← حقيبتي ← الإشعارات.');return navigator.serviceWorker.ready})
   .then(function(reg){return reg.pushManager.getSubscription().then(function(x){return x||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)})})})
   .then(function(sub){var j=sub.toJSON(),k=hkey(j.endpoint);
-    return HaqDevice.request(url('/hq/subs/'+k),{method:'PUT',body:JSON.stringify({e:j.endpoint,k:j.keys,m:me||'',t:Date.now()})}).then(function(r){if(!r.ok)throw new Error('تعذّر الحفظ، تحقّق من الاتصال.');ls('hq_sub',k);nOn=true;HaqDevice.request(DB+'/pidx/'+code+'.json',{method:'PUT',body:'true'}).catch(function(){})})})
+    return HaqDevice.request(url('/hq/subs/'+k),{method:'PUT',body:JSON.stringify({e:j.endpoint,k:j.keys,m:me||'',t:Date.now(),device:HaqDevice.id()})}).then(function(r){if(!r.ok)throw new Error('تعذّر الحفظ، تحقّق من الاتصال.');ls('hq_sub_v27_'+code,k);nOn=true;HaqDevice.request(DB+'/pidx/'+code+'.json',{method:'PUT',body:'true'}).catch(function(){})})})
   .catch(function(e){nErr=(e&&e.message&&/[؀-ۿ]/.test(e.message))?e.message:'تعذّر تفعيل الإشعارات على هذا الجهاز.'}).then(function(){nBusy=false;render()})}
-function syncSubMember(){var k=ls('hq_sub');if(k&&code&&DB)HaqDevice.request(url('/hq/subs/'+k+'/m'),{method:'PUT',body:JSON.stringify(me||'')}).catch(function(){})}
+function syncSubMember(){var k=ls('hq_sub_v27_'+code);if(k&&code&&DB)HaqDevice.request(url('/hq/subs/'+k+'/m'),{method:'PUT',body:JSON.stringify(me||'')}).catch(function(){})}
 function vNotif(kid){if(!pushOK()||nOn)return '';var den=window.Notification&&Notification.permission==='denied';
   return '<section class="card stack ncard"><b>🔔 '+(kid?'إشعار بصوت عند وصول درس جديد':'إشعار بصوت عندما ينهي التلميذ درسه')+'</b>'+
     (den?'<p class="sub">الإشعارات ممنوعة على هذا الجهاز. فعّلها من إعدادات الهاتف ← التطبيقات ← حقيبتي ← الإشعارات، ثم اضغط الزر.</p>':'')+

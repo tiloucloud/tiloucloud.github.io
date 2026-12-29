@@ -273,6 +273,11 @@ async function getJson(path) {
   return r.json();
 }
 
+function push(sub, options) {
+  const u=new URL(sub.endpoint)
+  if(u.protocol!=='https:' || u.port || u.username || u.password || !/^(?:fcm\.googleapis\.com|(?:[a-z0-9-]+\.)*push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|(?:[a-z0-9-]+\.)*notify\.windows\.com)$/.test(u.hostname))throw Error('Invalid push endpoint')
+  return webpush.sendNotification(sub,JSON.stringify({title:'حقيبتي',body:'لديك مستجدات. افتح حقيبتي للاطلاع عليها.',tag:'hq-update',url:'https://tiloucloud.github.io/haqibati/'}),options)
+}
 async function main() {
   if (!process.env.DATA_FILE && DB !== 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app') throw Error('Unexpected database')
   const now = Date.now();
@@ -293,6 +298,7 @@ async function main() {
         const hq = await readFamily(c,'items msgs cls kids tch mem subs cfg cnt'+(receiveFeedback?' fbo name own':''),getJson);
         if (!hq || (!hq.items && !hq.msgs && !hq.fbo && !isDev(c) && !hq.cls)) continue;
         const members = (await getJson('/k/' + c + '/members')) || {};
+        hq.subs=Object.fromEntries(Object.entries(hq.subs||{}).filter(([,s])=>s&&typeof s.device==='string'&&s.device.length>=10))
         jobs.push({ code: c, hq, members });
       } catch (e) { console.log('read failed for one family:', 'request error'); process.exitCode=1; }
     }
@@ -366,7 +372,7 @@ async function main() {
     
     if (DRY) continue;
     for (const o of out) {
-      try { await webpush.sendNotification(o.sub, JSON.stringify(o.payload), { TTL: 6 * 3600, urgency: 'high' }); sent++; }
+      try { await push(o.sub, { TTL: 6 * 3600, urgency: 'high' }); sent++; }
       catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) { gone++; await dbFetch(DB + '/k/' + code + '/hq/subs/' + o.sid + '.json', { method: 'DELETE' }).catch(() => {}); }
         else { failed++; console.log('send failed', e.statusCode || 'delivery error'); }
@@ -388,7 +394,7 @@ async function main() {
         if (!s || !s.e || !s.k || (owner && s.m !== owner)) continue;
         const one = moves[0].item;
         const payload = { title: '📮 ' + (moves.length === 1 ? 'ملاحظة جديدة' : moves.length + ' ملاحظات جديدة') + ' في حقيبتي', body: (one.by ? one.by + ': ' : '') + one.t.slice(0, 120), tag: 'hq-fb', url: '/haqibati/#fam' };
-        try { await webpush.sendNotification({ endpoint: s.e, keys: s.k }, JSON.stringify(payload), { TTL: 24 * 3600 }); sent++; } catch (e) { failed++; }
+        try { await push({ endpoint: s.e, keys: s.k }, { TTL: 24 * 3600 }); sent++; } catch (e) { failed++; }
       }
     }
   }

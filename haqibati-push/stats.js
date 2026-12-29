@@ -227,12 +227,17 @@ async function main() {
   }
   if (moved && PRIV && PUB) {
     const webpush = require('web-push');
+    function push(sub, options) {
+  const u=new URL(sub.endpoint)
+  if(u.protocol!=='https:' || u.port || u.username || u.password || !/^(?:fcm\.googleapis\.com|(?:[a-z0-9-]+\.)*push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)*push\.apple\.com|(?:[a-z0-9-]+\.)*notify\.windows\.com)$/.test(u.hostname))throw Error('Invalid push endpoint')
+  return webpush.sendNotification(sub,JSON.stringify({title:'حقيبتي',body:'لديك مستجدات. افتح حقيبتي للاطلاع عليها.',tag:'hq-update',url:'https://tiloucloud.github.io/haqibati/'}),options)
+}
     webpush.setVapidDetails(SITE, PUB, PRIV);
     const owner = dev.hq.own, one = moves[0].item;
     const payload = { title: '📮 ' + (moved === 1 ? 'ملاحظة جديدة' : moved + ' ملاحظات جديدة') + ' في حقيبتي', body: (one.r === 's' ? 'المدير ' : 'الأستاذ ') + (one.by ? one.by + ': ' : '') + one.t.slice(0, 110), tag: 'hq-fb', url: '/haqibati/owner.html' };
     for (const [, s] of ents(dev.hq.subs)) {
-      if (!s || !s.e || !s.k || (owner && s.m !== owner)) continue;
-      await webpush.sendNotification({ endpoint: s.e, keys: s.k }, JSON.stringify(payload), { TTL: 24 * 3600 }).catch(() => {});
+      if (!s || !s.device || !s.e || !s.k || (owner && s.m !== owner)) continue;
+      await push({ endpoint: s.e, keys: s.k }, { TTL: 24 * 3600 }).catch(() => {});
     }
   }
   console.log(moved ? 'feedback moved' : 'no new feedback');
