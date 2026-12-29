@@ -142,6 +142,108 @@
           "extra": "After installing, open the family group link you got in the message, then pick your name and turn on the reminder."
         }
       }
+    },
+    "tajweed-app": {
+      "package": "com.tiloucloud.tajweed",
+      "color": "#11604F",
+      "colorDeep": "#0A3B31",
+      "accent": "#C9A24A",
+      "icon": "../../tajweed/icon-512.png",
+      "privacy": "../../tajweed/privacy.html",
+      "storeShot": "tajweed/store/shot2.png",
+      "shareImage": "tajweed-app/img/og.jpg",
+      "name": {
+        "ar": "تجويد العائلة",
+        "fr": "تجويد العائلة",
+        "en": "تجويد العائلة"
+      },
+      "tagline": {
+        "ar": "تعلّموا أحكام التجويد برواية ورش معا، درسا بعد درس",
+        "fr": "Apprenez les règles du tajwid (lecture de Warsh) en famille, leçon après leçon",
+        "en": "Learn tajweed rules (Warsh reading) together as a family, lesson by lesson"
+      },
+      "features": {
+        "ar": [
+          "دروس قصيرة بالصوت",
+          "أمثلة ملوّنة تسمعها",
+          "سجّل تلاوتك وقارن",
+          "مصحّح آلي على هاتفك",
+          "تمارين تعلّل الجواب",
+          "تحدّي العائلة",
+          "تذكير لطيف",
+          "بلا إعلانات"
+        ],
+        "fr": [
+          "Leçons courtes en audio",
+          "Exemples colorés à écouter",
+          "Enregistrez et comparez",
+          "Correcteur sur le téléphone",
+          "Exercices expliqués",
+          "Défi familial",
+          "Rappel discret",
+          "Sans publicité"
+        ],
+        "en": [
+          "Short audio lessons",
+          "Colour-coded examples to hear",
+          "Record and compare",
+          "On-phone corrector",
+          "Exercises that explain",
+          "Family challenge",
+          "Gentle reminder",
+          "No ads"
+        ]
+      },
+      "text": {
+        "ar": {
+          "trust": [
+            "مجاني وبلا إعلانات",
+            "تسجيل صوتك لا يخرج من هاتفك",
+            "راجعته Google ونُشر على Play"
+          ],
+          "s3n": "لاحظت كلمة غير واضحة أو مثالا يحتاج تصحيحا؟ اكتب لنا على galaxystudiosupport@gmail.com.",
+          "extra": "بعد التثبيت، اكتب اسمك وابدأ من الدرس الأول، ثم ادعُ عائلتك إلى التحدّي.",
+          "sign": "عن فريق الإدارة"
+        },
+        "fr": {
+          "trust": [
+            "Gratuit, sans publicité",
+            "Votre voix enregistrée reste sur votre téléphone",
+            "Vérifiée par Google et publiée sur Play"
+          ],
+          "s3n": "Un mot pas clair ou un exemple à corriger ? Écrivez-nous à galaxystudiosupport@gmail.com.",
+          "extra": "Après l’installation, écrivez votre prénom et commencez par la première leçon, puis invitez votre famille au défi.",
+          "sign": "L’équipe de gestion"
+        },
+        "en": {
+          "trust": [
+            "Free, no ads",
+            "Your recorded voice stays on your phone",
+            "Reviewed by Google, published on Play"
+          ],
+          "s3n": "Spotted an unclear word or an example to fix? Write to us at galaxystudiosupport@gmail.com.",
+          "extra": "After installing, type your name and start with the first lesson, then invite your family to the challenge.",
+          "sign": "The management team"
+        }
+      },
+      "videos": [
+        {
+          "id": "JoizDXYa1eE",
+          "t": {
+            "ar": "جولة داخل التطبيق",
+            "fr": "Visite de l’application",
+            "en": "App walkthrough"
+          }
+        },
+        {
+          "id": "M2B6CFKonsU",
+          "t": {
+            "ar": "التعريف في دقيقة",
+            "fr": "Présentation en une minute",
+            "en": "One-minute intro"
+          }
+        }
+      ]
     }
   }
 }

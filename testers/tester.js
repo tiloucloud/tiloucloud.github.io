@@ -30,6 +30,8 @@
       fb: 'اقترح ميزة',
       tap: 'اضغط هنا', approx: 'شكل تقريبي للصفحة',
       mockJoin: 'Devenir testeur', mockLeave: 'Quitter le programme', mockInstall: 'Installer', mockTest: 'Programme de test',
+      mockAcc: 'اختر بريدك', dont: 'لا تضغط هذا الزر', mockAccTitle: 'Comptes Google',
+      vidH: 'شاهد التطبيق', ytl: 'شاهده على يوتيوب', vidPrev: 'هنا يظهر فيديو يوتيوب في الصفحة المنشورة.',
       help: 'ما زال لا يظهر لك؟', helpP: 'اكتب الإيميل الذي يفتح به Play Store على هاتفك، ونضيفك يدويًا ونرسل لك الرابط من جديد.',
       send: 'أرسل الإيميل', sending: 'جارٍ الإرسال…', sent: 'وصلنا إيميلك. سنضيفك ونخبرك قريبًا.',
       invalid: 'اكتب إيميلًا صحيحًا، مثل name@gmail.com',
@@ -60,6 +62,8 @@
       fb: 'Suggérer une fonction',
       tap: 'Appuyez ici', approx: 'Aperçu approximatif de la page',
       mockJoin: 'Devenir testeur', mockLeave: 'Quitter le programme', mockInstall: 'Installer', mockTest: 'Programme de test',
+      mockAcc: 'Choisissez votre e-mail', dont: 'N’appuyez pas sur ce bouton', mockAccTitle: 'Comptes Google',
+      vidH: 'Découvrez l’application', ytl: 'Le voir sur YouTube', vidPrev: 'La vidéo YouTube s’affiche ici sur la page publiée.',
       help: 'Toujours rien ?', helpP: 'Écrivez l’e-mail utilisé par le Play Store de votre téléphone : nous vous ajoutons à la main et vous renvoyons le lien.',
       send: 'Envoyer l’e-mail', sending: 'Envoi…', sent: 'E-mail reçu. Nous vous ajoutons et vous prévenons bientôt.',
       invalid: 'Saisissez un e-mail valide, par exemple name@gmail.com',
@@ -90,6 +94,8 @@
       fb: 'Suggest a feature',
       tap: 'Tap here', approx: 'Approximate look of the page',
       mockJoin: 'Become a tester', mockLeave: 'Leave the program', mockInstall: 'Install', mockTest: 'Testing program',
+      mockAcc: 'Pick your e-mail', dont: 'Don’t tap this button', mockAccTitle: 'Google accounts',
+      vidH: 'See the app', ytl: 'Watch on YouTube', vidPrev: 'The YouTube video shows here on the published page.',
       help: 'Still not showing?', helpP: 'Type the e-mail your phone’s Play Store uses. We add you by hand and send you the link again.',
       send: 'Send e-mail', sending: 'Sending…', sent: 'Got it. We will add you and let you know soon.',
       invalid: 'Enter a valid e-mail, like name@gmail.com',
@@ -160,6 +166,41 @@
       '</div><figcaption>' + iso(esc(t.tap)) + ' · ' + iso(esc(t.approx)) + '</figcaption></figure>';
   }
 
+  function mockAccount(t) {
+    return '<figure class="mock" aria-hidden="true"><div class="scr">' +
+      '<div class="bar">' + ICONS.play + '<span>Google Play</span><span class="av ring3">' + ICONS.user + '</span></div>' +
+      '<div class="acc"><small>' + esc(t.mockAccTitle) + '</small>' +
+      '<div class="arow"><i class="dotc"></i><span>name@gmail.com</span><b>✓</b></div>' +
+      '<div class="arow dim"><i class="dotc g"></i><span>autre@gmail.com</span></div></div>' +
+      '</div><figcaption>' + iso(esc(t.mockAcc)) + ' · ' + iso(esc(t.approx)) + '</figcaption></figure>';
+  }
+  function mockLeave(t, name) {
+    return '<figure class="mock" aria-hidden="true"><div class="scr">' +
+      '<div class="bar">' + ICONS.play + '<span>Google Play</span></div>' +
+      '<div class="mapp"><img src="' + esc(A.icon) + '" alt=""><div><b>' + esc(name) + '</b><small>' + esc(t.mockTest) + '</small></div></div>' +
+      '<div class="lines"><i></i><i class="s"></i></div>' +
+      '<div class="tapzone no"><span class="mbtn grey">' + esc(t.mockLeave) + '</span><span class="xx">✕</span></div>' +
+      '</div><figcaption class="warnc">' + iso(esc(t.dont)) + '</figcaption></figure>';
+  }
+
+  // Optional videos (apps.json "videos": [{ id: YouTube id, t: { ar, fr, en } }]), shown as tabs above the steps.
+  var vi = 0;
+  var LIVE = /(^|\.)github\.io$/.test(location.hostname);
+  function videoBox(t) {
+    var V = A.videos || [];
+    if (!V.length) return '';
+    var v = V[vi] || V[0];
+    var player = LIVE
+      ? '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?rel=0&playsinline=1" title="' + esc(v.t[lang] || v.t.ar) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+      : '<div class="vph">' + ICONS.play + '<b>' + esc(v.t[lang] || v.t.ar) + '</b><small>' + iso(esc(t.vidPrev)) + '</small></div>';
+    return '<section class="vids"><h2>' + iso(esc(t.vidH)) + '</h2>' +
+      (V.length > 1 ? '<div class="vtabs" role="tablist">' + V.map(function (x, i) {
+        return '<button type="button" role="tab" data-v="' + i + '" aria-selected="' + (i === vi) + '">' + esc(x.t[lang] || x.t.ar) + '</button>';
+      }).join('') + '</div>' : '') +
+      '<div class="vbox">' + player + '</div>' +
+      '<a class="ytl" href="https://youtube.com/shorts/' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener">' + iso(esc(t.ytl)) + '</a></section>';
+  }
+
   function render() {
     var t = L[lang], name = A.name[lang];
     var x = function (k) { return iso(String(word(k)).replace(/\{app\}/g, name).replace(/\{fb\}/g, word('fb'))); };
@@ -194,10 +235,12 @@
           return '<li>' + ICONS[p[0]] + '<span>' + iso(esc(trust[p[1]])) + '</span></li>';
         }).join('') + '</ul>' +
         '<p class="intro">' + x('intro') + '</p>' +
+        videoBox(t) +
         '<h2>' + x('how') + '</h2>' +
         '<ol class="steps">' +
           '<li class="step ' + stepState(0) + '" id="s0"><span class="dot">' + (joined ? '✓' : '1') + '</span>' +
             '<h3>' + x('s0') + '</h3><p>' + x('s0p') + '</p>' +
+            mockAccount(t) +
             '<div class="note">' + x('s0n') + '</div>' +
           '</li>' +
           '<li class="step ' + stepState(1) + '" id="s1"><span class="dot">' + (joined ? '✓' : '2') + '</span>' +
@@ -223,15 +266,16 @@
             '<ul class="chips">' + A.features[lang].map(function (f) { return '<li>' + iso(esc(f)) + '</li>'; }).join('') + '</ul>' +
             '<div class="note">' + x('s3n') + '</div>' +
             '<div class="note warn">' + x('s3w') + '</div>' +
+            mockLeave(t, name) +
           '</li>' +
         '</ol>' +
         '<section class="help" id="help"><h2>' + x('help') + '</h2><p>' + x('helpP') + '</p>' +
           '<form id="f" novalidate><input id="em" type="email" placeholder="name@gmail.com" autocomplete="email" inputmode="email" aria-label="E-mail">' +
           '<button class="btn" type="submit">' + x('send') + '</button></form><p class="msg" id="msg" role="status"></p></section>' +
       '</main>' +
-      '<footer class="wrap"><p>' + x('leave') + '</p><p>' + esc(S.developer) + '</p><p>' +
+      '<footer class="wrap"><p>' + x('leave') + '</p><p class="sign">' + esc(word('sign') || S.developer) + '</p><p>' +
         '<a href="' + esc(A.privacy) + '">' + x('privacy') + '</a>' +
-        '<a href="mailto:' + esc(S.email) + '">' + x('contact') + '</a></p></footer>';
+        '<a href="mailto:' + esc(S.email) + '">' + x('contact') + ': <bdi dir="ltr">' + esc(S.email) + '</bdi></a></p></footer>';
     bind();
   }
 
@@ -247,6 +291,9 @@
     var opened = function () { set('opened', '1'); setTimeout(render, 600); };
     document.getElementById('install').addEventListener('click', opened);
     document.getElementById('f').addEventListener('submit', submit);
+    Array.prototype.forEach.call(document.querySelectorAll('.vtabs button'), function (b) {
+      b.onclick = function () { vi = +b.getAttribute('data-v'); render(); };
+    });
   }
 
   function submit(e) {
