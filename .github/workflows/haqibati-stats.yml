@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          ref: 483a04ab181080240a0adedb105d0764775c6fee
+          ref: 5f670294d9aaa6d11caf09ff15c6d7ad2027b59b
           persist-credentials: false
           sparse-checkout: haqibati-push
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
