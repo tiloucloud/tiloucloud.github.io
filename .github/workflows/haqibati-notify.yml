@@ -1,6 +1,9 @@
 name: Haqibati notifications and cleanup
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/haqibati-notify.yml']
   schedule:
     - cron: '*/5 * * * *'   # every 5 minutes (GitHub may delay a few minutes)
   workflow_dispatch:
@@ -11,11 +14,61 @@ on:
         default: 'no'
 
 concurrency:
-  group: haqibati-notify
+  group: haqibati-notify${{ github.event_name == 'push' && '-preflight' || '' }}
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    if: github.event_name == 'push' && github.repository == 'tiloucloud/tiloucloud.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: bc8bf9099993290c9e78c77ad2afa59b1bb6b6a2
+          persist-credentials: false
+          sparse-checkout: haqibati-push
+      - name: Request short-lived Haqibati access
+        id: firebase
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          project_id: haqibati-786c5
+          workload_identity_provider: projects/325719207688/locations/global/workloadIdentityPools/haqibati-jobs/providers/github
+          service_account: haqibati-relay@haqibati-786c5.iam.gserviceaccount.com
+          token_format: id_token
+          id_token_audience: 325719207688-9imkaplbihbjotj7m5tl4ith6ct19gqd.apps.googleusercontent.com
+          id_token_include_email: true
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Verify limited identity, no data changes
+        env:
+          GOOGLE_ID: ${{ steps.firebase.outputs.id_token }}
+          VAPID_READY: ${{ secrets.VAPID_PRIVATE != '' }}
+        run: |
+          node <<'NODE'
+          async function login(){
+            const cfg=await fetch('https://haqibati-786c5.web.app/haqibati-config.json',{redirect:'error'}).then(r=>r.json())
+            if(cfg.projectId!=='haqibati-786c5'||!cfg.apiKey||!process.env.GOOGLE_ID)throw Error('Invalid job configuration')
+            const res=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+encodeURIComponent(cfg.apiKey),{
+              method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({requestUri:'https://haqibati-786c5.web.app',postBody:new URLSearchParams({id_token:process.env.GOOGLE_ID,providerId:'google.com'}).toString(),returnSecureToken:true})})
+            const data=await res.json()
+            if(!res.ok||!data.idToken)throw Error('Job sign-in '+res.status+' '+(String(data.error?.message||'').match(/^[A-Z_]{2,45}/)?.[0]||'incomplete'))
+            if(data.email!=='haqibati-relay@haqibati-786c5.iam.gserviceaccount.com'||data.providerId!=='google.com')throw Error('Unexpected job identity')
+            return data.idToken
+          }
+          login().then(async token=>{
+            const r=await fetch('https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app/ownerSummary.json?auth='+encodeURIComponent(token),{redirect:'error'})
+            if(![401,403].includes(r.status))throw Error('Expected denied access')
+            console.log('Sign-in OK, admin read denied')
+            if(process.env.VAPID_READY!=='true')throw Error('Push not configured')
+          }).catch(e=>{ console.error(e.message.startsWith('Job sign-in ')?e.message:'Identity check failed');process.exitCode=1 })
+          NODE
   send:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
