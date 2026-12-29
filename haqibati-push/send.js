@@ -9,17 +9,37 @@ const webpush = require('web-push');
 const DB = (process.env.DB || '').replace(/\/+$/, '');
 const PRIV = process.env.VAPID_PRIVATE || '';
 const PUB = process.env.VAPID_PUBLIC || '';
-const TOKEN = process.env.HAQIBATI_ACCESS_TOKEN || '';
+let TOKEN
+async function login(){
+  const cfg=await fetch('https://haqibati-786c5.web.app/haqibati-config.json',{redirect:'error'}).then(r=>r.json())
+  if(cfg.projectId!=='haqibati-786c5'||!cfg.apiKey||!process.env.GOOGLE_ID)throw Error('Invalid job configuration')
+  const res=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+encodeURIComponent(cfg.apiKey),{
+    method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({requestUri:'https://haqibati-786c5.web.app',postBody:new URLSearchParams({id_token:process.env.GOOGLE_ID,providerId:'google.com'}).toString(),returnSecureToken:true})})
+  const data=await res.json()
+  if(!res.ok||!data.idToken)throw Error('Job sign-in '+res.status+' '+(String(data.error?.message||'').match(/^[A-Z_]{2,45}/)?.[0]||'incomplete'))
+  if(data.email!=='haqibati-relay@haqibati-786c5.iam.gserviceaccount.com'||data.providerId!=='google.com')throw Error('Unexpected job identity')
+  return data.idToken
+}
+
+async function readFamily(code,fields,get){
+ const vals=await Promise.all(fields.split(' ').map(async field=>[field,await get('/k/'+code+'/hq/'+field)]))
+ return Object.fromEntries(vals.filter(([,v])=>v!==null))
+}
+
 const BASE = 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app';
 async function dbFetch(raw, opt = {}) {
   if (!TOKEN || DB !== BASE || process.env.DATA_FILE) throw Error('No live database context');
   const url = new URL(raw);
   if (url.origin !== BASE || url.username || url.password || url.hash ||
-      !/^\/(k|t|sd|pidx|tidx|sidx|sch|c)(?:\/[\w-]+)*\.json$/.test(url.pathname) ||
+      !/^\/(k|t|sd|pidx|tidx|sidx|sch|c|hqStats)(?:\/[\w-]+)*\.json$/.test(url.pathname) ||
       !['','?shallow=true'].includes(url.search) || raw !== url.href || raw.includes('..'))
     throw Error('Invalid database path');
   if (process.env.DRY_RUN === '1' && opt.method && opt.method !== 'GET') throw Error('Dry run');
-  return fetch(url, {...opt, redirect:'error', headers:{Authorization:'Bearer ' + TOKEN}, signal:AbortSignal.timeout(30000)});
+  url.searchParams.set('auth', TOKEN)
+  const result=await fetch(url, {...opt, redirect:'error', signal:AbortSignal.timeout(30000)})
+  if(!result.ok){process.exitCode=1;throw Error('Database request failed: '+result.status)}
+  return result;
 }
 const SITE = process.env.SITE || 'https://tiloucloud.github.io/haqibati/';
 const DRY = process.env.DRY_RUN === '1';
@@ -157,7 +177,7 @@ function relayPlan(secret, d, c, now, schools) {
   }
   for (const [id, x] of Object.entries(have)) {
     if (!mine(x)) continue;
-    if (items[id] && items[id].c && now - items[id].c <= KEEP) continue;
+    if (items[id]) continue;
     for (const i of fileIds(x && x.f)) r.dels.push(P + '/f/' + i);
     for (const p of ['items', 'done', 'seen']) r.dels.push(P + '/' + p + '/' + id);
   }
@@ -178,11 +198,11 @@ function schoolPlan(secret, d, s, now) {
   const ann = (d && d.ann) || {}, have = s.ann || {};
   for (const [id, x] of Object.entries(ann)) {
     if (!x || !x.c) continue;
-    if (now - x.c > KEEP) { r.dels.push('/sd/' + secret + '/ann/' + id); continue; }
+    if (now - x.c > KEEP) continue;
     const y = { t: cut(x.t, 80), txt: cut(x.txt, 1500), c: x.c };
     if (!jsonEq(have[id] || null, y)) r.puts.push([P + '/ann/' + id, y]);
   }
-  for (const id of Object.keys(have)) if (!ann[id] || now - (ann[id].c || 0) > KEEP) r.dels.push(P + '/ann/' + id);
+  for (const id of Object.keys(have)) if (!ann[id]) r.dels.push(P + '/ann/' + id);
   return r;
 }
 // إشعار التلميذ بدرس جديد من أستاذ قسمه: classes = {رمز: {meta, items}}
@@ -263,26 +283,29 @@ async function main() {
     jobs = [{ code: 'file', hq: d.hq || {}, members: d.members || {} }];
   } else {
     if (!DB) throw new Error('DB is required');
-    if (!TOKEN) throw Error('Missing Firebase access token');
+    TOKEN=await login();
     const r = await dbFetch(DB + '/pidx.json?shallow=true');
     if (!r.ok) throw Error('Family index read failed: ' + r.status);
     const codes = Object.keys((await r.json()) || {}).filter((c) => /^[A-Za-z0-9_-]{12,64}$/.test(c));
+    const receiveFeedback=codes.some(isDev);
     for (const c of codes) {
       try {
-        const hq = await getJson('/k/' + c + '/hq');
-        if (!hq || (!hq.items && !hq.msgs && !hq.fbo && !hq.fb && !hq.cls)) continue;
+        const hq = await readFamily(c,'items msgs cls kids tch mem subs cfg cnt'+(receiveFeedback?' fbo name own':''),getJson);
+        if (!hq || (!hq.items && !hq.msgs && !hq.fbo && !isDev(c) && !hq.cls)) continue;
         const members = (await getJson('/k/' + c + '/members')) || {};
         jobs.push({ code: c, hq, members });
-      } catch (e) { console.log('read failed for one family:', e.message); }
+      } catch (e) { console.log('read failed for one family:', 'request error'); process.exitCode=1; }
     }
   }
   const classes = {}, annBy = {};
   if (!process.env.DATA_FILE && DB && TOKEN) {
     const apply = async (p) => {
-      if (DRY) return;
+      if (DRY) { for (const f of p.copies || []) if(!await getJson(f.from)) throw Error('Unavailable source'); return; }
       for (const f of p.copies || []) { const v = await getJson(f.from).catch(() => null); if (v) await wr(f.to, 'PUT', v); }
       for (const [path, v] of p.puts) await wr(path, 'PUT', v);
-      for (const path of p.dels) await wr(path, 'DELETE');
+      for (const path of p.dels) {
+        if (/^\/(?:c\/[A-Z0-9]{6}\/(?:items|f)|sch\/[A-Z0-9]{6}\/(?:ann|cls))\/[\w-]+$/.test(path)) await wr(path, 'DELETE')
+      }
     };
     const list = async (idx, re) => { const rt = await dbFetch(DB + '/' + idx + '.json?shallow=true'); return rt.ok ? Object.keys((await rt.json()) || {}).filter((x) => re.test(x)) : []; };
     try {
@@ -299,7 +322,7 @@ async function main() {
           schools[sc] = { rm: p.rm, cls: (await cget('/sch/' + sc + '/cls').catch(() => null)) || {} };
           console.log(`school: puts=${p.puts.length} dels=${p.dels.length}`);
           await apply(p);
-        } catch (e) { console.log('school drawer failed:', e.message); }
+        } catch (e) { console.log('school drawer failed:', 'request error'); process.exitCode=1; }
       }
       // 2) الأقسام: درج الأستاذ (وزملائه) ← c/<رمز>
       const drawers = [], invMap = {};
@@ -311,7 +334,7 @@ async function main() {
           drawers.push({ sec, d, cc });
           const own = await cget('/c/' + cc + '/own');
           if (!d.meta.co && (!own || own === sha(sec)) && CC_RE.test(String(d.meta.inv || ''))) invMap[cc] = d.meta.inv;
-        } catch (e) { console.log('teacher drawer failed:', e.message); }
+        } catch (e) { console.log('teacher drawer failed:', 'request error'); process.exitCode=1; }
       }
       for (const { sec, d, cc } of drawers) {
         try {
@@ -321,7 +344,7 @@ async function main() {
           if (p.skip) { console.log('teacher drawer skipped:', p.skip); continue; }
           console.log(`class: puts=${p.puts.length} copies=${p.copies.length} dels=${p.dels.length}`);
           await apply(p);
-        } catch (e) { console.log('teacher drawer failed:', e.message); }
+        } catch (e) { console.log('teacher drawer failed:', 'request error'); process.exitCode=1; }
       }
       // 3) ما تحتاجه العائلات للإشعارات
       const want = new Set(); for (const j of jobs) for (const cc of Object.keys(j.hq.cls || {})) if (CC_RE.test(cc)) want.add(cc);
@@ -330,7 +353,7 @@ async function main() {
         const sc = classes[cc].meta && classes[cc].meta.sc;
         if (sc && CC_RE.test(sc) && !annBy[sc]) annBy[sc] = (await cget('/sch/' + sc + '/ann').catch(() => null)) || {};
       }
-    } catch (e) { console.log('class relay failed:', e.message); }
+    } catch (e) { console.log('class relay failed:', 'request error'); process.exitCode=1; }
   }
   if (!DRY) { if (!PRIV || !PUB) throw new Error('VAPID keys are required'); webpush.setVapidDetails(SITE, PUB, PRIV); }
   let sent = 0, gone = 0, failed = 0, deleted = 0;
@@ -340,21 +363,21 @@ async function main() {
     out.push(...cp.out); marks.push(...cp.marks);
     const ap = annPlan(hq, classes, annBy, now);
     out.push(...ap.out); marks.push(...ap.marks);
-    console.log(`family: to_send=${out.length} marks=${marks.length} deletes=${dels.length}`);
+    
     if (DRY) continue;
     for (const o of out) {
       try { await webpush.sendNotification(o.sub, JSON.stringify(o.payload), { TTL: 6 * 3600, urgency: 'high' }); sent++; }
       catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) { gone++; await dbFetch(DB + '/k/' + code + '/hq/subs/' + o.sid + '.json', { method: 'DELETE' }).catch(() => {}); }
-        else { failed++; console.log('send failed', e.statusCode || e.message); }
+        else { failed++; console.log('send failed', e.statusCode || 'delivery error'); }
       }
     }
     for (const [p, v] of marks) await dbFetch(DB + '/k/' + code + p + '.json', { method: 'PUT', body: JSON.stringify(v) }).catch(() => {});
-    for (const p of dels) { await dbFetch(DB + '/k/' + code + p + '.json', { method: 'DELETE' }).catch(() => {}); deleted++; }
+    // Source documents and family files are retained.
   }
   const { dev, moves } = feedbackPlan(jobs);
   if (moves.length) {
-    console.log(`feedback: ${moves.length} new, dev family ${dev ? 'found' : 'NOT found'}`);
+    
     if (dev && !DRY) {
       for (const m of moves) {
         const ok = await dbFetch(DB + '/k/' + dev.code + '/hq/fb/' + m.id + '.json', { method: 'PUT', body: JSON.stringify(m.item) }).then((r) => r.ok).catch(() => false);
@@ -369,8 +392,8 @@ async function main() {
       }
     }
   }
-  console.log(`families=${jobs.length} sent=${sent} removed_expired_subs=${gone} failed=${failed} deleted=${deleted}`);
+  console.log(DRY?'Dry run complete':'Delivery job complete'); if(failed)process.exitCode=1;
 }
 
-if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
+if (require.main === module) main().catch((e) => { console.error('Haqibati job failed'); process.exit(1); });
 module.exports = { plan, feedbackPlan, isDev, relayPlan, schoolPlan, clsPlan, annPlan };
