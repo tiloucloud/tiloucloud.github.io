@@ -9,7 +9,18 @@ const webpush = require('web-push');
 const DB = (process.env.DB || '').replace(/\/+$/, '');
 const PRIV = process.env.VAPID_PRIVATE || '';
 const PUB = process.env.VAPID_PUBLIC || '';
-const SECRET = process.env.DB_SECRET || '';
+const TOKEN = process.env.HAQIBATI_ACCESS_TOKEN || '';
+const BASE = 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app';
+async function dbFetch(raw, opt = {}) {
+  if (!TOKEN || DB !== BASE || process.env.DATA_FILE) throw Error('No live database context');
+  const url = new URL(raw);
+  if (url.origin !== BASE || url.username || url.password || url.hash ||
+      !/^\/(k|t|sd|pidx|tidx|sidx|sch|c)(?:\/[\w-]+)*\.json$/.test(url.pathname) ||
+      !['','?shallow=true'].includes(url.search) || raw !== url.href || raw.includes('..'))
+    throw Error('Invalid database path');
+  if (process.env.DRY_RUN === '1' && opt.method && opt.method !== 'GET') throw Error('Dry run');
+  return fetch(url, {...opt, redirect:'error', headers:{Authorization:'Bearer ' + TOKEN}, signal:AbortSignal.timeout(30000)});
+}
 const SITE = process.env.SITE || 'https://tiloucloud.github.io/haqibati/';
 const DRY = process.env.DRY_RUN === '1';
 const LATE = 6 * 3600e3;          // don't notify about things older than 6 hours (e.g. after an outage)
@@ -17,7 +28,6 @@ const KEEP = 40 * 86400e3;        // lessons are kept 40 days
 
 const fileIds = (fs) => { const o = []; for (const f of fs || []) { if (f && f.id) o.push(f.id); if (f && f.a) o.push(f.a); if (f && f.bg) o.push(f.bg); } return o; };
 const kindText = (fs) => (fs || []).some((f) => f.k === 'brd') ? '🎬 شرح بالكتابة والصوت' : (fs || []).some((f) => f.k === 'aud') ? '🎤 تسجيل صوتي' : '✏️ كتابة باليد';
-const auth = () => (SECRET ? '?auth=' + encodeURIComponent(SECRET) : '');
 const KLB = (mt) => (/^image\//.test(mt) ? 'صورة' : mt === 'application/pdf' ? 'PDF' : /^audio\//.test(mt) ? 'تسجيل صوتي' : /^video\//.test(mt) ? 'فيديو' : 'ملف');
 function title(x) {
   if (x.t) return x.t;
@@ -235,10 +245,10 @@ const cget = (path) => {
   if (!memo.has(path)) memo.set(path, getJson(path).catch((e) => { memo.delete(path); throw e; }));
   return memo.get(path);
 };
-const wr = (path, method, v) => { forget(path); return fetch(DB + path + '.json' + auth(), { method, body: v === undefined ? undefined : JSON.stringify(v) }).then(async (r) => { await r.text().catch(() => {}); return r.ok; }).catch(() => false); };
+const wr = (path, method, v) => { forget(path); return dbFetch(DB + path + '.json', { method, body: v === undefined ? undefined : JSON.stringify(v) }).then(async (r) => { await r.text().catch(() => {}); return r.ok; }).catch(() => false); };
 
 async function getJson(path) {
-  const r = await fetch(DB + path + '.json' + auth());
+  const r = await dbFetch(DB + path + '.json');
   if (!r.ok) throw new Error('read ' + r.status);
   return r.json();
 }
@@ -246,15 +256,16 @@ async function getJson(path) {
 async function main() {
   if (!process.env.DATA_FILE && DB !== 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app') throw Error('Unexpected database')
   const now = Date.now();
+  if (!DRY && (!PRIV || !PUB)) throw Error("Missing web push configuration");
   let jobs = [];
   if (process.env.DATA_FILE) {
     const d = JSON.parse(fs.readFileSync(process.env.DATA_FILE, 'utf8'));
     jobs = [{ code: 'file', hq: d.hq || {}, members: d.members || {} }];
   } else {
     if (!DB) throw new Error('DB is required');
-    if (!SECRET) { console.log('DB_SECRET is not set'); return; }
-    const r = await fetch(DB + '/pidx.json?shallow=true&auth=' + encodeURIComponent(SECRET));
-    if (!r.ok) { console.log('could not list families:', r.status); return; }
+    if (!TOKEN) throw Error('Missing Firebase access token');
+    const r = await dbFetch(DB + '/pidx.json?shallow=true');
+    if (!r.ok) throw Error('Family index read failed: ' + r.status);
     const codes = Object.keys((await r.json()) || {}).filter((c) => /^[A-Za-z0-9_-]{12,64}$/.test(c));
     for (const c of codes) {
       try {
@@ -266,15 +277,14 @@ async function main() {
     }
   }
   const classes = {}, annBy = {};
-  if (!process.env.DATA_FILE && DB && SECRET) {
-    const qs = '?auth=' + encodeURIComponent(SECRET);
+  if (!process.env.DATA_FILE && DB && TOKEN) {
     const apply = async (p) => {
       if (DRY) return;
       for (const f of p.copies || []) { const v = await getJson(f.from).catch(() => null); if (v) await wr(f.to, 'PUT', v); }
       for (const [path, v] of p.puts) await wr(path, 'PUT', v);
       for (const path of p.dels) await wr(path, 'DELETE');
     };
-    const list = async (idx, re) => { const rt = await fetch(DB + '/' + idx + '.json?shallow=true&auth=' + encodeURIComponent(SECRET)); return rt.ok ? Object.keys((await rt.json()) || {}).filter((x) => re.test(x)) : []; };
+    const list = async (idx, re) => { const rt = await dbFetch(DB + '/' + idx + '.json?shallow=true'); return rt.ok ? Object.keys((await rt.json()) || {}).filter((x) => re.test(x)) : []; };
     try {
       // 1) المدارس: درج المدير ← sch/<رمز>
       const schools = {};
@@ -287,7 +297,7 @@ async function main() {
           const p = schoolPlan(sec, d, s0, now);
           if (p.skip) { console.log('school drawer skipped:', p.skip); continue; }
           schools[sc] = { rm: p.rm, cls: (await cget('/sch/' + sc + '/cls').catch(() => null)) || {} };
-          console.log(`school ${sc}: puts=${p.puts.length} dels=${p.dels.length}`);
+          console.log(`school: puts=${p.puts.length} dels=${p.dels.length}`);
           await apply(p);
         } catch (e) { console.log('school drawer failed:', e.message); }
       }
@@ -305,11 +315,11 @@ async function main() {
       }
       for (const { sec, d, cc } of drawers) {
         try {
-          const fl = await fetch(DB + '/c/' + cc + '/f.json?shallow=true&auth=' + encodeURIComponent(SECRET)).then((x) => x.json()).catch(() => null);
+          const fl = await dbFetch(DB + '/c/' + cc + '/f.json?shallow=true').then((x) => x.json()).catch(() => null);
           const c = { own: await cget('/c/' + cc + '/own'), inv: invMap[cc] || '', co: await cget('/c/' + cc + '/co'), meta: await cget('/c/' + cc + '/meta'), items: (await cget('/c/' + cc + '/items')) || {}, files: new Set(Object.keys(fl || {})) };
           const p = relayPlan(sec, d, c, now, schools);
           if (p.skip) { console.log('teacher drawer skipped:', p.skip); continue; }
-          console.log(`class ${cc}: puts=${p.puts.length} copies=${p.copies.length} dels=${p.dels.length}`);
+          console.log(`class: puts=${p.puts.length} copies=${p.copies.length} dels=${p.dels.length}`);
           await apply(p);
         } catch (e) { console.log('teacher drawer failed:', e.message); }
       }
@@ -331,24 +341,24 @@ async function main() {
     const ap = annPlan(hq, classes, annBy, now);
     out.push(...ap.out); marks.push(...ap.marks);
     console.log(`family: to_send=${out.length} marks=${marks.length} deletes=${dels.length}`);
-    if (DRY) { for (const o of out) console.log('---', o.payload.title + ' | ' + o.payload.body.replace(/\n/g, ' / ')); for (const d of dels) console.log('del', d.split('/').slice(0, 3).join('/')); continue; }
+    if (DRY) continue;
     for (const o of out) {
       try { await webpush.sendNotification(o.sub, JSON.stringify(o.payload), { TTL: 6 * 3600, urgency: 'high' }); sent++; }
       catch (e) {
-        if (e.statusCode === 404 || e.statusCode === 410) { gone++; await fetch(DB + '/k/' + code + '/hq/subs/' + o.sid + '.json' + auth(), { method: 'DELETE' }).catch(() => {}); }
+        if (e.statusCode === 404 || e.statusCode === 410) { gone++; await dbFetch(DB + '/k/' + code + '/hq/subs/' + o.sid + '.json', { method: 'DELETE' }).catch(() => {}); }
         else { failed++; console.log('send failed', e.statusCode || e.message); }
       }
     }
-    for (const [p, v] of marks) await fetch(DB + '/k/' + code + p + '.json' + auth(), { method: 'PUT', body: JSON.stringify(v) }).catch(() => {});
-    for (const p of dels) { await fetch(DB + '/k/' + code + p + '.json' + auth(), { method: 'DELETE' }).catch(() => {}); deleted++; }
+    for (const [p, v] of marks) await dbFetch(DB + '/k/' + code + p + '.json', { method: 'PUT', body: JSON.stringify(v) }).catch(() => {});
+    for (const p of dels) { await dbFetch(DB + '/k/' + code + p + '.json', { method: 'DELETE' }).catch(() => {}); deleted++; }
   }
   const { dev, moves } = feedbackPlan(jobs);
   if (moves.length) {
     console.log(`feedback: ${moves.length} new, dev family ${dev ? 'found' : 'NOT found'}`);
     if (dev && !DRY) {
       for (const m of moves) {
-        const ok = await fetch(DB + '/k/' + dev.code + '/hq/fb/' + m.id + '.json' + auth(), { method: 'PUT', body: JSON.stringify(m.item) }).then((r) => r.ok).catch(() => false);
-        if (ok) await fetch(DB + '/k/' + m.from + '/hq/fbo/' + m.id + '.json' + auth(), { method: 'DELETE' }).catch(() => {});
+        const ok = await dbFetch(DB + '/k/' + dev.code + '/hq/fb/' + m.id + '.json', { method: 'PUT', body: JSON.stringify(m.item) }).then((r) => r.ok).catch(() => false);
+        if (ok) await dbFetch(DB + '/k/' + m.from + '/hq/fbo/' + m.id + '.json', { method: 'DELETE' }).catch(() => {});
       }
       const owner = dev.hq.own, subs = dev.hq.subs || {};
       for (const [sid, s] of Object.entries(subs)) {

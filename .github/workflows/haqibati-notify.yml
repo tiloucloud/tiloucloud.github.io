@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       dry:
-        description: 'yes = only print what would be sent'
+        description: 'yes = read only, log counts'
         required: false
         default: 'no'
 
@@ -16,21 +16,36 @@ concurrency:
 
 jobs:
   send:
+    if: github.repository == 'tiloucloud/tiloucloud.github.io' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
+      id-token: write
       actions: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          persist-credentials: false
           sparse-checkout: haqibati-push
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
       - name: Install
         working-directory: haqibati-push
-        run: npm install --no-audit --no-fund
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Request short-lived Haqibati access
+        id: firebase
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          project_id: haqibati-786c5
+          workload_identity_provider: projects/325719207688/locations/global/workloadIdentityPools/haqibati-jobs/providers/github
+          service_account: haqibati-relay@haqibati-786c5.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: false
+          export_environment_variables: false
       - name: Send
         working-directory: haqibati-push
         env:
@@ -38,7 +53,7 @@ jobs:
           SITE: https://tiloucloud.github.io/haqibati/
           VAPID_PUBLIC: BK9pSZwhnJPm5ignUy7GkbfL49n9_lZbgnHEq6K5TeOaT5zDzkJp5RF0DbjShH-zWK-lDdx2SqQjcBrLsHDPNQc
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
-          DB_SECRET: ${{ secrets.HAQIBATI_DB_SECRET }}
+          HAQIBATI_ACCESS_TOKEN: ${{ steps.firebase.outputs.access_token }}
           DRY_RUN: ${{ github.event.inputs.dry == 'yes' && '1' || '' }}
         run: node send.js
       # This workflow is started every 2 minutes from outside, while GitHub's own schedule

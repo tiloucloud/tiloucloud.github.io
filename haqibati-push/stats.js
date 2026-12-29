@@ -5,7 +5,18 @@
 const fs = require('fs');
 
 const DB = (process.env.DB || '').replace(/\/+$/, '');
-const SECRET = process.env.DB_SECRET || '';
+const TOKEN = process.env.HAQIBATI_ACCESS_TOKEN || '';
+const BASE = 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app';
+async function dbFetch(raw, opt = {}) {
+  if (!TOKEN || DB !== BASE || process.env.DATA_FILE) throw Error('No live database context');
+  const url = new URL(raw);
+  if (url.origin !== BASE || url.username || url.password || url.hash ||
+      !/^\/(k|t|sd|pidx|tidx|sidx|sch|c)(?:\/[\w-]+)*\.json$/.test(url.pathname) ||
+      !['','?shallow=true'].includes(url.search) || raw !== url.href || raw.includes('..'))
+    throw Error('Invalid database path');
+  if (process.env.DRY_RUN === '1' && opt.method && opt.method !== 'GET') throw Error('Dry run');
+  return fetch(url, {...opt, redirect:'error', headers:{Authorization:'Bearer ' + TOKEN}, signal:AbortSignal.timeout(30000)});
+}
 const PRIV = process.env.VAPID_PRIVATE || '';
 const PUB = process.env.VAPID_PUBLIC || '';
 const SITE = process.env.SITE || 'https://tiloucloud.github.io/haqibati/';
@@ -121,14 +132,13 @@ function feedbackMoves(drawers) {
   return moves;
 }
 
-const q = () => '?auth=' + encodeURIComponent(SECRET);
 async function get(path, shallow) {
-  const r = await fetch(DB + path + '.json' + q() + (shallow ? '&shallow=true' : ''));
+  const r = await dbFetch(DB + path + '.json' + (shallow ? '?shallow=true' : ''));
   if (!r.ok) throw new Error('read ' + r.status);
   return r.json();
 }
-const put = (path, v, m) => fetch(DB + path + '.json' + q(), { method: m || 'PUT', body: v === undefined ? undefined : JSON.stringify(v) }).then(async (r) => { await r.text().catch(() => {}); return r.ok; }).catch(() => false);
-const keys = async (path, re) => Object.keys((await get(path, true).catch(() => null)) || {}).filter((k) => re.test(k));
+const put = (path, v, m) => dbFetch(DB + path + '.json', { method: m || 'PUT', body: v === undefined ? undefined : JSON.stringify(v) }).then(async (r) => { await r.text().catch(() => {}); return r.ok; }).catch(() => false);
+const keys = async (path, re) => Object.keys((await get(path, true)) || {}).filter((k) => re.test(k));
 
 async function main() {
   if (!process.env.DATA_FILE && DB !== 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app') throw Error('Unexpected database')
@@ -140,7 +150,7 @@ async function main() {
     console.log(JSON.stringify(feedbackMoves(inp.drawers || [])));
     return;
   }
-  if (!DB || !SECRET) { console.log('DB or DB_SECRET is not set'); return; }
+  if (!TOKEN) throw Error('Missing Firebase access token');
   inp = { fams: [], cls: {}, sch: {}, tla: [], sla: [] };
   let failed = 0;
   for (const code of await keys('/pidx', /^[A-Za-z0-9_-]{12,64}$/)) {
@@ -174,6 +184,7 @@ async function main() {
       drawers.push({ base: '/sd/' + sec, r: 's', who: m.pn || 'المدير', fbo: await get('/sd/' + sec + '/fbo') });
     } catch (e) { failed++; }
   }
+  if (process.env.DRY_RUN === '1') { if(failed) throw Error('Incomplete reads'); console.log('Dry run complete'); return; }
   if (!dev) { console.log('owner family not found'); return; }
   const st = compute(inp, now);
   st.err = failed;
