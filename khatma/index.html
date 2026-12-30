@@ -233,6 +233,19 @@ label{font-size:14px;color:var(--muted);display:grid;gap:6px;flex:1 1 150px}
 .itx b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .itx small{color:var(--muted);font-size:12.5px}
 .inst .x{width:32px;height:32px;border:0;background:transparent;font-size:22px;line-height:1}
+.playb{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 10px 12px 14px;margin:4px 0 12px;border-radius:18px;border:1.5px solid var(--gold);background:color-mix(in srgb,var(--gold) 13%,var(--surface))}
+.playb .appic{width:44px;height:44px;border-radius:12px}
+.playb .itx{flex:1 1 60%;display:grid;gap:2px}.playb .itx small{color:var(--muted);line-height:1.55}
+.playb .btn{flex:0 0 auto;margin-inline-start:auto}
+.playb .x{width:32px;height:32px;border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted)}
+.playgo{width:100%;min-height:54px;font-size:17px;background:linear-gradient(180deg,#f0d384,#c9a24a);border-color:#c9a24a;color:#2a1d00;text-decoration:none}
+.playmail{display:flex;margin-top:8px;text-decoration:none}
+.steps small{color:var(--muted)}.steps .btn{margin-top:6px}
+.wel .playb{background:#fbf6e9;color:#14261f;text-align:start;margin:14px 0 4px}.wel .playb .itx small,.wel .playb .x{color:#5d6e67}
+.pgate{display:grid;gap:14px;justify-items:center;text-align:center;padding-top:36px}
+.pgate .gic{width:96px;height:96px;border-radius:24px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
+.pgate .card{text-align:start;width:100%}
+.pgate .lnk{margin:6px 0 24px}
 .steps{margin:0;padding-inline-start:22px;display:grid;gap:10px;line-height:1.7}
 .steps svg.i{width:18px;height:18px;vertical-align:-3px;color:var(--primary)}
 
@@ -877,6 +890,16 @@ var dpr=null, noInst=false, isSA=false, isIOS=/iphone|ipad|ipod/i.test(navigator
 try{isSA=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
 var big=false,bfs=34,pt='auto',noBeta=false,fbType='bug',fbSent=false,fbBusy=false,fbErr='',FB=null;
 try{noBeta=localStorage.getItem('kf_nobeta')==='1'}catch(e){}
+/* Google Play: the Play app is a TWA on this same origin and shares Chrome's storage, so the family code and the chosen name carry over.
+   PLAY_GATE=false: a banner that can be hidden for a day. PLAY_GATE=true: a full screen before the app, with a small way to go on in the browser. */
+var PLAY_GATE=true,PLAY_URL='https://play.google.com/apps/testing/com.tiloucloud.khatma',PLAY_PKG='com.tiloucloud.khatma';
+var isAnd=/Android/i.test(navigator.userAgent),inTWA=false,hasPlay=false,playHide='',playSkip=false;
+try{inTWA=/^android-app:\/\/com\.tiloucloud\.khatma/.test(document.referrer||'')||sessionStorage.getItem('kf_twa')==='1';
+  if(inTWA){sessionStorage.setItem('kf_twa','1');localStorage.setItem('kf_play',String(Date.now()))}
+  hasPlay=!!localStorage.getItem('kf_play');playHide=localStorage.getItem('kf_playh')||'';playSkip=sessionStorage.getItem('kf_gskip')==='1';
+  /* an installed web icon on a phone that also has the Play app: treat as the app */
+  if(!inTWA&&hasPlay&&isSA)inTWA=true}catch(e){}
+function playWanted(){return isAnd&&!inTWA}
 var PT=[['auto','تلقائي','var(--paper)','var(--ink)'],['white','أبيض ناصع','#ffffff','#000000'],['sepia','كريمي دافئ','#f4e9cf','#2e2010'],['mint','أخضر مريح','#e3f1e7','#0b2a1d'],['night','ليلي','#13221d','#f3ead2'],['black','أسود عالي التباين','#000000','#ffffff']];
 function applyPt(){if(pt==='auto')document.documentElement.removeAttribute('data-pt');else document.documentElement.setAttribute('data-pt',pt)}
 try{pt=localStorage.getItem('kf_pt')||'auto'}catch(e){}
@@ -1628,7 +1651,7 @@ function vWelcome(){
   return '<div class="wel"><div class="wel-in">'+'<button class="wel-look" data-act="open" data-v="look" aria-label="المظهر والخلفية والألوان" title="المظهر والخلفية والألوان">🎨</button>'+
     '<div class="wel-top"><img class="wel-ic" src="icon2-192.png" alt=""><h1>ختمة العائلة</h1><p>'+esc(K.name)+'</p>'+AYAH_HTML+'</div>'+
     '<div class="wel-meta num"><span>'+K.days+' يوماً</span><span>'+pagesN(daily())+' كل يوم</span><span>اليوم '+Math.max(1,dayNo())+'</span></div>'+
-    vidBtn()+
+    vPlay()+vidBtn()+
     prLine()+'<div class="wel-msg clamp" data-act="wmsg" role="button" tabindex="0" aria-expanded="false"><div class="wm-t">'+esc(fill(s.b))+'</div><span class="wm-more">اقرأ الرسالة ▾</span></div>'+
     '<details class="wel-set"><summary>⚙️ الإعدادات · <span>'+rwName()+'</span></summary>'+rwSeg('rwwel')+'</details>'+
     '<button class="gbtn wel-go" data-act="enter">'+I('book')+(m?'ادخل يا '+esc(m.name)+' وابدأ':'ادخل وابدأ')+'</button>'+
@@ -1739,8 +1762,34 @@ function loadFb(){
   if(!code||!CFG.db)return;
   fetch(fbUrl(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){FB=Object.keys(d||{}).map(function(k){var x=d[k];x.id=k;return x}).sort(function(p,q){return (q.at||0)-(p.at||0)});if(sheet==='fbl')render()}).catch(function(){FB=[];if(sheet==='fbl')render()});
 }
+function playMail(){return 'mailto:galaxystudiosupport@gmail.com?subject='+encodeURIComponent('أريد تجربة ختمة العائلة')+'&body='+encodeURIComponent('السلام عليكم،\nأريد الانضمام إلى مختبري تطبيق ختمة العائلة.\nبريدي في Gmail (المسجّل في Play): \n')}
+function playOpen(){return 'intent://tiloucloud.github.io/khatma/#Intent;scheme=https;package='+PLAY_PKG+';end'}
+function vPlay(){
+  if(!playWanted()||PLAY_GATE&&!playSkip)return '';
+  if(playHide===iso(today()))return '';
+  if(hasPlay)return '<section class="playb"><img class="appic" src="icon2-192.png" alt=""><span class="itx"><b>تطبيق ختمة العائلة مثبّت على هاتفك</b><small>افتحه من هنا، تجد فيه اسمك وقراءتك وتصلك تنبيهات الوِرد.</small></span>'+
+    '<a class="btn sm" href="'+playOpen()+'">افتح التطبيق</a><button class="ib x" data-act="playh" aria-label="إخفاء اليوم">×</button></section>';
+  return '<section class="playb"><img class="appic" src="icon2-192.png" alt=""><span class="itx"><b>انتقل إلى تطبيق Google Play</b><small>تطبيق ختمة العائلة صار على Google Play، وتصلك فيه تنبيهات الوِرد.'+(code?' اسمك وقراءتك ينتقلان معك.':'')+'</small></span>'+
+    '<button class="btn sm" data-act="open" data-v="play">كيف أنتقل؟</button><button class="ib x" data-act="playh" aria-label="إخفاء اليوم">×</button></section>';
+}
+function playSteps(){
+  return '<ol class="steps">'+
+    '<li>اضغط <b>«انضمّ إلى التجربة»</b> في الأسفل، ثم <b>«أصبح مختبِراً»</b> <span dir="ltr">(Become a tester)</span> بحساب Gmail الذي في متجر Play على هاتفك.<br><small>إن قالت الصفحة إن التطبيق غير متاح لك، فأرسل لنا بريدك لنضيفك إلى قائمة المختبرين، ثم أعد المحاولة بعد أن نخبرك.</small>'+
+    '<a class="btn ghost sm playmail" href="'+playMail()+'">✉️ أرسل بريدك في Gmail</a></li>'+
+    '<li>اضغط <b>«التنزيل على Google Play»</b> ثم <b>«تثبيت»</b>.<br><small>قد يتأخر ظهور زر التثبيت بضع دقائق.</small></li>'+
+    (code?'<li>افتح التطبيق: تجد اسمك وقراءتك كما هي، لأنها محفوظة في ختمة العائلة وعلى هذا الهاتف.':'<li>افتح التطبيق، واضغط <b>«أبدأ ختمة جديدة لعائلتي»</b> لتبدأ ختمتك الخاصة، أو الصق رمز عائلتك إن أرسلوه لك.')+(code?'<br><small>إن طلب منك رمز العائلة، فانسخه من هنا والصقه، ثم اختر اسمك.</small><button class="btn quiet sm" data-act="copycode">'+(copied?I('check')+'تمّ نسخ الرمز':I('copy')+'انسخ رمز العائلة')+'</button>':'')+'</li>'+
+    '<li>فعّل <b>تنبيهات الوِرد</b> من داخل التطبيق مرة واحدة، فإذنها في التطبيق منفصل عن المتصفح.</li>'+
+    '</ol><a class="btn playgo" href="'+PLAY_URL+'">'+I('dl')+'انضمّ إلى التجربة على Google Play</a>'+
+    '<p class="sub">التطبيق مجاني، وهو الآن في مرحلة التجربة، لذلك لا يظهر بالبحث في المتجر.</p>';
+}
+function vPlayGate(){
+  return '<div class="wrap pgate"><img class="gic" src="icon2-512.png" alt=""><h2 class="ctitle">ختمة العائلة صارت تطبيقاً على Google Play</h2>'+
+    '<p class="sub">من الآن نقرأ من التطبيق، وفيه تصلك تنبيهات الوِرد.'+(code?' اسمك وقراءتك ينتقلان معك.':'')+'</p>'+
+    (hasPlay?'<a class="btn playgo" href="'+playOpen()+'">افتح التطبيق</a>':'<section class="card stack">'+playSteps()+'</section>')+
+    '<button class="lnk" data-act="gskip">لم يُقبل بريدي بعد، أكمل من المتصفح الآن</button></div>';
+}
 function vInstall(){
-  if(isSA||noInst)return '';
+  if(isSA||noInst||isAnd)return '';
   return '<section class="inst"><img class="appic" src="icon2-192.png" alt=""><span class="itx"><b>ثبّت التطبيق</b><small>افتحه بلمسة من شاشتك الرئيسية</small></span>'+
     '<button class="btn sm" data-act="install">'+I('dl')+'ثبّت</button><button class="ib x" data-act="noinst" aria-label="إخفاء">×</button></section>';
 }
@@ -1915,6 +1964,8 @@ function vSheet(){
       '<label for="paperTo">قرأتُ حتى الصفحة</label><input id="paperTo" type="number" inputmode="numeric" min="'+(m.p+1)+'" max="'+LAST+'" value="'+T2+'">'+
       '<label class="pledge"><input type="checkbox" id="pledge"> أُقرّ بأني قرأت هذه الصفحات فعلاً، والله على ما أقول شهيد.</label>'+
       '<p class="err" id="paperErr"></p><button class="btn" data-act="paperok">سجّل قراءتي</button>';
+  }else if(k==='play'){
+    h='<h3>الانتقال إلى تطبيق Google Play</h3>'+playSteps();
   }else if(k==='inst'){
     if(isIOS)h='<h3>التثبيت على آيفون</h3><ol class="steps"><li>افتح هذه الصفحة في <b>Safari</b>.</li><li>اضغط زر المشاركة '+I('share')+' أسفل الشاشة.</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b>، ثم <b>إضافة</b>.</li><li>افتح التطبيق من أيقونته. إن طلب رابط العائلة فالصقه.</li></ol>'+
       (code?'<button class="btn" data-act="copylink">'+(copied?I('check')+'تمّ نسخ الرابط':I('link')+'انسخ رابط العائلة أولاً')+'</button><p class="sub">آيفون يفصل التطبيق المثبّت عن Safari، فانسخ الرابط الآن لتلصقه فيه بعد التثبيت.</p>':'');
@@ -2250,6 +2301,7 @@ document.addEventListener('click',function(){setTimeout(navGuard,0)});
 function render(){render0();setTimeout(navGuard,0)}
 function render0(){
   applyRw();
+  if(PLAY_GATE&&playWanted()&&!playSkip&&!reading){root.innerHTML=vPlayGate()+vSheet();return}
   if(welcome&&!reading&&code){root.innerHTML=vWelcome()+vSheet();return}
   if(!welcome&&!reading&&needLock()){root.innerHTML=vLock();return}
   var m0=mem(me);if(m0&&m0.p>=LAST&&!sheet&&!reading){var dk=null;try{dk=localStorage.getItem(doneKey())}catch(e){}if(!dk)sheet='donec'}
@@ -2260,9 +2312,9 @@ function render0(){
     '<button class="ib hic'+(bm?' on':'')+'" data-act="gobm" aria-label="'+(bm?'علامتي: الصفحة '+bm.pg:'علامتي')+'" title="علامتي">'+I('mark')+(bm?'<i class="hdot"></i>':'')+'</button>'+
     '<button class="ib hic" data-act="open" data-v="look" aria-label="المظهر والخلفية والألوان" title="المظهر والخلفية والألوان">🎨</button>'+
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
-    '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+
+    '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+vPlay()+
     (code?vCeleb()+vNet()+vRqNote()+vSolo()+vWird()+vComp()+vFeed()+vRace()+vExtras()+vHonor()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 88</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 89</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});
@@ -2360,6 +2412,9 @@ root.addEventListener('click',function(e){
     else{sheet='inst';copied=false;render()}
     return;
   }
+  if(act==='playh'){playHide=iso(today());try{localStorage.setItem('kf_playh',playHide)}catch(_){}render();return}
+  if(act==='gskip'){playSkip=true;try{sessionStorage.setItem('kf_gskip','1')}catch(_){}render();return}
+  if(act==='copycode'){try{navigator.clipboard.writeText(code).then(function(){copied=true;render()},function(){})}catch(_){}return}
   if(act==='noinst'){noInst=true;try{localStorage.setItem('kf_noinst','1')}catch(_){}render();return}
   if(act==='copylink'){try{navigator.clipboard.writeText(famLink()).then(function(){copied=true;render()},function(){})}catch(_){}return}
   if(act==='mcat'){mcat=v;mcopied='';render();return}
