@@ -320,3 +320,13 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body:has(.front),body:has(.hq-entry){background:#eef3ed}
 .hq-entry .brand h1{color:#00523e;-webkit-text-fill-color:#00523e;filter:none;background:none;line-height:1.6}
 .hq-entry .hero{background:#005844}.hq-entry .hero h2{line-height:1.8;font-size:20px}.hq-entry .hero p{font-size:16px}.hq-entry .card{box-shadow:none}
+
+#device-gate::backdrop{background:rgba(19,58,45,.23)}
+#device-gate{box-shadow:0 14px 50px #0e362623}
+#device-gate .hq-access{align-items:stretch;text-align:center;gap:13px}
+#device-gate .role-label{align-self:center;background:#fff2ce;color:#74500e;font-size:15px;font-weight:700;line-height:1.9;border-radius:24px;padding:1px 18px}
+#device-gate h2{line-height:1.6;font-size:23px;color:#004631}
+#device-gate p{color:#41564d;line-height:1.7;font-size:16px}
+#device-gate .gate-switch{padding:8px;color:#456359;font-size:15px;background:none;border:none;text-decoration:underline;text-underline-offset:4px}
+#device-gate button:focus-visible{outline:3px solid #d3a149;outline-offset:2px}
+#device-gate button:focus:not(:focus-visible){outline:none}

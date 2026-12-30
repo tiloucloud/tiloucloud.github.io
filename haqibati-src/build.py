@@ -5,7 +5,7 @@ REPO = os.path.dirname(SRC)
 OUT = os.path.join(REPO, 'haqibati')
 DB = 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app'
 if len(sys.argv)>1 and sys.argv[1]!=DB: raise ValueError('Unexpected database')
-VER = 28
+VER = 29
 VAPID = 'BK9pSZwhnJPm5ignUy7GkbfL49n9_lZbgnHEq6K5TeOaT5zDzkJp5RF0DbjShH-zWK-lDdx2SqQjcBrLsHDPNQc'
 
 os.makedirs(OUT, exist_ok=True)
@@ -36,7 +36,7 @@ open(OUT + '/index.html', 'w').write(f'''<!doctype html><html lang="ar" dir="rtl
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="حقيبتي">
 <meta property="og:title" content="حقيبتي"><meta property="og:description" content="دروس الأستاذ تصل إلى أولادنا عبر العائلة فقط"><meta property="og:image" content="https://tiloucloud.github.io/haqibati/icon-512.png">
 <link rel="preload" href="fonts/ibm-plex-sans-arabic-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v={VER}"></head><body><div id="app"></div><script src="device.js?v=27"></script><script src="app.js?v={VER}"></script></body></html>''')
+<link rel="stylesheet" href="app.css?v={VER}"></head><body><div id="app"></div><script src="device.js?v={VER}"></script><script src="app.js?v={VER}"></script></body></html>''')
 ACCEPT = ['image/*', 'application/pdf', 'audio/*', 'video/*']
 open(OUT + '/manifest.webmanifest', 'w').write(json.dumps({
     "name": "حقيبتي", "short_name": "حقيبتي", "lang": "ar", "dir": "rtl", "id": "./",
@@ -46,7 +46,7 @@ open(OUT + '/manifest.webmanifest', 'w').write(json.dumps({
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
               {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
               {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False))
-files = ['device.js?v=27','./', 'index.html', 'cover.png', f'app.css?v={VER}', f'app.js?v={VER}', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'qr.js?v=1', 'alert.ogg?v=1', f'teacher.js?v={VER}', f'teacher.html', f'school.js?v={VER}', f'school.html'] + ['fonts/' + f for f in sorted(os.listdir(OUT + '/fonts'))]
+files = [f'device.js?v={VER}','./', 'index.html', 'cover.png', f'app.css?v={VER}', f'app.js?v={VER}', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'qr.js?v=1', 'alert.ogg?v=1', f'teacher.js?v={VER}', f'teacher.html', f'school.js?v={VER}', f'school.html'] + ['fonts/' + f for f in sorted(os.listdir(OUT + '/fonts'))]
 open(OUT + '/sw.js', 'w').write('''var C='hq-v%d',F=%s;
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return /^hq-v/.test(x)&&x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
