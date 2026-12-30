@@ -5,7 +5,7 @@ REPO = os.path.dirname(SRC)
 OUT = os.path.join(REPO, 'haqibati')
 DB = 'https://haqibati-786c5-default-rtdb.europe-west1.firebasedatabase.app'
 if len(sys.argv)>1 and sys.argv[1]!=DB: raise ValueError('Unexpected database')
-VER = 29
+VER = 30
 VAPID = 'BK9pSZwhnJPm5ignUy7GkbfL49n9_lZbgnHEq6K5TeOaT5zDzkJp5RF0DbjShH-zWK-lDdx2SqQjcBrLsHDPNQc'
 
 os.makedirs(OUT, exist_ok=True)

@@ -1,5 +1,5 @@
 // «حقيبتي»: runs every few minutes in GitHub Actions.
-// 1) Notifies the kids' devices of new lessons, homework and family messages.
+// 1) Notifies pupils and guardians of new teacher posts, and pupils of family messages.
 // 2) Notifies the adults when a kid finishes a lesson or says thanks.
 // 3) Deletes lessons, their files and messages older than 40 days.
 const fs = require('fs');
@@ -57,6 +57,32 @@ function title(x) {
   return f ? KLB(f.mt) + (x.ty === 'h' ? ' الواجب' : ' الدرس') : (x.ty === 'h' ? 'واجب' : 'درس');
 }
 
+// Only active family adults are guardians. Older shared profiles qualify
+// only when explicitly designated as the Haqibati family owner.
+function guardianIds(hq, members) {
+  const ids = new Set();
+  for (const [id, m] of Object.entries(hq.mem || {})) {
+    if (m && m.name && !m.x) ids.add(id);
+  }
+  const owner = hq.own;
+  if (owner && members?.[owner]?.name && !members[owner].x) ids.add(owner);
+  for (const id of ids) {
+    if (hq.kids?.[id] || hq.tch?.[id] || hq.mem?.[id]?.x || members?.[id]?.x) ids.delete(id);
+  }
+  for (const link of Object.values(hq.cls || {})) ids.delete(link?.kid);
+  return ids;
+}
+
+// One delivery per subscribed endpoint per post, including shared phones.
+function queuePost(out, subs, targets, payload) {
+  const seen = new Set();
+  for (const [sid, s] of Object.entries(subs)) {
+    if (!s?.e || !s.k || !s.m || !targets.has(s.m) || seen.has(s.e)) continue;
+    seen.add(s.e);
+    out.push({ sid, sub: { endpoint: s.e, keys: s.k }, payload });
+  }
+}
+
 // Returns { out: messages to send, marks: [path, value] writes, dels: paths to delete }
 function plan(hq, members, now) {
   const out = [], marks = [], dels = [];
@@ -91,7 +117,12 @@ function plan(hq, members, now) {
       if (now - x.c < LATE) {
         const to = x.to && Object.keys(x.to).length ? Object.keys(x.to) : kids;
         const head = x.ty === 'h' ? '📝 واجب جديد' : '📚 درس جديد';
-        send(new Set(to), { title: head + ' · ' + (x.s || ''), body: title(x) + '\n' + (x.src === 't' ? 'من الأستاذ، أرسله ' : 'من ') + nm(x.by), tag: 'hq-' + id, url: SITE + '#o=' + id });
+        const targets = new Set(to);
+        if (tch[x.by]) {
+          for (const id of guardianIds(hq, members)) targets.add(id);
+          targets.delete(x.by);
+        }
+        queuePost(out, subs, targets, { title: head + ' · ' + (x.s || ''), body: title(x) + '\n' + (x.src === 't' ? 'من الأستاذ، أرسله ' : 'من ') + nm(x.by), tag: 'hq-' + id, url: SITE + '#o=' + id });
       }
     }
     for (const [rid, r] of reps) {
@@ -205,19 +236,22 @@ function schoolPlan(secret, d, s, now) {
   for (const id of Object.keys(have)) if (!ann[id]) r.dels.push(P + '/ann/' + id);
   return r;
 }
-// إشعار التلميذ بدرس جديد من أستاذ قسمه: classes = {رمز: {meta, items}}
+// إشعار التلميذ ووليّ الأمر بدرس أو واجب جديد من أستاذ القسم: classes = {رمز: {meta, items}}
 function clsPlan(hq, members, classes, now) {
   const out = [], marks = [];
   const subs = hq.subs || {}, cnt = hq.cnt || {};
+  const guardians = guardianIds(hq, members);
   for (const [cc, l] of Object.entries(hq.cls || {})) {
     if (!l || !l.kid || !CC_RE.test(cc) || !classes[cc]) continue;
+    const targets = new Set(guardians);
+    if (!hq.mem?.[l.kid]?.x && !members?.[l.kid]?.x && !hq.tch?.[l.kid]) targets.add(l.kid);
     const meta = classes[cc].meta || {};
     for (const [id, x] of Object.entries(classes[cc].items || {})) {
       if (!x || !x.c || (cnt[cc] && cnt[cc][id])) continue;
       marks.push(['/hq/cnt/' + cc + '/' + id, 1]);
       if (now - x.c >= LATE) continue;
       const payload = { title: (x.ty === 'h' ? '📝 واجب جديد' : '📚 درس جديد') + ' · ' + (x.s || ''), body: title(x) + '\n' + 'من ' + (x.tn || meta.tn || 'الأستاذ'), tag: 'hq-c-' + cc + id, url: SITE + '#o=c~' + cc + '~' + id };
-      for (const [sid, s] of Object.entries(subs)) if (s && s.e && s.k && s.m === l.kid) out.push({ sid, sub: { endpoint: s.e, keys: s.k }, payload });
+      queuePost(out, subs, targets, payload);
     }
   }
   return { out, marks };
@@ -295,7 +329,7 @@ async function main() {
     const receiveFeedback=codes.some(isDev);
     for (const c of codes) {
       try {
-        const hq = await readFamily(c,'items msgs cls kids tch mem subs cfg cnt'+(receiveFeedback?' fbo name own':''),getJson);
+        const hq = await readFamily(c,'items msgs cls kids tch mem subs cfg cnt own'+(receiveFeedback?' fbo name':''),getJson);
         if (!hq || (!hq.items && !hq.msgs && !hq.fbo && !isDev(c) && !hq.cls)) continue;
         const members = (await getJson('/k/' + c + '/members')) || {};
         hq.subs=Object.fromEntries(Object.entries(hq.subs||{}).filter(([,s])=>s&&typeof s.device==='string'&&s.device.length>=10))

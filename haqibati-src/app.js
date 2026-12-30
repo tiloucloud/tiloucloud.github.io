@@ -440,7 +440,7 @@ function enableNotif(){
   .catch(function(e){nErr=(e&&e.message&&/[؀-ۿ]/.test(e.message))?e.message:'تعذّر تفعيل الإشعارات على هذا الجهاز.'}).then(function(){nBusy=false;render()})}
 function syncSubMember(){var k=ls('hq_sub_v27_'+code);if(k&&code&&DB)HaqDevice.request(url('/hq/subs/'+k+'/m'),{method:'PUT',body:JSON.stringify(me||'')}).catch(function(){})}
 function vNotif(kid){if(!pushOK()||nOn)return '';var den=window.Notification&&Notification.permission==='denied';
-  return '<section class="card stack ncard"><b>🔔 '+(kid?'إشعار بصوت عند وصول درس جديد':'إشعار بصوت عندما ينهي التلميذ درسه')+'</b>'+
+  return '<section class="card stack ncard"><b>🔔 '+(kid?'إشعارات الدروس والواجبات الجديدة':'إشعارات الدروس والواجبات الجديدة وإنجاز التلميذ لدروسه')+'</b>'+
     (den?'<p class="sub">الإشعارات ممنوعة على هذا الجهاز. فعّلها من إعدادات الهاتف ← التطبيقات ← حقيبتي ← الإشعارات، ثم اضغط الزر.</p>':'')+
     '<button class="btn" data-act="notif"'+(nBusy?' disabled':'')+'>'+(nBusy?'جارٍ التفعيل…':'فعّل الإشعارات')+'</button>'+(nErr?'<p class="err">'+esc(nErr)+'</p>':'')+'</section>'}
 
