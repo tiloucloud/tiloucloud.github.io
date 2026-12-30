@@ -67,6 +67,7 @@ footer a{color:var(--muted)}
 .code{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px;padding:8px 8px 8px 14px;border-radius:12px;background:#f5f8f6;border:1.5px dashed #b9d2c7}
 .code span{font:700 18px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--em);letter-spacing:.5px;user-select:all}
 .code button{flex:none;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;font-size:14px;color:#2a1d00;background:linear-gradient(180deg,#f0d384,#c9a24a);cursor:pointer}
+.mail{display:block;text-align:center;margin:10px 0 4px;padding:11px;border-radius:14px;border:1.5px solid var(--em2);color:var(--em2);font-weight:700;text-decoration:none}
 @media (max-width:380px){h1{font-size:35px}.tag{font-size:16.5px}}
 </style>
 </head>
@@ -80,11 +81,11 @@ footer a{color:var(--muted)}
 
 <main class="wrap">
   <section class="card">
-    <a class="cta" href="https://play.google.com/apps/internaltest/4700537389968202227">
+    <a class="cta" href="https://play.google.com/apps/testing/com.tiloucloud.khatma">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-      ثبّتوا التطبيق من Google Play
+      انضمّوا إلى التجربة على Google Play
     </a>
-    <p class="note">التطبيق خاص بالعائلة ومجاني، ولا يظهر لغيرنا في المتجر.</p>
+    <p class="note">التطبيق مجاني، وهو الآن في مرحلة التجربة على Google Play، لذلك لا يظهر بالبحث في المتجر.</p>
   </section>
 
   <section class="card verse">
@@ -107,8 +108,9 @@ footer a{color:var(--muted)}
   <section class="card">
     <h2>التثبيت في ثلاث خطوات</h2>
     <ol class="steps">
-      <li>اضغطوا الزر الذهبي أعلاه، ثم <b>«قبول الدعوة»</b> <span dir="ltr">(Accept invite)</span> إن ظهرت لكم.<br><small style="color:var(--muted)">افتحوه بحساب Gmail المسجّل في متجر Play على هاتفكم.</small></li>
-      <li>اضغطوا الزر الأزرق <b>«تنزيل التطبيق التجريبي»</b> <span dir="ltr">(Download test app)</span>، ثم <b>«تثبيت»</b>.<br><small style="color:var(--muted)">سيظهر اسمه مؤقتاً بالإنجليزية com.tiloucloud.khatma، وهو تطبيقنا نفسه.</small></li>
+      <li>اضغطوا الزر الذهبي أعلاه، ثم <b>«أصبح مختبِراً»</b> <span dir="ltr">(Become a tester)</span>.<br><small style="color:var(--muted)">افتحوه بحساب Gmail المسجّل في متجر Play على هاتفكم. إن قالت الصفحة إن التطبيق غير متاح لكم، فأرسلوا لنا بريدكم لنضيفكم إلى المختبرين، ثم أعيدوا الضغط على الزر الذهبي بعد ردّنا.</small>
+        <a class="mail" id="mail" href="#">✉️ أرسلوا بريدكم في Gmail</a></li>
+      <li>اضغطوا <b>«التنزيل على Google Play»</b> <span dir="ltr">(download it on Google Play)</span>، ثم <b>«تثبيت»</b>.<br><small style="color:var(--muted)">قد يتأخر ظهور زر التثبيت بضع دقائق بعد الخطوة الأولى.</small></li>
       <li>افتحوا التطبيق، والصقوا رمز العائلة في خانة <b>«انضم إلى ختمة عائلتك»</b>، أو في <b>البطاقة الذهبية</b> أعلى الشاشة إن وجدتم أنكم وحدكم في ختمة (أو من «إدارة الختمة» ← «انضم إلى ختمة عائلتي»). ثم اضغطوا <b>«انضم»</b> واختاروا أسماءكم.
         <div class="code"><span dir="ltr" id="fc">—</span><button type="button" id="cp">نسخ الرمز</button></div>
         <small style="color:var(--muted)">انسخوا الرمز من هنا والصقوه في التطبيق، فهو دقيق في الحروف الكبيرة والصغيرة.</small></li>
@@ -123,8 +125,11 @@ footer a{color:var(--muted)}
 <script>
 /* the family code comes only from the link's #k=… part, which never reaches any server and is never written in this public page */
 (function(){var m=/[#&]k=([A-Za-z0-9_-]{6,40})/.exec(location.hash),fc=document.getElementById('fc'),cp=document.getElementById('cp');
+  /* opened inside the installed app: go straight to the family khatma */
+  if(m){try{if(/^android-app:\/\/com\.tiloucloud\.khatma/.test(document.referrer||'')||window.matchMedia('(display-mode: standalone)').matches){location.replace('./#k='+m[1]);return}}catch(e){}}
   if(m){fc.textContent=m[1];var a=document.createElement('a');a.href='./#k='+m[1];a.className='btn';a.textContent='افتحوا التطبيق وانضمّوا مباشرة';a.style.cssText='display:block;text-align:center;margin:10px 0 4px;padding:12px;border-radius:14px;background:#0f4d3c;color:#fff;font-weight:700;text-decoration:none';fc.parentNode.parentNode.insertBefore(a,fc.parentNode.nextSibling)}
   else{fc.textContent='افتحوا الرابط كما أرسله لكم صاحب الختمة ليظهر الرمز هنا';fc.removeAttribute('dir');fc.style.fontSize='15px';cp.style.display='none'}})();
+document.getElementById('mail').href='mailto:galaxystudiosupport@gmail.com?subject='+encodeURIComponent('أريد تجربة ختمة العائلة')+'&body='+encodeURIComponent('السلام عليكم،\nأريد الانضمام إلى مختبري تطبيق ختمة العائلة.\nبريدي في Gmail (المسجّل في Play): \n');
 document.getElementById('cp').onclick=function(){var b=this,t=document.getElementById('fc').textContent;
 function ok(){b.textContent='تم النسخ ✓';setTimeout(function(){b.textContent='نسخ الرمز'},2000)}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();

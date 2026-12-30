@@ -1,4 +1,4 @@
-var C='kf-v87',D='kf-data-1';
+var C='kf-v88',D='kf-data-1';
 /* ملفات المصحف والخطوط والصور في كاش دائم (D) لا يُمسح عند تحديث التطبيق؛ واجهة التطبيق في كاش الإصدار (C) */
 function isData(p){return /\/(juz|hjuz|m|hm)\/\d+\.js$/.test(p)||/\.(woff2|png|jpg|jpeg|webp)$/.test(p)}
 self.addEventListener('install',function(e){e.waitUntil(Promise.all([caches.open(C).then(function(c){return c.addAll(['./','manifest.webmanifest'])}),caches.open(D).then(function(c){return Promise.all(['warsh.woff2','icon2-192.png','fonts/reem-kufi-arabic-700.woff2','fonts/ibm-plex-sans-arabic-arabic-400.woff2','fonts/ibm-plex-sans-arabic-arabic-600.woff2'].map(function(u){return c.match(u).then(function(h){return h||c.add(u)})}))})]).then(function(){return self.skipWaiting()}))});
@@ -33,6 +33,8 @@ self.addEventListener('fetch',function(e){
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(/\.mp4$/.test(u.pathname))return;
   if(e.request.mode==='navigate'){
+    /* صفحات أخرى مثل join.html و play.html تُفتح من الشبكة كما هي، حتى لا تحلّ محلّ واجهة التطبيق المحفوظة */
+    var sp=u.origin+u.pathname,sc=self.registration.scope;if(sp!==sc&&sp!==sc+'index.html')return;
     /* الشبكة أولاً لكن بمهلة 2.5 ثانية: دون إنترنت أو مع شبكة ضعيفة يفتح التطبيق فوراً من النسخة المحفوظة */
     var net=fetch(new Request(e.request.url,{cache:'no-cache',credentials:'same-origin'})).then(function(r){if(r.ok){var cp=r.clone();caches.open(C).then(function(c){c.put('./',cp)})}return r});
     e.waitUntil(net.catch(function(){}));

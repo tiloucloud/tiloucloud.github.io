@@ -1204,12 +1204,12 @@ function vQuick(){
   return '<section class="qa"><button class="qt" data-act="open" data-v="idx"><span class="ic">'+I('list')+'</span><span>فهرس المصحف<small>السور والصفحات</small></span></button>'+
     (bm?'<button class="qt bmq" data-act="gobm"><span class="ic">'+I('mark')+'</span><span>علامتي<small class="num">الصفحة '+bm.pg+(bm.n?' · الآية '+(JD[bm.n]&&JD[bm.n][bm.i]?JD[bm.n][bm.i][1]:''):'')+'</small></span></button>':'')+'</section>';
 }
-function famLink(){return location.origin+location.pathname+'#k='+code}
+function famLink(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'join.html#k='+code}
 function fill(t){
   if(typeof t==='object')t=t.b+'\n\n'+t.c+'\n{link}';
   var dn=Math.max(1,dayNo());
   return t.replace(/\{k\}/g,S.khatma.name).replace(/\{d\}/g,S.khatma.days).replace(/\{p\}/g,daily()).replace(/\{day\}/g,dn)
-    .replace(/\{left\}/g,Math.max(0,S.khatma.days-dn)).replace(/\{fam\}/g,total()).replace(/\{link\}/g,code?famLink():location.origin+location.pathname).replace(/\n\n\n+/g,'\n\n').trim();
+    .replace(/\{left\}/g,Math.max(0,S.khatma.days-dn)).replace(/\{fam\}/g,total()).replace(/\{link\}/g,code?famLink():location.origin+location.pathname.replace(/[^/]*$/,'')+'play.html?src=fam').replace(/\n\n\n+/g,'\n\n').trim();
 }
 function wa(t){return 'https://wa.me/?text='+encodeURIComponent(t)}
 function vMsgs(){
@@ -1922,7 +1922,7 @@ function vSheet(){
   }else if(k==='join'){
     h='<h3>انضم إلى ختمة عائلتك</h3><p class="msg">الصق رمز العائلة أو رابطها. ستنتقل إلى ختمتهم، وتبقى ختمتك الحالية محفوظة عندك إن رجعت لها برمزها.</p>'+joinForm();
   }else if(k==='invite'){
-    h=(S.members.length<=1?'<p class="msg">بارك الله فيك، أُنشئت «'+esc(S.khatma.name)+'». أرسل هذا الرابط لأهلك، ثم أضف أسماءهم من «إدارة الختمة».</p>':'')+'<h3>رابط العائلة</h3><p class="msg" dir="ltr" style="word-break:break-all;font-size:13px">'+esc(famLink())+'</p><button class="btn" data-act="copylink">'+(copied?I('check')+'تمّ النسخ':I('link')+'انسخ الرابط')+'</button><p class="sub">أرسله لأفراد العائلة فقط: من يملكه يستطيع رؤية الختمة وتعديلها.</p>';
+    h=(S.members.length<=1?'<p class="msg">بارك الله فيك، أُنشئت «'+esc(S.khatma.name)+'». أرسل هذا الرابط لأهلك، ثم أضف أسماءهم من «إدارة الختمة».</p>':'')+'<h3>رابط العائلة</h3><p class="msg" dir="ltr" style="word-break:break-all;font-size:13px">'+esc(famLink())+'</p><button class="btn" data-act="copylink">'+(copied?I('check')+'تمّ النسخ':I('link')+'انسخ الرابط')+'</button><p class="sub">يفتح لهم صفحة تشرح تثبيت التطبيق من Google Play، ومعها رمز العائلة. أرسله لأفراد العائلة فقط: من يملكه يستطيع رؤية الختمة وتعديلها.</p>';
   }else if(k==='mem'){
     m=mem(a);
     h='<h3>'+esc(m.name)+'</h3><p class="sub num">قرأ '+m.p+' من '+LAST+' صفحة</p>'+
