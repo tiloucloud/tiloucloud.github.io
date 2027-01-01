@@ -2314,7 +2314,7 @@ function render0(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+vPlay()+
     (code?vCeleb()+vNet()+vRqNote()+vSolo()+vWird()+vComp()+vFeed()+vRace()+vExtras()+vHonor()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 90</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 91</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});

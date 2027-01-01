@@ -1,8 +1,11 @@
-var C='kf-v90',D='kf-data-1';
+var C='kf-v91',D='kf-data-1';
 /* ملفات المصحف والخطوط والصور في كاش دائم (D) لا يُمسح عند تحديث التطبيق؛ واجهة التطبيق في كاش الإصدار (C) */
 function isData(p){return /\/(juz|hjuz|m|hm)\/\d+\.js$/.test(p)||/\.(woff2|png|jpg|jpeg|webp)$/.test(p)}
 self.addEventListener('install',function(e){e.waitUntil(Promise.all([caches.open(C).then(function(c){return c.addAll(['./','manifest.webmanifest'])}),caches.open(D).then(function(c){return Promise.all(['warsh.woff2','icon2-192.png','fonts/reem-kufi-arabic-700.woff2','fonts/ibm-plex-sans-arabic-arabic-400.woff2','fonts/ibm-plex-sans-arabic-arabic-600.woff2'].map(function(u){return c.match(u).then(function(h){return h||c.add(u)})}))})]).then(function(){return self.skipWaiting()}))});
-self.addEventListener('activate',function(e){e.waitUntil(caches.open(D).then(function(d){return caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x!==D&&x!=='kf-push'&&x.indexOf('kf-audio')!==0}).map(function(x){
+/* نسخ قديمة من ملفات المصحف فيها خطأ صُحّح: نحذفها من الكاش الدائم إن كانت ما زالت تحمل الخطأ، فيُنزَّل الملف المصحّح مرة واحدة */
+var STALE=[['juz/25.js','\u064a\u064e\u0648\u0652\u0645\u064d\u06d6 \u0627\u064e\u0644\u0650\u064a\u0645']];
+function dropStale(d){return Promise.all(STALE.map(function(s){var u=new URL(s[0],self.registration.scope).href;return d.match(u,{ignoreSearch:true}).then(function(r){return r&&r.text().then(function(t){if(t.indexOf(s[1])>=0)return d.delete(u,{ignoreSearch:true})})})})).catch(function(){})}
+self.addEventListener('activate',function(e){e.waitUntil(caches.open(D).then(function(d){return dropStale(d).then(function(){return caches.keys()}).then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x!==D&&x!=='kf-push'&&x.indexOf('kf-audio')!==0}).map(function(x){
   return caches.open(x).then(function(o){return o.keys().then(function(rs){return Promise.all(rs.filter(function(r){return isData(new URL(r.url).pathname)}).map(function(r){return d.match(r).then(function(h){return h||o.match(r).then(function(v){return v&&d.put(r,v)})})}))})}).then(function(){return caches.delete(x)})}))})}).then(function(){return self.clients.claim()}))});
 self.addEventListener('push',function(e){
   var d={};try{d=e.data?e.data.json():{}}catch(x){d={title:'ختمة العائلة',body:e.data?e.data.text():''}}
