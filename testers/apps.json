@@ -327,6 +327,96 @@
           "sign": "The management team"
         }
       }
+    },
+    "khatma": {
+      "package": "com.tiloucloud.khatma",
+      "color": "#11604f",
+      "colorDeep": "#0a3b31",
+      "accent": "#c9a24a",
+      "icon": "../icon2-512.png",
+      "privacy": "../privacy.html",
+      "storeShot": "khatma/test/store-home.jpg",
+      "shotCrop": [
+        0,
+        215,
+        1080,
+        1920
+      ],
+      "shareImage": "khatma/og.jpg",
+      "name": {
+        "ar": "ختمة العائلة",
+        "fr": "ختمة العائلة",
+        "en": "ختمة العائلة"
+      },
+      "tagline": {
+        "ar": "لنختم كتاب الله معًا، كلٌّ منّا ختمته كاملة",
+        "fr": "Terminons le Coran ensemble, chacun sa lecture complète",
+        "en": "Let’s complete the Quran together, each of us a full reading"
+      },
+      "features": {
+        "ar": [
+          "مصحف ورش بألوان التجويد",
+          "معاني الكلمات بلمسة",
+          "وِرد يومي",
+          "سباق العائلة",
+          "مجلس العائلة",
+          "تنبيهات الورد",
+          "خط كبير مريح",
+          "ركن الأطفال"
+        ],
+        "fr": [
+          "Mushaf Warsh avec couleurs du tajwid",
+          "Sens des mots d’un toucher",
+          "Wird quotidien",
+          "Course de la famille",
+          "Conseil de famille",
+          "Rappels du wird",
+          "Grande police lisible",
+          "Coin des enfants"
+        ],
+        "en": [
+          "Warsh mushaf with tajweed colours",
+          "Word meanings with a tap",
+          "Daily wird",
+          "Family race",
+          "Family council",
+          "Wird reminders",
+          "Large, easy font",
+          "Kids’ corner"
+        ]
+      },
+      "text": {
+        "ar": {
+          "trust": [
+            "مجاني وبلا إعلانات",
+            "تقدّمك لا تراه إلا عائلتك",
+            "نسخة تجريبية على Google Play"
+          ],
+          "fb": "أرسل ملاحظة أو أبلغ عن خطأ",
+          "extra": "بعد التثبيت، افتح التطبيق وابدأ ختمتك. وإن وصلك رمز ختمة عائلتك، الصقه في «انضم إلى ختمة عائلتك» واختر اسمك.",
+          "sign": "عن فريق الإدارة"
+        },
+        "fr": {
+          "trust": [
+            "Gratuit, sans publicité",
+            "Seule votre famille voit vos progrès",
+            "Version de test sur Google Play"
+          ],
+          "fb": "أرسل ملاحظة أو أبلغ عن خطأ",
+          "extra": "Après l’installation, ouvrez l’application et commencez votre khatma. Si vous avez reçu le code de la khatma de votre famille, collez-le dans « انضم إلى ختمة عائلتك » et choisissez votre nom.",
+          "sign": "L’équipe de gestion"
+        },
+        "en": {
+          "trust": [
+            "Free, no ads",
+            "Only your family sees your progress",
+            "Test version on Google Play"
+          ],
+          "fb": "أرسل ملاحظة أو أبلغ عن خطأ",
+          "extra": "After installing, open the app and start your khatma. If you got your family’s khatma code, paste it in “انضم إلى ختمة عائلتك” and pick your name.",
+          "sign": "The management team"
+        }
+      }
     }
   }
 }
