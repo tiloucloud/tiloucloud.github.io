@@ -152,3 +152,12 @@ bdi { white-space: nowrap; }
 .vph svg { width: 44px; height: 44px; }
 .vph small { opacity: .8; font-size: 13px; }
 .ytl { display: inline-block; margin-top: 10px; color: var(--c); font-weight: 600; }
+
+/* Family invite (app.invite): the code from the link, with copy and open buttons */
+.invite { margin: 22px 0 4px; background: var(--white); border: 1.5px solid var(--ac); border-radius: 16px; padding: 16px; }
+.invite h2 { margin: 0 0 6px; }
+.invite p { margin: 0 0 12px; font-size: 15.5px; line-height: 1.6; }
+.icode { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 8px 8px 14px; border-radius: 12px; background: #F4F1E8; }
+.icode bdi { flex: 1; font: 600 17px/1.3 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .5px; word-break: break-all; text-align: left; }
+.icode button { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--c); color: #fff; font-weight: 600; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--c); border: 1.5px solid var(--c); }

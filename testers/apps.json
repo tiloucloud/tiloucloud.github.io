@@ -394,7 +394,16 @@
           ],
           "fb": "أرسل ملاحظة أو أبلغ عن خطأ",
           "extra": "بعد التثبيت، افتح التطبيق وابدأ ختمتك. وإن وصلك رمز ختمة عائلتك، الصقه في «انضم إلى ختمة عائلتك» واختر اسمك.",
-          "sign": "عن فريق الإدارة"
+          "sign": "عن فريق الإدارة",
+          "inv": {
+            "h": "رمز ختمة عائلتك",
+            "p": "وصلك هذا الرابط من عائلتك لتنضم إلى ختمتها. ثبّت التطبيق بالخطوات أسفله، ثم افتحه فيفتح على ختمة عائلتك. وإن سألك عن الرمز، الصقه في «انضم إلى ختمة عائلتك» واختر اسمك.",
+            "copy": "انسخ الرمز",
+            "copied": "تمّ النسخ ✓",
+            "open": "عندي التطبيق: افتح الختمة",
+            "web": "افتح ختمة العائلة في المتصفح",
+            "extra": "بعد التثبيت اضغط «Ouvrir»، فيفتح التطبيق على ختمة عائلتك. وإن ظهرت لك صفحة البداية، الصق رمز العائلة أعلاه في «انضم إلى ختمة عائلتك» واختر اسمك."
+          }
         },
         "fr": {
           "trust": [
@@ -404,7 +413,16 @@
           ],
           "fb": "أرسل ملاحظة أو أبلغ عن خطأ",
           "extra": "Après l’installation, ouvrez l’application et commencez votre khatma. Si vous avez reçu le code de la khatma de votre famille, collez-le dans « انضم إلى ختمة عائلتك » et choisissez votre nom.",
-          "sign": "L’équipe de gestion"
+          "sign": "L’équipe de gestion",
+          "inv": {
+            "h": "Le code de la khatma de votre famille",
+            "p": "Votre famille vous a envoyé ce lien pour rejoindre sa khatma. Installez l’application avec les étapes ci-dessous, puis ouvrez-la : elle s’ouvre sur la khatma de votre famille. Si elle demande le code, collez-le dans « انضم إلى ختمة عائلتك » et choisissez votre nom.",
+            "copy": "Copier le code",
+            "copied": "Copié ✓",
+            "open": "J’ai déjà l’application : ouvrir la khatma",
+            "web": "Ouvrir la khatma dans le navigateur",
+            "extra": "Après l’installation, appuyez sur « Ouvrir » : l’application s’ouvre sur la khatma de votre famille. Si l’écran d’accueil s’affiche, collez le code ci-dessus dans « انضم إلى ختمة عائلتك » et choisissez votre nom."
+          }
         },
         "en": {
           "trust": [
@@ -414,8 +432,24 @@
           ],
           "fb": "أرسل ملاحظة أو أبلغ عن خطأ",
           "extra": "After installing, open the app and start your khatma. If you got your family’s khatma code, paste it in “انضم إلى ختمة عائلتك” and pick your name.",
-          "sign": "The management team"
+          "sign": "The management team",
+          "inv": {
+            "h": "Your family’s khatma code",
+            "p": "Your family sent you this link to join their khatma. Install the app with the steps below, then open it: it opens on your family’s khatma. If it asks for the code, paste it in “انضم إلى ختمة عائلتك” and pick your name.",
+            "copy": "Copy code",
+            "copied": "Copied ✓",
+            "open": "I already have the app: open the khatma",
+            "web": "Open the khatma in the browser",
+            "extra": "After installing, tap “Open”: the app opens on your family’s khatma. If you see the start screen, paste the code above in “انضم إلى ختمة عائلتك” and pick your name."
+          }
         }
+      },
+      "invite": {
+        "param": "k",
+        "open": "../",
+        "save": "kf_code",
+        "own": "kf_play",
+        "mark": "kf_twa"
       }
     }
   }

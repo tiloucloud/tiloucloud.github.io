@@ -999,7 +999,7 @@ var CFG={db:"https://khatma-16d1b-default-rtdb.firebaseio.com"},code=null,seed=n
 if(CFG.db.indexOf('http')!==0)CFG.db='';
 try{code=localStorage.getItem('kf_code')}catch(e){}
 (function(){
-  var h=location.hash.slice(1),m=/(?:^|&)k=([A-Za-z0-9_-]{6,64})/.exec(h),s=/(?:^|&)seed=([A-Za-z0-9_-]+)/.exec(h);
+  var h=location.hash.slice(1),m=/(?:^|&)k=([A-Za-z0-9_-]{6,64})/.exec(h)||/[?&]k=([A-Za-z0-9_-]{6,64})/.exec(location.search),s=/(?:^|&)seed=([A-Za-z0-9_-]+)/.exec(h);
   if(m){code=m[1];try{localStorage.setItem('kf_code',code)}catch(e){}}
   if(s)try{seed=JSON.parse(decodeURIComponent(escape(atob(s[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){seed=null}
   var ad=/(?:^|&)add=([^&]+)/.exec(h);if(ad)try{pendAdd=decodeURIComponent(ad[1]).split(';').map(function(z){var q=z.split('|');return{n:q[0].trim().slice(0,24),p:Math.max(0,parseInt(q[1],10)||0)}}).filter(function(z){return z.n})}catch(e){}
@@ -1227,12 +1227,13 @@ function vQuick(){
   return '<section class="qa"><button class="qt" data-act="open" data-v="idx"><span class="ic">'+I('list')+'</span><span>فهرس المصحف<small>السور والصفحات</small></span></button>'+
     (bm?'<button class="qt bmq" data-act="gobm"><span class="ic">'+I('mark')+'</span><span>علامتي<small class="num">الصفحة '+bm.pg+(bm.n?' · الآية '+(JD[bm.n]&&JD[bm.n][bm.i]?JD[bm.n][bm.i][1]:''):'')+'</small></span></button>':'')+'</section>';
 }
-function famLink(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'join.html#k='+code}
+/* the family invite opens the landing page (test/): steps to install from Google Play + this family's code; in the installed app it opens the khatma directly */
+function famLink(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'test/#k='+code}
 function fill(t){
   if(typeof t==='object')t=t.b+'\n\n'+t.c+'\n{link}';
   var dn=Math.max(1,dayNo());
   return t.replace(/\{k\}/g,S.khatma.name).replace(/\{d\}/g,S.khatma.days).replace(/\{p\}/g,daily()).replace(/\{day\}/g,dn)
-    .replace(/\{left\}/g,Math.max(0,S.khatma.days-dn)).replace(/\{fam\}/g,total()).replace(/\{link\}/g,code?famLink():location.origin+location.pathname.replace(/[^/]*$/,'')+'play.html?src=fam').replace(/\n\n\n+/g,'\n\n').trim();
+    .replace(/\{left\}/g,Math.max(0,S.khatma.days-dn)).replace(/\{fam\}/g,total()).replace(/\{link\}/g,code?famLink():location.origin+location.pathname.replace(/[^/]*$/,'')+'test/').replace(/\n\n\n+/g,'\n\n').trim();
 }
 function wa(t){return 'https://wa.me/?text='+encodeURIComponent(t)}
 function vMsgs(){
@@ -1973,7 +1974,7 @@ function vSheet(){
   }else if(k==='join'){
     h='<h3>انضم إلى ختمة عائلتك</h3><p class="msg">الصق رمز العائلة أو رابطها. ستنتقل إلى ختمتهم، وتبقى ختمتك الحالية محفوظة عندك إن رجعت لها برمزها.</p>'+joinForm();
   }else if(k==='invite'){
-    h=(S.members.length<=1?'<p class="msg">بارك الله فيك، أُنشئت «'+esc(S.khatma.name)+'». أرسل هذا الرابط لأهلك، ثم أضف أسماءهم من «إدارة الختمة».</p>':'')+'<h3>رابط العائلة</h3><p class="msg" dir="ltr" style="word-break:break-all;font-size:13px">'+esc(famLink())+'</p><button class="btn" data-act="copylink">'+(copied?I('check')+'تمّ النسخ':I('link')+'انسخ الرابط')+'</button><p class="sub">يفتح لهم صفحة تشرح تثبيت التطبيق من Google Play، ومعها رمز العائلة. أرسله لأفراد العائلة فقط: من يملكه يستطيع رؤية الختمة وتعديلها.</p>';
+    h=(S.members.length<=1?'<p class="msg">بارك الله فيك، أُنشئت «'+esc(S.khatma.name)+'». أرسل هذا الرابط لأهلك، ثم أضف أسماءهم من «إدارة الختمة».</p>':'')+'<h3>رابط العائلة</h3><p class="msg" dir="ltr" style="word-break:break-all;font-size:13px">'+esc(famLink())+'</p><button class="btn" data-act="copylink">'+(copied?I('check')+'تمّ النسخ':I('link')+'انسخ الرابط')+'</button><p class="sub">يفتح لهم صفحة تشرح خطوة بخطوة تثبيت التطبيق من Google Play، ومعها رمز العائلة، فيدخلون التطبيق على ختمتكم. ومن عنده التطبيق يُفتح له مباشرة. أرسله لأفراد العائلة فقط: من يملكه يستطيع رؤية الختمة وتعديلها.</p>';
   }else if(k==='mem'){
     m=mem(a);
     h='<h3>'+esc(m.name)+'</h3><p class="sub num">قرأ '+m.p+' من '+LAST+' صفحة</p>'+
@@ -2314,7 +2315,7 @@ function render0(){
     '<button class="ib bigbtn'+(big?' on':'')+'" data-act="big" aria-pressed="'+big+'" aria-label="تكبير الخط" title="تكبير الخط">'+I('zoom')+'</button></div></header>'+
     '<p class="when num">'+(h?'<b>'+esc(h)+'</b>':'')+(code?(h?'<span aria-hidden="true"> · </span>':'')+'اليوم '+dayNo()+' من '+S.khatma.days:'')+'</p><p class="when greg num">'+greg()+'</p>'+AYAH_HTML+vSunan()+vPlay()+
     (code?vCeleb()+vNet()+vRqNote()+vSolo()+vWird()+vComp()+vFeed()+vRace()+vExtras()+vHonor()+vBadges()+vPray()+vKids()+vInstall()+vMsgs()+vJuz()+vAdmin()+vNotif()+vBeta():vJoin()+vInstall())+
-    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 91</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
+    '<p class="foot" style="--fc:'+(code&&CFG.db&&online?'var(--ok)':'var(--muted)')+'">'+(code&&CFG.db?(online?'متصل: تُحفظ قراءتك لكل العائلة.<span class="ver">الإصدار 92</span>':'غير متصل الآن: تُحفظ قراءتك هنا وتُرسل عند عودة الاتصال.'):'أنشئ ختمة جديدة لعائلتك، أو انضم إلى ختمتهم برابطها.')+'</p></div>'+vSheet();
   if(!sheet)setTimeout(checkBadges,500);
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dpr=e;if(!reading&&!sheet)render()});
